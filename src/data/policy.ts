@@ -1,0 +1,31 @@
+import type { TableName, Tables, User } from "./types";
+
+/** Quyền xem từng dòng. Bản Supabase có cùng luật này trong migration (RLS). */
+export function canSee<T extends TableName>(user: User, table: T, row: Tables[T], orderOwner: (preorderId: string) => string | undefined): boolean {
+  const { role } = user;
+  if (role === "coordinator") return true;
+  const r = row as unknown as Record<string, unknown>;
+  switch (table) {
+    case "crops": case "dishes": case "dish_ingredients": case "weather_daily": case "cooperatives":
+      return true;
+    case "sale_rounds":
+      return true; // riêng match_input bị che ở lớp đọc
+    case "users": return r.id === user.id;
+    case "farmers":
+      return role === "manager" ? r.cooperative_id === user.cooperative_id : role === "farmer" && r.id === user.farmer_id;
+    case "plots": case "crop_batches": case "farm_logs": case "finance_entries": case "allocations": case "sowing_plans":
+      return role === "manager" ? r.cooperative_id === user.cooperative_id : role === "farmer" && r.farmer_id === user.farmer_id;
+    case "contacts": case "commitments": case "forecasts":
+      return (role === "manager" || role === "farmer") && r.cooperative_id === user.cooperative_id;
+    case "harvest_tickets": case "audit_logs":
+      return role === "manager" && r.cooperative_id === user.cooperative_id;
+    case "notices":
+      return r.status === "sent" && ((role === "manager" && r.cooperative_id === user.cooperative_id && r.cooperative_id !== null) || (role === "household" && r.household_id === user.household_id && r.household_id !== null));
+    case "households": return role === "household" && r.id === user.household_id;
+    case "preorders": case "weekly_plans": case "reviews":
+      return role === "household" && r.household_id === user.household_id;
+    case "preorder_items": case "order_issues":
+      return role === "household" && orderOwner(r.preorder_id as string) === user.household_id;
+    default: return false;
+  }
+}

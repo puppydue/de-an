@@ -1,10 +1,9 @@
 import { afterAll } from "vitest";
-import fs from "node:fs";
-import path from "node:path";
 import { Client } from "pg";
 import type { Database } from "@/data/db";
 import { DemoDatabase, type State } from "@/data/demo";
-import { PostgresDatabase } from "@/data/postgres";
+import { EmbeddedDatabase } from "@/data/embedded";
+import { PostgresDatabase, type SqlDatabase } from "@/data/postgres";
 import { buildSeed } from "@/data/seed";
 import { TABLE_NAMES, type User } from "@/data/types";
 
@@ -18,26 +17,30 @@ export async function demoBench(): Promise<Bench> {
   const seed = buildSeed(START);
   return { db: new DemoDatabase(null, () => new Date(START.getTime() + days * 86400000)), setDays: (n) => { days = n; }, seed, user: (id) => seed.users.find((u) => u.id === id)! };
 }
+/** Nạp dữ liệu mẫu vào một cơ sở dữ liệu thật và gắn đồng hồ chỉnh được. */
+async function fill(db: SqlDatabase): Promise<Bench> {
+  const seed = buildSeed(START);
+  seed.users = seed.users.map((x, i) => ({ ...x, auth_user_id: uuid(i + 1) }));
+  let days = 0;
+  db.now = async () => new Date(START.getTime() + days * 86400000);
+  await db.write(async (w) => { for (const t of TABLE_NAMES) if (seed[t].length) await w.insert(t, seed[t]); });
+  return { db, setDays: (n) => { days = n; }, seed, user: (id) => seed.users.find((x) => x.id === id)! };
+}
+/** PostgreSQL chạy sẵn trong ứng dụng: đúng thứ bản thật dùng khi không khai DATABASE_URL. */
+export async function embeddedBench(): Promise<Bench> { const db = new EmbeddedDatabase(null); closing.push(() => db.end()); return fill(db); }
+const closing: (() => Promise<void>)[] = [];
+afterAll(async () => { for (const f of closing.splice(0)) await f(); });
 let count = 0;
 export async function pgBench(url: string): Promise<Bench> {
   const name = `cl_${process.pid}_${count++}`, admin = new Client({ connectionString: url });
   await admin.connect(); await admin.query(`create database ${name}`); await admin.end();
   const u = new URL(url); u.pathname = `/${name}`;
-  const c = new Client({ connectionString: u.toString() });
-  await c.connect();
-  // Giả lập phần Supabase có sẵn: hai vai trò và hàm auth.uid().
-  await c.query(`do $$ begin create role anon; exception when duplicate_object then null; end $$; do $$ begin create role authenticated; exception when duplicate_object then null; end $$;
-    create schema auth; grant usage on schema auth to authenticated; create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claims', true)::json->>'sub','')::uuid $$;`);
-  const dir = path.join(import.meta.dirname, "../supabase/migrations");
-  for (const f of fs.readdirSync(dir).sort()) await c.query(fs.readFileSync(path.join(dir, f), "utf8"));
-  await c.end();
-  const seed = buildSeed(START);
-  seed.users = seed.users.map((x, i) => ({ ...x, auth_user_id: uuid(i + 1) }));
-  let days = 0;
   const db = new PostgresDatabase(u.toString());
-  db.now = async () => new Date(START.getTime() + days * 86400000);
-  await db.write(async (w) => { for (const t of TABLE_NAMES) if (seed[t].length) await w.insert(t, seed[t]); });
-  afterAll(async () => { await db.end(); const a = new Client({ connectionString: url }); await a.connect(); await a.query(`drop database ${name}`); await a.end(); });
-  return { db, setDays: (n) => { days = n; }, seed, user: (id) => seed.users.find((x) => x.id === id)! };
+  closing.push(async () => { await db.end(); const a = new Client({ connectionString: url }); await a.connect(); await a.query(`drop database ${name}`); await a.end(); });
+  return fill(db);
 }
-export const BENCHES: [string, () => Promise<Bench>][] = [["demo", demoBench], ...(process.env.TEST_DATABASE_URL ? [["postgres", () => pgBench(process.env.TEST_DATABASE_URL!)] as [string, () => Promise<Bench>]] : [])];
+type Entry = [string, () => Promise<Bench>];
+const url = process.env.TEST_DATABASE_URL;
+/** Có TEST_DATABASE_URL thì chỉ chạy trên PostgreSQL ở ngoài, phần còn lại do lệnh "npm test" lo. */
+export const REAL: Entry[] = url ? [["PostgreSQL ở ngoài", () => pgBench(url)]] : [["PostgreSQL trong ứng dụng", embeddedBench]];
+export const BENCHES: Entry[] = url ? REAL : [["demo", demoBench], ...REAL];

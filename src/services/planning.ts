@@ -2,15 +2,15 @@
 import { GIA_DINH } from "@/config/gia-dinh";
 import type { Database, Writer } from "@/data/db";
 import type { User } from "@/data/types";
-import { addDays, grams, isDate, kgOf, mondayOf, vnDate } from "@/domain/dates";
+import { addDays, grams, isDate, kgOf, mondayOf, ngay, vnDate } from "@/domain/dates";
 import { harvestWeekOf, inSeason, planSowing, plotProblem, type SowPlot } from "@/domain/sowing";
-import { audit, fail, must, newId, requireOwn, requireRole, type Actor } from "./core";
+import { audit, fail, must, newId, notify, requireOwn, requireRole, type Actor } from "./core";
 import { insertBatch } from "./farm";
 
 async function sowPlots(w: Writer, coopId: string): Promise<SowPlot[]> {
   const farmers = new Map((await w.list("farmers", { cooperative_id: coopId })).map((f) => [f.id, f.name])), crops = new Map((await w.list("crops")).map((c) => [c.id, c]));
   const batches = (await w.list("crop_batches", { cooperative_id: coopId }));
-  return (await w.list("plots", { cooperative_id: coopId })).map((p) => {
+  return (await w.list("plots", { cooperative_id: coopId, active: true })).map((p) => {
     const last = batches.filter((b) => b.plot_id === p.id).map((b) => ({ b, free: b.status === "growing" ? b.harvest_to : b.actual_harvest_on ?? b.sown_on })).sort((a, b) => a.free.localeCompare(b.free)).at(-1);
     const crop = last && crops.get(last.b.crop_id)!;
     return { id: p.id, name: p.name, farmerId: p.farmer_id, farmerName: farmers.get(p.farmer_id)!, areaM2: p.area_m2, restDays: p.rest_days, last: last && crop ? { family: crop.family, cropName: crop.name, freeFrom: last.free, growing: last.b.status === "growing" } : null };
@@ -19,7 +19,7 @@ async function sowPlots(w: Writer, coopId: string): Promise<SowPlot[]> {
 
 /** Tính đề xuất cho một HTX. Chỉ dùng số liệu của chính HTX đó và tổng gói tuần chia đều. */
 export async function proposeSowing(w: Writer, now: Date, actor: Actor, coopId: string) {
-  const today = vnDate(now), coop = await must(w.get("cooperatives", coopId), "HTX"), crops = await w.list("crops"), coopCount = (await w.list("cooperatives")).length;
+  const today = vnDate(now), coop = await must(w.get("cooperatives", coopId), "HTX"), crops = await w.list("crops", { active: true }), coopCount = Math.max(1, (await w.list("cooperatives", { active: true })).length);
   const plans = await w.list("weekly_plans", { status: "active" }), commits = await w.list("commitments", { cooperative_id: coopId, status: "active" });
   const batches = await w.list("crop_batches", { cooperative_id: coopId, status: "growing" });
   const from = addDays(today, -28), rounds = new Set((await w.list("sale_rounds")).filter((r) => r.status !== "open" && r.harvest_on >= from && r.harvest_on <= today).map((r) => r.id));
@@ -66,6 +66,7 @@ export async function approveSowing(db: Database, user: User, i: { id: string; a
     const batchId = await insertBatch(w, now, user, { cropId: p.crop_id, plotId: i.plotId, sownOn: i.sowOn, areaM2: i.areaM2 }, `HTX duyệt kế hoạch gieo ${p.id}`);
     await w.update("sowing_plans", p.id, { status: "approved", batch_id: batchId, area_m2: i.areaM2, sow_on: i.sowOn, plot_id: i.plotId, farmer_id: plot.farmerId, harvest_week: harvestWeekOf(crop, i.sowOn) });
     await audit(w, now, user, { entity: "sowing_plan", entity_id: p.id, cooperative_id: p.cooperative_id, action: edited ? "Sửa và duyệt kế hoạch gieo" : "Duyệt kế hoạch gieo", reason: `${crop.name}, ${i.areaM2} m², ${plot.name} của ${plot.farmerName}; tạo lứa ${batchId}` });
+    await notify(w, now, { farmer_id: plot.farmerId, kind: "to_sow", ref: p.id, title: `Gieo ${crop.name.toLowerCase()} ngày ${ngay(i.sowOn)}`, body: `HTX đã duyệt: ${plot.name}, ${i.areaM2} m². Lứa mới đã có sẵn trong sổ của bạn.`, link: "/nong-ho" });
     return batchId;
   });
 }

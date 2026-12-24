@@ -4,12 +4,12 @@ import { getMarket, type Offer } from "./market";
 
 export async function getSite() {
   const db = getDb(), m = await getMarket(db);
-  const x = await db.system(async (r) => ({ crops: await r.list("crops"), dishes: await r.list("dishes", { approved: true }), ing: await r.list("dish_ingredients"), coops: await r.list("cooperatives") }));
+  const x = await db.system(async (r) => ({ crops: await r.list("crops", { active: true }), dishes: await r.list("dishes", { approved: true }), ing: await r.list("dish_ingredients"), coops: await r.list("cooperatives", { active: true }) }));
   const main = (dishId: string) => x.ing.find((i) => i.dish_id === dishId && !i.substitute_for)!;
   return {
     market: m, round: m.rounds[0] ?? null,
-    crops: x.crops.map((c) => ({ id: c.id, name: c.name, price: c.price_per_kg, now: m.rounds[0]?.offers.find((o) => o.cropId === c.id) ?? null, later: (m.rounds.slice(1).flatMap((r) => r.offers).concat(m.growing)).find((o: Offer) => o.cropId === c.id) ?? null })),
-    dishes: x.dishes.map((d) => ({ id: d.id, name: d.name, intro: d.intro, tags: d.tags, selfPrep: d.self_prep, cropId: main(d.id).crop_id, grams: main(d.id).grams_per_person })),
+    crops: x.crops.map((c) => ({ id: c.id, name: c.name, photo: c.photo_id, price: c.price_per_kg, now: m.rounds[0]?.offers.find((o) => o.cropId === c.id) ?? null, later: (m.rounds.slice(1).flatMap((r) => r.offers).concat(m.growing)).find((o: Offer) => o.cropId === c.id) ?? null })),
+    dishes: x.dishes.filter((d) => x.crops.some((c) => c.id === main(d.id)?.crop_id)).map((d) => ({ id: d.id, name: d.name, photo: d.photo_id, intro: d.intro, tags: d.tags, selfPrep: d.self_prep, cropId: main(d.id).crop_id, grams: main(d.id).grams_per_person })),
     coops: x.coops.map((c) => ({ id: c.id, name: c.name, address: c.address, gather: c.gather_point })),
   };
 }

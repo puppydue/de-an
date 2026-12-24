@@ -11,7 +11,7 @@ export function LogList({ logs, title }: { logs: FarmLog[]; title?: (l: FarmLog)
           <div><p className="font-semibold">{LOG_LABEL[l.kind]}{l.kg ? ` ${soKg(l.kg)}` : ""}{title ? `, ${title(l)}` : ""}</p>
             {l.kind === "spray" && <p className="phu">{l.pesticide}, cách ly {l.quarantine_days} ngày</p>}{l.note && <p className="phu">{l.note}</p>}{l.source === "voice" && <p className="phu">Ghi bằng giọng nói</p>}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {l.photo && <img src={l.photo} alt="Ảnh chụp lứa rau" className="mt-2 max-h-56 rounded-lg" />}</div></li>
+            {l.photo && <img src={l.photo.startsWith("data:") ? l.photo : `/api/anh/${l.photo}`} loading="lazy" alt="Ảnh chụp lứa rau" className="mt-2 max-h-56 rounded-lg" />}</div></li>
       ))}
     </ul>
   );

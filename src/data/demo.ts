@@ -7,7 +7,7 @@ import { TABLE_NAMES, type TableName, type Tables, type User } from "./types";
 
 export type State = { [T in TableName]: Tables[T][] };
 interface Saved { version: number; clockOffsetDays: number; tables: State }
-const VERSION = 1;
+const VERSION = 2;
 
 /** Bản demo: giữ dữ liệu trong bộ nhớ, chép ra tệp để tắt máy mở lại vẫn còn. */
 export class DemoDatabase implements Database {
@@ -61,11 +61,11 @@ export class DemoDatabase implements Database {
 
 function reader(t: State, allow: <T extends TableName>(table: T, row: Tables[T]) => boolean, hideSnapshot = false): Reader {
   return {
-    async list(table, where) {
+    async list(table, where, newest) {
       const conds = Object.entries(where ?? {});
       const rows = (t[table] as Tables[typeof table][]).filter((row) =>
         conds.every(([k, v]) => { const x = (row as unknown as Record<string, unknown>)[k]; return Array.isArray(v) ? v.includes(x) : x === v; }) && allow(table, row));
-      return structuredClone(rows).map((r) => (hideSnapshot && table === "sale_rounds" ? { ...r, match_input: null } : r));
+      return structuredClone(newest ? rows.slice(-newest) : rows).map((r) => (hideSnapshot && table === "sale_rounds" ? { ...r, match_input: null } : r));
     },
     async get(table, id) { return (await this.list(table, { id } as never))[0] ?? null; },
   };
@@ -84,6 +84,7 @@ function writer(t: State): Writer {
       if (!row) throw new Error(`Không thấy ${table} ${id}`);
       Object.assign(row, structuredClone(patch));
     },
+    async remove(table, id) { (t as Record<string, { id: string }[]>)[table] = t[table].filter((x) => x.id !== id); },
   };
 }
 export const emptyState = () => Object.fromEntries(TABLE_NAMES.map((n) => [n, []])) as unknown as State;

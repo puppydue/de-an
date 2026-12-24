@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { draftFromVoice, getAi } from "@/ai";
-import { supabaseServer } from "@/auth/supabase";
 import { demoDb, getDb } from "@/data";
 import type { Contact, LogKind, User } from "@/data/types";
 import { vnDate } from "@/domain/dates";
@@ -17,8 +16,15 @@ import * as Market from "@/services/market";
 import * as Plan from "@/services/planning";
 import * as Rescue from "@/services/rescue";
 import * as Rounds from "@/services/rounds";
-import { registerHousehold } from "@/services/accounts";
-import { currentUser, DEMO_COOKIE, HOME } from "@/services/session";
+import * as Accounts from "@/services/accounts";
+import * as Admin from "@/services/admin";
+import { spendAi } from "@/services/ai-limit";
+import { answerComplaint as answerC, openComplaint as openC } from "@/services/complaints";
+import * as Notices from "@/services/notices";
+import * as Pay from "@/services/payments";
+import { eraseMine } from "@/services/privacy";
+import * as Settings from "@/services/settings";
+import { caller, COOKIE, currentSession, currentUser, DEMO_COOKIE, HOME, sessionToken, setSession } from "@/services/session";
 import type { Result } from "@/ui/form";
 
 const str = (d: FormData, k: string) => { const v = d.get(k); return typeof v === "string" ? v.trim() : ""; };
@@ -51,23 +57,62 @@ export async function enterDemo(d: FormData) {
   redirect(HOME[u.role]);
 }
 export async function leave() {
-  if (getDb().mode === "supabase") await (await supabaseServer()).auth.signOut(); else (await cookies()).delete(DEMO_COOKIE);
+  const jar = await cookies();
+  if (getDb().mode === "that") { const t = await sessionToken(); if (t) await Accounts.signOut(getDb(), t); jar.delete(COOKIE); } else jar.delete(DEMO_COOKIE);
   redirect("/dang-nhap");
 }
 export async function advanceDay(): Promise<Result> { const d = demoDb(); if (!d) return { error: "Chỉ có ở bản xem thử." }; await d.shiftClock(1); await runDaily(d); revalidatePath("/", "layout"); return {}; }
 export async function resetDemo(): Promise<Result> { const d = demoDb(); if (!d) return { error: "Chỉ có ở bản xem thử." }; await d.reset(); revalidatePath("/", "layout"); return {}; }
-export async function signIn(_: Result, d: FormData): Promise<Result> {
-  if (getDb().mode !== "supabase") return { error: "Bản xem thử không cần đăng nhập." };
-  const { error } = await (await supabaseServer()).auth.signInWithPassword({ email: str(d, "email"), password: String(d.get("password") ?? "") });
-  if (error) return { error: "Email hoặc mật khẩu chưa đúng, hoặc email chưa được xác nhận." };
-  const u = await currentUser();
-  if (!u) return { error: "Tài khoản này chưa được điều phối gán vai trò." };
-  redirect(HOME[u.role]);
+/** Việc làm khi chưa đăng nhập: báo lỗi bằng lời, xong thì mở phiên và chuyển trang. */
+async function enter(work: () => Promise<{ token: string; user: User }>): Promise<Result> {
+  let to = "";
+  try {
+    if (getDb().mode !== "that") return { error: "Bản xem thử không cần tài khoản." };
+    const r = await work();
+    await setSession(r.token); to = HOME[r.user.role];
+  } catch (e) { if (e instanceof AppError) return { error: e.message }; console.error(e); return { error: "Có lỗi, bạn thử lại giúp nhé." }; }
+  redirect(to);
 }
-export async function signUp(_: Result, d: FormData): Promise<Result> {
-  try { return { ok: await registerHousehold(getDb(), { email: str(d, "email"), password: String(d.get("password") ?? ""), name: str(d, "name"), size: num(d, "size"), district: str(d, "district") }) }; }
-  catch (e) { if (e instanceof AppError) return { error: e.message }; console.error(e); return { error: "Chưa đăng ký được, bạn thử lại nhé." }; }
+const secret = (d: FormData, k: string) => String(d.get(k) ?? "");
+const same = (d: FormData) => { if (secret(d, "password") !== secret(d, "again")) fail("Hai lần gõ mật khẩu chưa giống nhau."); };
+export const signIn = async (_: Result, d: FormData) => enter(async () => { const c = await caller(); Accounts.throttle(`vao:${c.ip}`, 30, 15); return Accounts.signIn(getDb(), { phone: str(d, "phone"), password: secret(d, "password"), device: c.device }); });
+export const signUp = async (_: Result, d: FormData) => enter(async () => {
+  const c = await caller(); Accounts.throttle(`dang-ky:${c.ip}`, 10, 60); same(d);
+  return Accounts.registerHousehold(getDb(), { phone: str(d, "phone"), password: secret(d, "password"), name: str(d, "name"), size: num(d, "size"), district: str(d, "district"), address: str(d, "address"), consent: d.get("consent") === "on", device: c.device });
+});
+export const firstSetup = async (_: Result, d: FormData) => enter(async () => {
+  const c = await caller(); Accounts.throttle("thiet-lap", 10, 15); same(d);
+  return Accounts.setup(getDb(), { code: str(d, "code"), name: str(d, "name"), phone: str(d, "phone"), password: secret(d, "password"), sample: d.get("sample") === "on", device: c.device });
+});
+export async function askPassword(_: Result, d: FormData): Promise<Result> {
+  try { if (getDb().mode !== "that") return { error: "Bản xem thử không cần mật khẩu." }; const c = await caller(); Accounts.throttle(`quen:${c.ip}`, 5, 60); await Accounts.askNewPassword(getDb(), str(d, "phone")); return { ok: "Đã báo cho người quản lý. Nếu số này có tài khoản, họ sẽ gọi lại đúng số đó để cấp mật khẩu tạm." }; }
+  catch (e) { if (e instanceof AppError) return { error: e.message }; console.error(e); return { error: "Có lỗi, bạn thử lại giúp nhé." }; }
 }
+/** Dùng phiên thay vì currentUser, vì người còn mật khẩu tạm cũng phải đổi được. */
+export async function changePassword(_: Result, d: FormData): Promise<Result> {
+  let to = "";
+  try {
+    const s = await currentSession();
+    if (!s) return { error: "Bạn cần đăng nhập lại." };
+    same(d); Accounts.throttle(`doi:${s.user.id}`, 10, 15);
+    await Accounts.changePassword(getDb(), s.user, { old: secret(d, "old"), next: secret(d, "password"), token: await sessionToken() });
+    if (!s.mustChange) return { ok: "Đã đổi mật khẩu. Các máy khác đã bị đăng xuất." };
+    to = HOME[s.user.role];
+  } catch (e) { if (e instanceof AppError) return { error: e.message }; console.error(e); return { error: "Có lỗi, bạn thử lại giúp nhé." }; }
+  redirect(to);
+}
+export const signOutOthers = async () => run(async (u) => { await Accounts.signOutOthers(getDb(), u, await sessionToken()); return "Đã đăng xuất các máy khác."; });
+export async function eraseAccount(_: Result, d: FormData): Promise<Result> {
+  const r = await run(async (u) => { Accounts.throttle(`xoa:${u.id}`, 5, 15); await eraseMine(getDb(), u, secret(d, "password")); return "Đã xóa."; });
+  if (!r.ok) return r;
+  (await cookies()).delete(COOKIE);
+  redirect("/");
+}
+
+// ----- Thông báo -----
+export async function markNoticesRead() { const u = await currentUser(); if (u) { await Notices.markRead(getDb(), u); revalidatePath("/", "layout"); } }
+export async function savePush(i: { endpoint: string; p256dh: string; auth: string }) { return run(async (u) => { await Notices.subscribe(getDb(), u, { endpoint: String(i.endpoint), p256dh: String(i.p256dh), auth: String(i.auth) }); return "Máy này sẽ nhận thông báo."; }); }
+export async function dropPush(endpoint: string) { return run(async (u) => { await Notices.unsubscribe(getDb(), u, String(endpoint)); return "Đã tắt thông báo trên máy này."; }); }
 
 // ----- Nông hộ và HTX -----
 export const createBatch = async (_: Result, d: FormData) => run(async (u) => {
@@ -76,7 +121,7 @@ export const createBatch = async (_: Result, d: FormData) => run(async (u) => {
 }, "/nong-ho");
 export const addLog = async (_: Result, d: FormData) => run(async (u) => {
   const kind = str(d, "kind") as LogKind;
-  await Farm.addLog(getDb(), u, { batchId: str(d, "batch"), kind, on: str(d, "on") || undefined, pesticide: str(d, "pesticide"), quarantineDays: opt(d, "quarantine") ?? null, kg: opt(d, "kg") ?? null, note: str(d, "note"), photo: str(d, "photo") || null, source: str(d, "source") === "voice" ? "voice" : "tap" });
+  await Farm.addLog(getDb(), u, { batchId: str(d, "batch"), kind, on: str(d, "on") || undefined, pesticide: str(d, "pesticide"), quarantineDays: opt(d, "quarantine") ?? null, kg: opt(d, "kg") ?? null, note: str(d, "note"), photo: str(d, "photo") || null, source: str(d, "source") === "voice" ? "voice" : "tap", clientKey: str(d, "client_key") || null });
   return `Đã ghi: ${Farm.LOG_LABEL[kind].toLowerCase()}.`;
 });
 export const endBatch = async (_: Result, d: FormData) => run(async (u) => { await Farm.endBatch(getDb(), u, str(d, "batch"), opt(d, "kg") ?? null); return "Đã kết thúc lứa."; });
@@ -103,7 +148,7 @@ export async function draftVoice(text: string) {
     requireRole(u, "farmer");
     if (!text.trim()) fail("Chưa nghe được câu nào.");
     const db = getDb(), today = vnDate(await db.now()), book = await db.read(u, Farm.farmBook);
-    const { draft, by } = await draftFromVoice(getAi(), text, today, book.crops);
+    const { draft, by } = await draftFromVoice(getAi() && (await spendAi(db, u)) ? getAi() : null, text, today, book.crops);
     const plotNo = (id: string) => Number(/(\d+)/.exec(book.plotName(id))?.[1] ?? 0);
     return { draft, by, batchId: guessBatch(draft, book.batches.filter((b) => b.status === "growing").map((b) => ({ id: b.id, crop_id: b.crop_id, plot_number: plotNo(b.plot_id) }))), plotId: book.plots.find((p) => plotNo(p.id) === draft.plot_number)?.id ?? null } as const;
   } catch (e) { return { error: e instanceof AppError ? e.message : "Chưa hiểu được câu này, bạn thử lại nhé." } as const; }
@@ -124,7 +169,7 @@ export const chooseIssue = async (_: Result, d: FormData) => run(async (u) => {
 export const savePlan = async (_: Result, d: FormData) => run(async (u) => { await Market.savePlan(getDb(), u, [...d.keys()].filter((k) => k.startsWith("kg:")).map((k) => ({ cropId: k.slice(3), kg: num(d, k) || 0 }))); return "Đã lưu gói tuần. Mỗi khi mở đợt mới, rau được giữ sẵn cho bạn."; });
 export const stopPlan = async (_: Result, d: FormData) => run(async (u) => { await Market.stopPlan(getDb(), u, str(d, "id")); return "Đã dừng gói tuần."; });
 export const saveHousehold = async (_: Result, d: FormData) => run(async (u) => {
-  await Market.saveHousehold(getDb(), u, { size: num(d, "size"), meals_per_week: num(d, "meals"), tastes: d.getAll("taste").map(String), avoid: [...d.getAll("avoid").map(String), ...str(d, "avoidMore").split(/[,;\n]/)], accepts_messages: d.get("messages") === "on" }); return "Đã lưu.";
+  await Market.saveHousehold(getDb(), u, { name: str(d, "name"), phone: str(d, "phone"), address: str(d, "address"), district: str(d, "district"), delivery_note: str(d, "note"), size: num(d, "size"), meals_per_week: num(d, "meals"), tastes: d.getAll("taste").map(String), avoid: [...d.getAll("avoid").map(String), ...str(d, "avoidMore").split(/[,;\n]/)], accepts_messages: d.get("messages") === "on" }); return "Đã lưu.";
 });
 export const addReview = async (_: Result, d: FormData) => run(async (u) => { await Market.addReview(getDb(), u, { orderId: str(d, "id"), rating: num(d, "rating"), comment: str(d, "comment") }); return "Cảm ơn bạn đã đánh giá."; });
 export const receiveOrder = async (_: Result, d: FormData) => run(async (u) => { await Rounds.receiveOrder(getDb(), u, str(d, "id")); return "Đã xác nhận nhận rau."; });
@@ -137,3 +182,37 @@ export const lockRound = async (_: Result, d: FormData) => run(async (u) => { co
 export const startDelivery = async (_: Result, d: FormData) => run(async (u) => `Đang giao ${await Rounds.startDelivery(getDb(), u, str(d, "id"))} đơn.`);
 export const draftRescue = async () => run(async (u) => { const r = await Rescue.draftNow(getDb(), u); return `Soạn thêm ${r.drafts} tin nháp, nhắc HTX ${r.calls} việc.`; });
 export const sendRescue = async (_: Result, d: FormData) => run(async (u) => `Đã gửi ${await Rescue.sendDrafts(getDb(), u, str(d, "ref"))} tin trong ứng dụng.`);
+
+// ----- Tiền, góp ý -----
+export const assignPayment = async (_: Result, d: FormData) => run(async (u) => { await Pay.assignPayment(getDb(), u, str(d, "id"), str(d, "order")); return "Đã gắn vào đơn."; });
+export const ignorePayment = async (_: Result, d: FormData) => run(async (u) => { await Pay.ignorePayment(getDb(), u, str(d, "id"), str(d, "reason")); return "Đã gác khoản này."; });
+export const recordPayout = async (_: Result, d: FormData) => run(async (u) => { await Pay.recordPayout(getDb(), u, { roundId: str(d, "round"), coopId: str(d, "coop"), note: str(d, "note") }); return "Đã ghi trả tiền cho HTX."; });
+export const saveRefundAccount = async (_: Result, d: FormData) => run(async (u) => { await Pay.saveRefundAccount(getDb(), u, str(d, "account")); return "Đã lưu nơi nhận tiền hoàn."; });
+export const openComplaint = async (_: Result, d: FormData) => run(async (u) => { await openC(getDb(), u, { orderId: str(d, "id"), kind: str(d, "kind"), message: str(d, "message"), photo: str(d, "photo") }); return "Đã gửi. Chợ sẽ trả lời ngay trong trang này."; });
+export const answerComplaint = async (_: Result, d: FormData) => run(async (u) => { await answerC(getDb(), u, { id: str(d, "id"), answer: str(d, "answer"), refund: opt(d, "refund") ?? 0 }); return "Đã trả lời khách."; });
+
+// ----- Quản lý danh mục, người dùng, cài đặt -----
+const words = (d: FormData, k: string) => str(d, k).split(/[,;\n]/);
+const issued = (x: { phone: string; password: string; name: string }) => `Đã cấp cho ${x.name}. Số điện thoại ${x.phone}, mật khẩu tạm: ${x.password}. Chỉ hiện một lần, hãy đọc cho họ ngay. Lần vào đầu họ phải đổi.`;
+export const saveCoop = async (_: Result, d: FormData) => run(async (u) => { await Admin.saveCoop(getDb(), u, { id: str(d, "id"), name: str(d, "name"), address: str(d, "address"), gather: str(d, "gather"), phone: str(d, "phone"), reservePercent: num(d, "reserve"), lossPercent: num(d, "loss") }); return "Đã lưu HTX."; });
+export const setCoopActive = async (_: Result, d: FormData) => run(async (u) => { await Admin.setCoopActive(getDb(), u, str(d, "id"), str(d, "active") === "1"); return "Đã lưu."; });
+export const saveFarmer = async (_: Result, d: FormData) => run(async (u) => {
+  const db = getDb(), phone = str(d, "phone"), r = await Admin.saveFarmer(db, u, { id: str(d, "id"), coopId: str(d, "coop"), name: str(d, "name"), phone });
+  return r.made && phone && db.mode === "that" ? issued(await Accounts.issuePassword(db, u, r.userId, phone)) : "Đã lưu nông hộ.";
+});
+export const savePlot = async (_: Result, d: FormData) => run(async (u) => { await Admin.savePlot(getDb(), u, { id: str(d, "id"), farmerId: str(d, "farmer"), name: str(d, "name"), areaM2: num(d, "area"), restDays: num(d, "rest"), active: str(d, "active") !== "0" }); return "Đã lưu luống."; });
+export const saveCrop = async (_: Result, d: FormData) => run(async (u) => {
+  await Admin.saveCrop(getDb(), u, { id: str(d, "id"), name: str(d, "name"), family: str(d, "family"), days_min: num(d, "days_min"), days_max: num(d, "days_max"), base_temp: num(d, "base_temp"), gdd_min: num(d, "gdd_min"), gdd_max: num(d, "gdd_max"), yield_kg_m2: num(d, "yield"), sow_months: d.getAll("month").map(Number), price_per_kg: num(d, "price"), is_assumed: d.get("assumed") === "on", active: d.get("active") === "on", photo: str(d, "photo") });
+  return "Đã lưu loại rau.";
+});
+export const saveDish = async (_: Result, d: FormData) => run(async (u) => {
+  await Admin.saveDish(getDb(), u, { id: str(d, "id"), name: str(d, "name"), intro: str(d, "intro"), tags: words(d, "tags"), allergens: words(d, "allergens"), selfPrep: words(d, "self_prep"), approved: d.get("approved") === "on", cropId: str(d, "crop"), grams: num(d, "grams"), substitutes: d.getAll("sub").map(String), photo: str(d, "photo") });
+  return "Đã lưu món.";
+});
+const real = () => { if (getDb().mode !== "that") fail("Bản xem thử không có tài khoản đăng nhập. Chức năng này dùng ở bản chạy thật."); };
+export const createStaff = async (_: Result, d: FormData) => run(async (u) => { real(); return issued(await Accounts.createStaff(getDb(), u, { name: str(d, "name"), role: str(d, "role"), cooperativeId: str(d, "coop"), phone: str(d, "phone") })); });
+export const issuePassword = async (_: Result, d: FormData) => run(async (u) => { real(); return issued(await Accounts.issuePassword(getDb(), u, str(d, "id"), str(d, "phone") || undefined)); });
+export const setUserActive = async (_: Result, d: FormData) => run(async (u) => { await Accounts.setUserActive(getDb(), u, str(d, "id"), str(d, "active") === "1"); return "Đã lưu."; });
+export const saveBank = async (_: Result, d: FormData) => run(async (u) => { await Settings.saveBank(getDb(), u, { bin: str(d, "bin"), account: str(d, "account"), name: str(d, "name") }); return "Đã lưu tài khoản nhận tiền."; });
+export const saveShop = async (_: Result, d: FormData) => run(async (u) => { await Settings.saveShop(getDb(), u, { hotline: str(d, "hotline"), deliveryHours: str(d, "hours"), maxUnpaidKg: num(d, "max"), feePercent: num(d, "fee") }); return "Đã lưu cài đặt."; });
+export const saveAutoRound = async (_: Result, d: FormData) => run(async (u) => { await Settings.saveAutoRound(getDb(), u, { on: d.get("on") === "on", harvestWeekday: num(d, "weekday"), deliverAfterDays: num(d, "deliver"), openDaysBefore: num(d, "before"), lockHour: num(d, "hour") }); return "Đã lưu lịch mở đợt."; });

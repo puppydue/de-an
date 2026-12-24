@@ -1,0 +1,14 @@
+import "server-only";
+import { dataDir, getDb } from "@/data";
+import { needsSetup } from "@/services/accounts";
+import { startScheduler } from "@/services/scheduler";
+import { getSecrets } from "@/services/settings";
+export async function start() {
+  const db = getDb();
+  try {
+    if (await needsSetup(db)) console.log(`\n  ┌──────────────────────────────────────────┐\n  │  LẦN ĐẦU CHẠY. Mã thiết lập: ${(await getSecrets(db)).setupCode}      │\n  │  Mở web, gõ mã này để tạo điều phối viên. │\n  └──────────────────────────────────────────┘\n`);
+  } catch (e) { console.error("[KHỞI ĐỘNG] Chưa mở được cơ sở dữ liệu:", (e as Error).message); }
+  // Vercel tắt máy sau mỗi lần trả lời nên phải gọi /api/tu-dong/tat-ca từ bên ngoài.
+  if (process.env.TU_CHAY !== "tat" && !process.env.VERCEL) startScheduler(db, dataDir());
+  for (const s of ["SIGTERM", "SIGINT"] as const) process.once(s, () => { void (db as { end?: () => Promise<void> }).end?.().finally(() => process.exit(0)); });
+}

@@ -1,9 +1,10 @@
 "use client";
 import { Mic } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
-import { addLog, draftVoice } from "@/app/hanh-dong";
+import { draftVoice } from "@/app/hanh-dong";
 import type { VoiceDraft } from "@/domain/voice";
 import { ActionForm, Submit } from "./form";
+import { logAction } from "./outbox";
 import { SowForm } from "./sow-form";
 
 interface Recognition { lang: string; interimResults: boolean; start(): void; stop(): void; onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onerror: (e: { error: string }) => void; onend: () => void }
@@ -40,7 +41,7 @@ export function VoiceNote({ today, crops, plots, batches, ai }: { today: string;
         <section className="rounded-2xl border-2 border-la bg-white p-4" aria-label="Bản nháp">
           <h2>Nháp: {LABEL[d.kind]}</h2><p className="phu mb-3">Chưa lưu. Bạn kiểm tra và điền chỗ còn trống. {out.by === "ai" ? "AI đã điền nháp." : ai ? "AI chưa trả lời được nên máy điền theo luật." : "Máy điền theo luật (chưa nối AI)."}</p>
           {d.kind === "sow" ? <SowForm key={out.n} today={today} crops={crops} plots={plots} init={{ crop: d.crop_id ?? undefined, plot: out.plotId ?? undefined, area: d.area_m2, kg: d.kg, sown: d.on }} /> : (
-            <ActionForm key={out.n} action={addLog} hidden={{ kind: d.kind, source: "voice" }} className="grid gap-4" onDone={() => { setSaved(true); setText(""); }}>
+            <ActionForm key={out.n} action={logAction} hidden={{ kind: d.kind, source: "voice" }} className="grid gap-4" onDone={() => { setSaved(true); setText(""); }}>
               <label><span className="nhan">Lứa rau</span><select className="o" name="batch" required defaultValue={out.batchId ?? ""}><option value="" disabled>Chọn lứa</option>{batches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
               {d.kind === "spray" && <><label><span className="nhan">Tên thuốc</span><input className="o" name="pesticide" required defaultValue={d.pesticide ?? ""} /></label><label><span className="nhan">Số ngày cách ly (in trên bao bì)</span><input className="o" type="number" name="quarantine" min={0} max={90} required defaultValue={d.quarantine_days ?? ""} /></label></>}
               {d.kind === "harvest" && <label><span className="nhan">Số kg</span><input className="o" type="number" name="kg" min={0.1} step="any" required defaultValue={d.kg ?? ""} /></label>}

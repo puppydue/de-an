@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getDb } from "@/data";
 import { soKg, thuNgay, vnDate } from "@/domain/dates";
 import { farmBook } from "@/services/farm";
+import { ownNotices } from "@/services/notices";
 import { requireUser } from "@/services/session";
 import { leftoversByBatch, loadSupply } from "@/services/supply";
 import { BatchHead } from "@/ui/batch";
@@ -10,14 +11,14 @@ import { Empty, Title } from "@/ui/shell";
 export const metadata = { title: "Lứa rau" };
 export default async function Page() {
   const u = await requireUser("manager"), db = getDb(), today = vnDate(await db.now());
-  const x = await db.read(u, async (r) => ({ k: await farmBook(r), notices: await r.list("notices"), coop: (await r.get("cooperatives", u.cooperative_id!))! }));
+  const x = await db.read(u, async (r) => ({ k: await farmBook(r), notices: await ownNotices(r, u, true), coop: (await r.get("cooperatives", u.cooperative_id!))! }));
   // Tính chung cả chợ rồi chỉ giữ lại các lứa của HTX này.
   const s = await db.system(async (r) => { const all = await loadSupply(r), own = all.batches.filter((b) => b.batch.cooperative_id === u.cooperative_id); return { own, left: (await leftoversByBatch(r, all, today)).filter((l) => l.batch.cooperative_id === u.cooperative_id) }; });
   const live = x.k.batches.filter((b) => b.status === "growing");
   return (
     <><Title note={`${live.length} lứa đang trồng. Phần dự phòng ${Math.round(x.coop.reserve_rate * 100)}% không đem bán.`}>{x.coop.name}</Title>
       <Notices list={x.notices} max={3} />
-      <Link href="/htx/da-hua" className="nut nut-vien mb-5 w-full sm:w-auto">Hàng đã hứa cho khách sỉ</Link>
+      <div className="mb-5 grid gap-2 sm:grid-cols-3 lg:hidden"><Link href="/htx/da-hua" className="nut nut-vien">Hàng đã hứa cho khách sỉ</Link><Link href="/htx/nong-ho" className="nut nut-vien">Nông hộ và luống</Link><Link href="/htx/tien" className="nut nut-vien">Tiền chợ trả HTX</Link></div>
       <div className="grid gap-4 md:grid-cols-2">{live.map((b) => {
         const y = s.own.find((o) => o.batch.id === b.id)!, left = s.left.find((l) => l.batch.id === b.id)?.kg ?? 0;
         return <article key={b.id} className="the"><BatchHead b={b} crop={x.k.cropName(b.crop_id)} place={`${x.k.farmerName(b.farmer_id)}, ${x.k.plotName(b.plot_id).toLowerCase()}`} today={today} />

@@ -1,9 +1,9 @@
 "use client";
-import { BookOpen, CalendarRange, ChartColumn, ClipboardList, CookingPot, FileClock, HeartHandshake, House, NotebookPen, Phone, Receipt, Scale, ShoppingBasket, Sprout, Store, Wallet, type LucideIcon } from "lucide-react";
+import { BookOpen, CalendarRange, ChartColumn, ClipboardList, CookingPot, FileClock, HeartHandshake, House, MessageSquareWarning, NotebookPen, Phone, Receipt, Scale, Settings, ShoppingBasket, Sprout, Store, Users, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const ICON: Record<string, LucideIcon> = { "/nong-ho": Sprout, "/nong-ho/nhat-ky": NotebookPen, "/nong-ho/thu-chi": Wallet, "/nong-ho/ban-hang": Store, "/nong-ho/danh-ba": Phone, "/htx": Sprout, "/htx/phieu": ClipboardList, "/htx/cuu-rau": HeartHandshake, "/htx/gieo": CalendarRange, "/htx/so-lieu": ChartColumn, "/cho": ShoppingBasket, "/cho/mon": CookingPot, "/cho/don": Receipt, "/cho/goi-tuan": CalendarRange, "/cho/nha-minh": House, "/dieu-phoi": ClipboardList, "/dieu-phoi/cuu-rau": HeartHandshake, "/dieu-phoi/so-sanh": Scale, "/dieu-phoi/so-lieu": ChartColumn, "/dieu-phoi/thay-doi": FileClock };
+const ICON: Record<string, LucideIcon> = { "/nong-ho": Sprout, "/nong-ho/nhat-ky": NotebookPen, "/nong-ho/thu-chi": Wallet, "/nong-ho/ban-hang": Store, "/nong-ho/danh-ba": Phone, "/htx": Sprout, "/htx/phieu": ClipboardList, "/htx/cuu-rau": HeartHandshake, "/htx/gieo": CalendarRange, "/htx/so-lieu": ChartColumn, "/cho": ShoppingBasket, "/cho/mon": CookingPot, "/cho/don": Receipt, "/cho/goi-tuan": CalendarRange, "/cho/nha-minh": House, "/dieu-phoi": ClipboardList, "/dieu-phoi/cuu-rau": HeartHandshake, "/dieu-phoi/so-sanh": Scale, "/dieu-phoi/so-lieu": ChartColumn, "/dieu-phoi/thay-doi": FileClock, "/dieu-phoi/tien": Wallet, "/dieu-phoi/quan-ly": Settings, "/dieu-phoi/gop-y": MessageSquareWarning, "/htx/da-hua": HeartHandshake, "/htx/nong-ho": Users, "/htx/tien": Wallet };
 const useActive = (items: [string, string][]) => { const path = usePathname(); return [...items].sort((a, b) => b[0].length - a[0].length).find(([h]) => path === h || path.startsWith(h + "/"))?.[0]; };
 
 /** Điện thoại: thanh dưới, như một ứng dụng. */

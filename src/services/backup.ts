@@ -1,0 +1,27 @@
+/** Sao lưu toàn bộ bảng ra một tệp nén, và nạp lại từ tệp đó. Tệp có số điện thoại khách: giữ kín. */
+import fs from "node:fs";
+import path from "node:path";
+import { gunzipSync, gzipSync } from "node:zlib";
+import { GIA_DINH } from "@/config/gia-dinh";
+import type { Database } from "@/data/db";
+import type { State } from "@/data/demo";
+import { TABLE_NAMES } from "@/data/types";
+
+export async function dump(db: Database): Promise<Buffer> {
+  const at = (await db.now()).toISOString();
+  const tables = await db.system(async (r) => { const out: Record<string, unknown[]> = {}; for (const t of TABLE_NAMES) out[t] = t === "sessions" ? [] : await r.list(t); return out; });
+  return gzipSync(JSON.stringify({ ung_dung: "cho-luong", ban: 1, luc: at, tables }));
+}
+export async function saveBackup(db: Database, dir: string): Promise<string> {
+  const folder = path.join(dir, "sao-luu"), name = `cho-luong-${(await db.now()).toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-")}.json.gz`;
+  fs.mkdirSync(folder, { recursive: true, mode: 0o700 });
+  fs.writeFileSync(path.join(folder, `${name}.tam`), await dump(db), { mode: 0o600 });
+  fs.renameSync(path.join(folder, `${name}.tam`), path.join(folder, name));
+  for (const old of fs.readdirSync(folder).filter((f) => /^cho-luong-.*\.json\.gz$/.test(f)).sort().slice(0, -GIA_DINH.backupsKept)) fs.unlinkSync(path.join(folder, old));
+  return name;
+}
+export function readBackup(file: string): State {
+  const x = JSON.parse(gunzipSync(fs.readFileSync(file)).toString("utf8")) as { ung_dung?: string; ban?: number; tables: Partial<State> };
+  if (x.ung_dung !== "cho-luong" || x.ban !== 1) throw new Error("Tệp này không phải bản sao lưu của Chợ Luống.");
+  return Object.fromEntries(TABLE_NAMES.map((t) => [t, x.tables[t] ?? []])) as unknown as State;
+}

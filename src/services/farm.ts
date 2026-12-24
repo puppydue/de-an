@@ -6,6 +6,7 @@ import { addDays, diffDays, isDate, ngay, roundKg, soKg, vnDate } from "@/domain
 import { canHarvest, forecastByDays, forecastByHeat, quarantineUntil, resolveForecast } from "@/domain/forecast";
 import { audit, AppError, fail, must, newId, requireOwn, requireRole, SYSTEM, type Actor } from "./core";
 import { flagAffectedOrders } from "./issues";
+import { savePhoto } from "./photos";
 import { loadSupply } from "./supply";
 
 export const LOG_LABEL: Record<LogKind, string> = { water: "Tưới nước", fertilize: "Bón phân", spray: "Phun thuốc", harvest: "Thu hoạch", note: "Ghi chú" };
@@ -40,6 +41,8 @@ export async function reforecast(w: Writer, now: Date, batchId: string, actor: A
 export interface NewBatch { cropId: string; plotId: string; sownOn?: string; areaM2?: number; expectedKg?: number; variety?: string | null; guessOn?: string | null }
 export async function insertBatch(w: Writer, now: Date, actor: Actor, i: NewBatch, reason: string): Promise<string> {
   const plot = await must(w.get("plots", i.plotId), "luống"), crop = await must(w.get("crops", i.cropId), "loại rau");
+  if (!plot.active) fail("Luống này đã ngừng dùng.");
+  if (!crop.active) fail(`${crop.name} đã ngừng bán trên chợ.`);
   const sown = i.sownOn ?? vnDate(now);
   if (!isDate(sown) || Math.abs(diffDays(sown, vnDate(now))) > 120) fail("Ngày gieo chưa đúng.");
   const area = positive(i.areaM2 ?? plot.area_m2, "Diện tích", plot.area_m2);
@@ -60,11 +63,13 @@ export async function createBatch(db: Database, user: User, i: NewBatch): Promis
   return db.write(async (w) => { requireOwn(user, await must(w.get("plots", i.plotId), "luống")); return insertBatch(w, now, user, i, "Ghi trong sổ tay"); });
 }
 
-export interface NewLog { batchId: string; kind: LogKind; on?: string; pesticide?: string | null; quarantineDays?: number | null; kg?: number | null; note?: string | null; photo?: string | null; source?: "tap" | "voice" }
+export interface NewLog { batchId: string; kind: LogKind; on?: string; pesticide?: string | null; quarantineDays?: number | null; kg?: number | null; note?: string | null; photo?: string | null; source?: "tap" | "voice"; clientKey?: string | null }
 export async function addLog(db: Database, user: User, i: NewLog) {
   requireRole(user, "farmer", "manager");
   const now = await db.now(), today = vnDate(now);
   return db.write(async (w) => {
+    const key = i.clientKey && /^[A-Za-z0-9-]{8,60}$/.test(i.clientKey) ? i.clientKey : null, sent = key ? (await w.list("farm_logs", { client_key: key }))[0] : undefined;
+    if (sent) return sent.id; // đã nhận từ lần gửi trước
     const b = await must(w.get("crop_batches", i.batchId), "lứa rau");
     requireOwn(user, b);
     if (b.status !== "growing") fail("Lứa này đã kết thúc.");
@@ -82,10 +87,9 @@ export async function addLog(db: Database, user: User, i: NewLog) {
       const q = quarantineUntil(await w.list("farm_logs", { batch_id: b.id, kind: "spray" }));
       if (!canHarvest(on, q)) fail(`Chưa được hái: rau còn cách ly thuốc tới ${ngay(q!)}.`);
     }
-    if (i.photo && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(i.photo)) fail("Ảnh không đúng định dạng.");
-    if (i.photo && i.photo.length > 600000) fail("Ảnh quá lớn.");
-    const row: FarmLog = { id: newId("NK"), batch_id: b.id, cooperative_id: b.cooperative_id, farmer_id: b.farmer_id, kind: i.kind, happened_on: on, pesticide, quarantine_days: quarantine, kg, note: text(i.note), photo: i.photo || null, source: i.source ?? "tap", created_by: user.id, created_at: now.toISOString() };
-    if (i.kind === "note" && !row.note && !row.photo) fail("Hãy viết ghi chú hoặc chọn ảnh.");
+    const row: FarmLog = { id: newId("NK"), batch_id: b.id, cooperative_id: b.cooperative_id, farmer_id: b.farmer_id, kind: i.kind, happened_on: on, pesticide, quarantine_days: quarantine, kg, note: text(i.note), photo: null, client_key: key, source: i.source ?? "tap", created_by: user.id, created_at: now.toISOString() };
+    if (i.kind === "note" && !row.note && !i.photo) fail("Hãy viết ghi chú hoặc chọn ảnh.");
+    if (i.photo) row.photo = await savePhoto(w, now, user, "log", row.id, i.photo);
     await w.insert("farm_logs", row);
     if (i.kind === "harvest") {
       if (!b.actual_harvest_on) await w.update("crop_batches", b.id, { actual_harvest_on: on });
@@ -187,9 +191,8 @@ export async function cancelCommitment(db: Database, user: User, id: string) {
 }
 
 /** Việc mỗi sáng: ghi thời tiết (nếu có) rồi dự báo lại mọi lứa. */
-export async function forecastAll(w: Writer, now: Date, weather?: { date: string; tmin: number; tmax: number; source: string }) {
-  if (weather) {
-    const { date, tmin, tmax, source } = weather;
+export async function forecastAll(w: Writer, now: Date, weather: { date: string; tmin: number; tmax: number; source: string }[] = []) {
+  for (const { date, tmin, tmax, source } of weather) {
     if (!isDate(date) || date > addDays(vnDate(now), 0) || !(tmin <= tmax) || tmin < -5 || tmax > 50) fail("Số đo thời tiết chưa đúng.");
     if (await w.get("weather_daily", date)) await w.update("weather_daily", date, { tmin, tmax, source });
     else await w.insert("weather_daily", { id: date, tmin, tmax, source });

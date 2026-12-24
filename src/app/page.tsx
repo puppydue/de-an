@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getDb } from "@/data";
 import { gioNgay, thuNgay } from "@/domain/dates";
+import { needsSetup } from "@/services/accounts";
 import { currentUser, HOME } from "@/services/session";
 import { getSite } from "@/services/site";
 import { Photo } from "@/ui/photo";
@@ -9,6 +12,7 @@ import { CropCard, DishTile } from "@/ui/site-cards";
 const STEPS = [["Xem rau sắp hái", "Các hợp tác xã báo trước lứa nào sắp tới ngày hái, còn bao nhiêu kg."], ["Đặt trước", "Chọn theo món hoặc theo rau. Đổi ý thì hủy miễn phí trước giờ khóa đơn."], ["Hợp tác xã hái đúng số đã đặt", "Đơn được chia cho các hợp tác xã. Rau chưa hết cách ly thuốc thì không được hái."], ["Nhận rau, quét mã", "Mỗi giỏ có mã riêng, cho biết ai trồng, gieo ngày nào, đã phun gì."]];
 const PICK = ["muong-xao-toi", "cai-xao-nam", "canh-chua-muong", "lau-rau", "cai-xao-toi", "mi-xao-cai"];
 export default async function Home() {
+  if (await needsSetup(getDb())) redirect("/thiet-lap");
   const s = await getSite(), u = await currentUser(), order = u?.role === "household" ? HOME.household : "/rau", dishes = PICK.flatMap((id) => s.dishes.find((d) => d.id === id) ?? []);
   return (
     <Site>

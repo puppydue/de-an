@@ -24,7 +24,7 @@ const ROWS: Row[] = [
   ["den-luoc-trung", "Rau dền luộc dầm trứng", "rau-den", 200, ["cai-ngot"], ["luộc"], ["trứng"], ["trứng vịt", "nước mắm"], "Trứng dầm nước mắm, chấm rau dền luộc."],
   ["den-xao-toi", "Rau dền xào tỏi", "rau-den", 180, ["rau-muong"], ["xào", "chay"], [], ["tỏi", "dầu ăn"], "Đổi vị cho món rau xào hằng ngày."],
 ];
-export const DISHES: Dish[] = ROWS.map(([id, name, , , , tags, allergens, self_prep, intro]) => ({ id, name, intro, tags, allergens, self_prep, approved: true }));
+export const DISHES: Dish[] = ROWS.map(([id, name, , , , tags, allergens, self_prep, intro]) => ({ id, name, intro, tags, allergens, self_prep, approved: true, photo_id: null }));
 export const DISH_INGREDIENTS: DishIngredient[] = ROWS.flatMap(([dish, , crop, g, subs]) => [
   { id: `${dish}--${crop}`, dish_id: dish, crop_id: crop, grams_per_person: g, substitute_for: null },
   ...subs.map((s) => ({ id: `${dish}--${s}`, dish_id: dish, crop_id: s, grams_per_person: g, substitute_for: crop })),

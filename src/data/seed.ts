@@ -18,14 +18,14 @@ export function buildSeed(now: Date): State {
   }
 
   const cooperatives = [
-    { id: "HTX-LH", name: "HTX La Hường", address: "Cẩm Lệ, Đà Nẵng", gather_point: "Nhà sơ chế La Hường", reserve_rate: GIA_DINH.reserveRate, loss_rate: GIA_DINH.lossRate },
-    { id: "HTX-TL", name: "HTX Túy Loan", address: "Hòa Vang, Đà Nẵng", gather_point: "Sân kho Túy Loan", reserve_rate: GIA_DINH.reserveRate, loss_rate: GIA_DINH.lossRate },
+    { id: "HTX-LH", name: "HTX La Hường", address: "Cẩm Lệ, Đà Nẵng", gather_point: "Nhà sơ chế La Hường", reserve_rate: GIA_DINH.reserveRate, loss_rate: GIA_DINH.lossRate, phone: null, active: true },
+    { id: "HTX-TL", name: "HTX Túy Loan", address: "Hòa Vang, Đà Nẵng", gather_point: "Sân kho Túy Loan", reserve_rate: GIA_DINH.reserveRate, loss_rate: GIA_DINH.lossRate, phone: null, active: true },
   ];
   const farmers = [
     ["TL-1", "HTX-TL", "Nguyễn Thị Mận"], ["TL-2", "HTX-TL", "Trần Văn Bưởi"], ["TL-3", "HTX-TL", "Lê Thị Khế"],
     ["LH-1", "HTX-LH", "Phạm Văn Ổi"], ["LH-2", "HTX-LH", "Võ Thị Chanh"], ["LH-3", "HTX-LH", "Đặng Văn Mít"],
-  ].map(([id, cooperative_id, name]) => ({ id, cooperative_id, name }));
-  const plots = farmers.flatMap((f) => [1, 2, 3].map((n) => ({ id: `${f.id}-${n}`, cooperative_id: f.cooperative_id, farmer_id: f.id, name: `Luống ${n}`, area_m2: [35, 30, 25][n - 1], rest_days: GIA_DINH.restDays })));
+  ].map(([id, cooperative_id, name]) => ({ id, cooperative_id, name, phone: null, active: true }));
+  const plots = farmers.flatMap((f) => [1, 2, 3].map((n) => ({ id: `${f.id}-${n}`, cooperative_id: f.cooperative_id, farmer_id: f.id, name: `Luống ${n}`, area_m2: [35, 30, 25][n - 1], rest_days: GIA_DINH.restDays, active: true })));
 
   // h = ngày hái của đợt đang mở; bốn đợt cũ cách nhau một tuần.
   const h = 3, old = [-25, -18, -11, -4];
@@ -47,7 +47,7 @@ export function buildSeed(now: Date): State {
   const farm_logs: State["farm_logs"] = [];
   const log = (batch: string, plot: string, kind: State["farm_logs"][number]["kind"], on: number, more: Partial<State["farm_logs"][number]> = {}) => {
     const p = plots.find((x) => x.id === plot)!;
-    farm_logs.push({ id: `NK-${String(farm_logs.length + 1).padStart(3, "0")}`, batch_id: batch, cooperative_id: p.cooperative_id, farmer_id: p.farmer_id, kind, happened_on: d(on), pesticide: null, quarantine_days: null, kg: null, note: null, photo: null, source: "tap", created_by: `u-${p.farmer_id}`, created_at: vnTime(d(on), 7), ...more });
+    farm_logs.push({ id: `NK-${String(farm_logs.length + 1).padStart(3, "0")}`, batch_id: batch, cooperative_id: p.cooperative_id, farmer_id: p.farmer_id, kind, happened_on: d(on), pesticide: null, quarantine_days: null, kg: null, note: null, photo: null, client_key: null, source: "tap", created_by: `u-${p.farmer_id}`, created_at: vnTime(d(on), 7), ...more });
   };
   for (const [id, plot, , sown, , , , harvested] of specs) {
     for (const n of [2, 9, 16]) if (sown + n <= 0) log(id, plot, n === 9 ? "fertilize" : "water", sown + n, n === 9 ? { note: "Phân hữu cơ hoai" } : {});
@@ -101,14 +101,14 @@ export function buildSeed(now: Date): State {
   const NAMES = ["Lan", "Cúc", "Đào", "Sen", "Huệ", "Trúc", "Ngọc Lan", "Phượng", "Quế", "Liễu", "Thảo", "Hồng", "Tường Vi", "Mai", "Thông", "Tùng", "Bách", "Dương", "Lài", "Sim", "Súng", "Nhài", "Hải Đường", "Thạch", "Trà"];
   const DISTRICTS = ["Hải Châu", "Thanh Khê", "Sơn Trà", "Ngũ Hành Sơn", "Liên Chiểu", "Cẩm Lệ"];
   const TASTES = [["canh"], ["xào"], ["luộc", "thanh đạm"], ["canh", "xào"], ["chay"]], AVOID = [[], [], ["tôm"], [], ["đậu phộng"], [], ["trứng"]];
-  const households = NAMES.map((n, i) => ({ id: `GD-${String(i + 1).padStart(2, "0")}`, name: `Nhà ${n}`, size: 2 + (i * 3) % 5, tastes: TASTES[i % 5], avoid: AVOID[i % 7], meals_per_week: 4 + (i % 4), district: DISTRICTS[i % 6], accepts_messages: i % 4 !== 3 }));
+  const households = NAMES.map((n, i) => ({ id: `GD-${String(i + 1).padStart(2, "0")}`, name: `Nhà ${n}`, size: 2 + (i * 3) % 5, tastes: TASTES[i % 5], avoid: AVOID[i % 7], meals_per_week: 4 + (i % 4), district: DISTRICTS[i % 6], accepts_messages: i % 4 !== 3, phone: `09000000${String(i + 1).padStart(2, "0")}`, address: `Số ${i + 1} đường Mẫu, ${DISTRICTS[i % 6]} (giả định)`, delivery_note: null, refund_account: null, consent_at: null, created_at: vnTime(d(-40), 8) }));
   const weekly_plans: State["weekly_plans"] = [["GD-02", "cai-ngot", 2], ["GD-05", "rau-muong", 2], ["GD-09", "cai-ngot", 1.5]].map(([hh, c, kg], i) => ({ id: `GT-0${i + 1}`, household_id: hh as string, items: [{ crop_id: c as string, kg: kg as number }], status: "active" as const, created_at: vnTime(d(-30), 9) }));
 
   const users: State["users"] = [
-    ...farmers.map((f) => ({ id: `u-${f.id}`, name: f.name, role: "farmer" as const, cooperative_id: f.cooperative_id, farmer_id: f.id, household_id: null, auth_user_id: null })),
-    ...cooperatives.map((c) => ({ id: `u-${c.id}`, name: `Quản lý ${c.name}`, role: "manager" as const, cooperative_id: c.id, farmer_id: null, household_id: null, auth_user_id: null })),
-    ...households.map((g) => ({ id: `u-${g.id}`, name: g.name, role: "household" as const, cooperative_id: null, farmer_id: null, household_id: g.id, auth_user_id: null })),
-    { id: "u-dieu-phoi", name: "Điều phối Chợ Luống", role: "coordinator", cooperative_id: null, farmer_id: null, household_id: null, auth_user_id: null },
+    ...farmers.map((f) => ({ id: `u-${f.id}`, name: f.name, role: "farmer" as const, cooperative_id: f.cooperative_id, farmer_id: f.id, household_id: null, auth_user_id: null, active: true, created_at: vnTime(d(-40), 8) })),
+    ...cooperatives.map((c) => ({ id: `u-${c.id}`, name: `Quản lý ${c.name}`, role: "manager" as const, cooperative_id: c.id, farmer_id: null, household_id: null, auth_user_id: null, active: true, created_at: vnTime(d(-40), 8) })),
+    ...households.map((g) => ({ id: `u-${g.id}`, name: g.name, role: "household" as const, cooperative_id: null, farmer_id: null, household_id: g.id, auth_user_id: null, active: true, created_at: vnTime(d(-40), 8) })),
+    { id: "u-dieu-phoi", name: "Điều phối Chợ Luống", role: "coordinator", cooperative_id: null, farmer_id: null, household_id: null, auth_user_id: null, active: true, created_at: vnTime(d(-40), 8) },
   ];
 
   const sale_rounds: State["sale_rounds"] = [
@@ -121,7 +121,7 @@ export function buildSeed(now: Date): State {
     const id = `DON-${String(preorders.length + 1).padStart(3, "0")}`, r = sale_rounds[round], g = households[hh - 1];
     const plan = weekly_plans.find((w) => w.household_id === g.id && items.length === 1 && w.items[0].crop_id === items[0][0]);
     const created = new Date(Date.parse(r.open_at) + (preorders.length % 11 + 1) * 3600000).toISOString();
-    preorders.push({ id, round_id: r.id, household_id: g.id, weekly_plan_id: plan?.id ?? null, status, dish_ids: dishes, suggested_dish_ids: dishes, receipt_token: `mau-${id.toLowerCase()}`, paid_at: status === "placed" ? null : created, delivered_at: status === "delivered" ? vnTime(r.deliver_on, 16) : null, cancel_reason: null, refund_due: 0, refunded: 0, created_at: created });
+    preorders.push({ id, round_id: r.id, household_id: g.id, weekly_plan_id: plan?.id ?? null, status, dish_ids: dishes, suggested_dish_ids: dishes, receipt_token: `mau-${id.toLowerCase()}`, paid_at: status === "placed" ? null : created, delivered_at: status === "delivered" ? vnTime(r.deliver_on, 16) : null, cancel_reason: null, refund_due: 0, refunded: 0, created_at: created, paid_amount: status === "placed" ? 0 : Math.round(items.reduce((t, [c, kg]) => t + kg * crop(c).price_per_kg, 0)), ship_name: g.name, ship_phone: g.phone, ship_address: g.address, ship_note: null });
     items.forEach(([c, kg, batch], k) => {
       const item = `${id}-${k + 1}`;
       preorder_items.push({ id: item, preorder_id: id, crop_id: c, ordered_kg: kg, kg, price_per_kg: crop(c).price_per_kg, substituted_for: null });
@@ -151,7 +151,7 @@ export function buildSeed(now: Date): State {
   return {
     users, cooperatives, farmers, plots, crops: structuredClone(CROPS), crop_batches, farm_logs, finance_entries, contacts, forecasts, commitments, households,
     dishes: structuredClone(DISHES), dish_ingredients: structuredClone(DISH_INGREDIENTS), sale_rounds, preorders, preorder_items, weekly_plans, allocations, order_issues: [], harvest_tickets, reviews,
-    sowing_plans: [], weather_daily, notices: [],
+    sowing_plans: [], weather_daily, notices: [], accounts: [], sessions: [], settings: [], payments: [], payouts: [], complaints: [], photos: [], push_subscriptions: [], job_runs: [], ai_usage: [],
     audit_logs: [{ id: "NKH-000", at: now.toISOString(), actor_id: "he-thong", actor_name: "Hệ thống", cooperative_id: null, entity: "he_thong", entity_id: "du-lieu-mau", action: "Nạp dữ liệu mẫu", reason: "Dữ liệu giả định để chạy thử", kg_before: null, kg_after: null }],
   };
 }

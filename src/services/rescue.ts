@@ -26,9 +26,9 @@ export async function prepareRescue(w: Writer, now: Date) {
       const buyers = new Set(items.filter((i) => i.crop_id === x.batch.crop_id).map((i) => orders.find((o) => o.id === i.preorder_id)!.household_id));
       const already = new Set(orders.filter((o) => o.round_id === round.id && items.some((i) => i.preorder_id === o.id && i.crop_id === x.batch.crop_id)).map((o) => o.household_id));
       for (const h of homes.filter((g) => buyers.has(g.id) && !already.has(g.id)))
-        if (await notify(w, now, { household_id: h.id, kind: "rescue", ref: `${round.id}:${x.batch.crop_id}`, status: "draft", title: `${crop} sắp hái, còn chỗ đặt`, body: `Rau hái ngày ${ngay(round.harvest_on)} tại vườn. Nhà mình đặt thêm một bữa ${crop.toLowerCase()} nhé?` })) drafts++;
+        if (await notify(w, now, { household_id: h.id, kind: "rescue", ref: `${round.id}:${x.batch.crop_id}`, status: "draft", link: "/cho", title: `${crop} sắp hái, còn chỗ đặt`, body: `Rau hái ngày ${ngay(round.harvest_on)} tại vườn. Nhà mình đặt thêm một bữa ${crop.toLowerCase()} nhé?` })) drafts++;
     }
-    if (x.stage === "call" && await notify(w, now, { cooperative_id: x.batch.cooperative_id, kind: "rescue_call", ref: `${x.batch.id}:${x.harvestOn}`, title: `Còn ${soKg(x.kg)} ${crop.toLowerCase()} chưa có người đặt`, body: `Ngày hái ${ngay(x.harvestOn)}. Hãy gọi quán ăn, bếp ăn trong danh bạ.` })) calls++;
+    if (x.stage === "call" && await notify(w, now, { cooperative_id: x.batch.cooperative_id, kind: "rescue_call", ref: `${x.batch.id}:${x.harvestOn}`, link: "/htx/cuu-rau", title: `Còn ${soKg(x.kg)} ${crop.toLowerCase()} chưa có người đặt`, body: `Ngày hái ${ngay(x.harvestOn)}. Hãy gọi quán ăn, bếp ăn trong danh bạ.` })) calls++;
   }
   return { drafts, calls };
 }
@@ -43,7 +43,7 @@ export async function sendDrafts(db: Database, user: User, ref: string) {
   return db.write(async (w) => {
     const list = await w.list("notices", { kind: "rescue", ref, status: "draft" });
     let sent = 0;
-    for (const n of list) if ((await w.get("households", n.household_id!))?.accepts_messages) { await w.update("notices", n.id, { status: "sent" }); sent++; }
+    for (const n of list) if ((await w.get("households", n.household_id!))?.accepts_messages) { await w.update("notices", n.id, { status: "sent", created_at: now.toISOString() }); sent++; }
     await audit(w, now, user, { entity: "notice", entity_id: ref, action: "Gửi tin cứu rau", reason: `Gửi trong ứng dụng cho ${sent} gia đình đã đồng ý nhận tin` });
     return sent;
   });

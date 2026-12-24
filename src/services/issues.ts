@@ -42,13 +42,13 @@ export async function openIssue(w: Writer, now: Date, round: SaleRound, order: P
   if (cause === "shortage" && !suggest) {
     await w.insert("order_issues", { ...base, status: "refunded", resolved_at: now.toISOString() });
     if (isPaid(order)) await addRefund(w, order.id, kg * item.price_per_kg);
-    await notify(w, now, { household_id: order.household_id, kind: "refund", ref: id, title: `Thiếu ${soKg(kg)} ${crop}`, body: `${round.name} không đủ ${crop} và không có rau thay phù hợp. Bạn được hoàn ${tien(kg * item.price_per_kg)}.` });
+    await notify(w, now, { household_id: order.household_id, kind: "refund", ref: id, link: `/cho/don/${order.id}`, title: `Thiếu ${soKg(kg)} ${crop}`, body: `${round.name} không đủ ${crop} và không có rau thay phù hợp. Bạn được hoàn ${tien(kg * item.price_per_kg)}.` });
     await audit(w, now, SYSTEM, { entity: "preorder", entity_id: order.id, action: "Thiếu rau, hoàn tiền", reason: `Thiếu ${soKg(kg)} ${crop}, không có rau thay`, kg_before: item.kg, kg_after: roundKg(item.kg - kg) });
     return;
   }
   await w.insert("order_issues", { ...base, status: "pending", resolved_at: null });
   const why = cause === "shortage" ? `${round.name} thiếu ${soKg(kg)} ${crop}.` : `${names.crop(item.crop_id)} không kịp ngày giao ${ngay(round.deliver_on)} (${soKg(kg)}).`;
-  await notify(w, now, { household_id: order.household_id, kind: "issue", ref: id, title: cause === "shortage" ? `Thiếu ${crop}, bạn muốn đổi không?` : `${names.crop(item.crop_id)} hái trễ hơn dự kiến`, body: `${why} ${suggest ? `Có thể đổi sang ${names.crop(suggest).toLowerCase()}. ` : ""}Mở đơn để chọn.` });
+  await notify(w, now, { household_id: order.household_id, kind: "issue", ref: id, link: `/cho/don/${order.id}`, title: cause === "shortage" ? `Thiếu ${crop}, bạn muốn đổi không?` : `${names.crop(item.crop_id)} hái trễ hơn dự kiến`, body: `${why} ${suggest ? `Có thể đổi sang ${names.crop(suggest).toLowerCase()}. ` : ""}Mở đơn để chọn.` });
   await audit(w, now, SYSTEM, { entity: "preorder", entity_id: order.id, action: cause === "shortage" ? "Báo thiếu rau" : "Báo dời ngày hái", reason: `${why} Chờ khách chọn.`, kg_before: item.kg, kg_after: locked ? roundKg(item.kg - kg) : item.kg });
 }
 
@@ -147,7 +147,7 @@ async function settle(w: Writer, now: Date, actor: Actor, x: OrderIssue, order: 
     const s = await loadSupply(w), next = s.openRounds.find((r) => r.harvest_on > round.harvest_on && r.lock_at > now.toISOString() && grams(s.pool(r.id, x.crop_id).leftKg) >= grams(x.kg)) ?? fail(`Chưa có đợt sau nào đủ ${soKg(x.kg)} ${crop}. Bạn hãy đổi rau hoặc hoàn tiền.`);
     if (open) await shrink(w, order, item, x.kg, false);
     const id = newId("DON");
-    await w.insert("preorders", { id, round_id: next.id, household_id: order.household_id, weekly_plan_id: order.weekly_plan_id, status: isPaid(order) ? "paid" : "placed", dish_ids: order.dish_ids, suggested_dish_ids: order.suggested_dish_ids, receipt_token: newToken(), paid_at: order.paid_at, delivered_at: null, cancel_reason: null, refund_due: 0, refunded: 0, created_at: now.toISOString() });
+    await w.insert("preorders", { id, round_id: next.id, household_id: order.household_id, weekly_plan_id: order.weekly_plan_id, status: isPaid(order) ? "paid" : "placed", dish_ids: order.dish_ids, suggested_dish_ids: order.suggested_dish_ids, receipt_token: newToken(), paid_at: order.paid_at, delivered_at: null, cancel_reason: null, refund_due: 0, refunded: 0, created_at: now.toISOString(), paid_amount: isPaid(order) ? Math.round(x.kg * item.price_per_kg) : 0, ship_name: order.ship_name, ship_phone: order.ship_phone, ship_address: order.ship_address, ship_note: order.ship_note });
     await w.insert("preorder_items", { id: newId("DR"), preorder_id: id, crop_id: x.crop_id, ordered_kg: 0, kg: x.kg, price_per_kg: item.price_per_kg, substituted_for: null });
     await done("moved");
     await audit(w, now, actor, { entity: "preorder", entity_id: order.id, action: "Dời sang đợt sau", reason: `Dời ${soKg(x.kg)} ${crop} sang ${next.name}, đơn mới ${id}`, kg_before: x.kg, kg_after: 0 });

@@ -29,7 +29,7 @@ export function Basket({ roundId, offers, initial = {}, dishes = [], suggested =
           const max = Math.floor(o.leftKg * 10 + 1e-9) / 10;
           return (
             <li key={o.cropId} className="flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-vien">
-              <Photo id={o.cropId} className="aspect-square w-full sm:aspect-[4/3]" sizes="(min-width: 1024px) 280px, 50vw" />
+              <Photo id={o.cropId} photo={o.photo} className="aspect-square w-full sm:aspect-[4/3]" sizes="(min-width: 1024px) 280px, 50vw" />
               <div className="flex flex-1 flex-col p-3 sm:p-4">
                 <h3>{o.name}</h3>
                 <p className="mt-0.5"><b className="text-lg font-semibold">{tien(o.pricePerKg)}</b><span className="phu">/kg</span></p>
@@ -42,7 +42,7 @@ export function Basket({ roundId, offers, initial = {}, dishes = [], suggested =
         })}</ul>
         <aside aria-label="Giỏ đang chọn" className={`sticky bottom-20 z-20 mt-4 rounded-2xl bg-white p-3 shadow-[0_8px_30px_rgb(0_0_0/.14)] ring-1 ring-vien lg:top-24 lg:bottom-auto lg:mt-0 lg:block lg:p-5 lg:shadow-none ${picked.length ? "" : "hidden"}`}>
           <h2 className="hidden lg:block">Giỏ của bạn</h2>
-          {picked.length ? <ul className="mt-3 hidden divide-y divide-vien lg:block">{picked.map((o) => <li key={o.cropId} className="flex items-center gap-3 py-3"><CropPhoto id={o.cropId} className="size-12" /><span className="flex-1 font-medium">{o.name}<span className="phu block font-normal">{soKg(kg[o.cropId])}</span></span><span className="tabular-nums">{tien(kg[o.cropId] * o.pricePerKg)}</span></li>)}</ul> : <p className="phu mt-2">Chưa có rau nào. Bấm dấu cộng để thêm.</p>}
+          {picked.length ? <ul className="mt-3 hidden divide-y divide-vien lg:block">{picked.map((o) => <li key={o.cropId} className="flex items-center gap-3 py-3"><CropPhoto id={o.cropId} photo={o.photo} className="size-12" /><span className="flex-1 font-medium">{o.name}<span className="phu block font-normal">{soKg(kg[o.cropId])}</span></span><span className="tabular-nums">{tien(kg[o.cropId] * o.pricePerKg)}</span></li>)}</ul> : <p className="phu mt-2">Chưa có rau nào. Bấm dấu cộng để thêm.</p>}
           {picked.length > 0 && <div className="flex items-center gap-3 lg:mt-3 lg:block lg:border-t lg:border-vien lg:pt-4"><p className="flex-1 leading-tight lg:mb-4 lg:flex lg:items-baseline lg:justify-between"><span className="phu text-sm"><span className="lg:hidden">{picked.map((o) => `${soKg(kg[o.cropId])} ${o.name.toLowerCase()}`).join(", ")}</span><span className="hidden lg:inline">Tổng</span></span><b className="block text-xl font-bold">{tien(total)}</b></p><Submit className="nut shrink-0 lg:w-full">Đặt trước</Submit></div>}
           <p className="phu mt-3 hidden text-sm lg:block">Hủy miễn phí trước giờ khóa đơn.</p>
         </aside>

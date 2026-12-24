@@ -6,7 +6,7 @@ import type { AuditLog, Notice, Role, User } from "@/data/types";
 export class AppError extends Error {}
 export const fail = (message: string): never => { throw new AppError(message); };
 
-export type Actor = Pick<User, "id" | "name">;
+export type Actor = Pick<User, "id" | "name"> & Partial<Pick<User, "role" | "household_id">>;
 export const SYSTEM: Actor = { id: "he-thong", name: "Hệ thống" };
 
 const CHARS = "ABCDEFGHJKMNPQRSTVWXYZ23456789";
@@ -23,16 +23,18 @@ export function requireOwn(user: User, row: { cooperative_id: string; farmer_id?
   fail("Bạn không có quyền với dữ liệu này.");
 }
 
+/** Nhật ký không xóa được, nên không ghi tên khách vào đó: khách đòi xóa dữ liệu thì chỉ còn mã. */
+const actorName = (a: Actor) => (a.role === "household" ? `Khách ${a.household_id}` : a.name);
 /** Luật 6: ghi lại ai, lúc nào, vì sao, số kg trước và sau. */
 let auditSeq = 0;
 export async function audit(w: Writer, now: Date, actor: Actor, e: Pick<AuditLog, "entity" | "entity_id" | "action" | "reason"> & Partial<Pick<AuditLog, "cooperative_id" | "kg_before" | "kg_after">>) {
-  await w.insert("audit_logs", { id: `NKH-${now.getTime().toString(36)}-${String(++auditSeq % 1e6).padStart(6, "0")}-${newId("X").slice(2, 6)}`, at: now.toISOString(), actor_id: actor.id, actor_name: actor.name, cooperative_id: e.cooperative_id ?? null, entity: e.entity, entity_id: e.entity_id, action: e.action, reason: e.reason, kg_before: e.kg_before ?? null, kg_after: e.kg_after ?? null });
+  await w.insert("audit_logs", { id: `NKH-${now.getTime().toString(36)}-${String(++auditSeq % 1e6).padStart(6, "0")}-${newId("X").slice(2, 6)}`, at: now.toISOString(), actor_id: actor.id, actor_name: actorName(actor), cooperative_id: e.cooperative_id ?? null, entity: e.entity, entity_id: e.entity_id, action: e.action, reason: e.reason, kg_before: e.kg_before ?? null, kg_after: e.kg_after ?? null });
 }
 /** Tạo thông báo trong ứng dụng, không gửi trùng cùng một việc. */
-export async function notify(w: Writer, now: Date, n: Pick<Notice, "kind" | "ref" | "title" | "body"> & { household_id?: string; cooperative_id?: string; status?: Notice["status"] }): Promise<boolean> {
-  const to = { household_id: n.household_id ?? null, cooperative_id: n.cooperative_id ?? null };
+export async function notify(w: Writer, now: Date, n: Pick<Notice, "kind" | "ref" | "title" | "body"> & { household_id?: string; cooperative_id?: string; farmer_id?: string; for_role?: "coordinator"; link?: string; status?: Notice["status"] }): Promise<boolean> {
+  const to = { household_id: n.household_id ?? null, cooperative_id: n.cooperative_id ?? null, farmer_id: n.farmer_id ?? null, for_role: n.for_role ?? null };
   if ((await w.list("notices", { kind: n.kind, ref: n.ref, ...to })).length) return false;
-  await w.insert("notices", { id: newId("TB"), ...to, kind: n.kind, ref: n.ref, title: n.title, body: n.body, status: n.status ?? "sent", created_at: now.toISOString() });
+  await w.insert("notices", { id: newId("TB"), ...to, kind: n.kind, ref: n.ref, title: n.title, body: n.body, status: n.status ?? "sent", link: n.link ?? null, read_at: null, pushed_at: null, created_at: now.toISOString() });
   return true;
 }
 export async function must<T>(p: Promise<T | null>, what: string): Promise<T> { return (await p) ?? fail(`Không tìm thấy ${what}.`); }

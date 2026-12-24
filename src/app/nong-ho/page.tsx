@@ -2,16 +2,19 @@ import Link from "next/link";
 import { getDb } from "@/data";
 import { farmBook } from "@/services/farm";
 import { todayOf } from "@/services/issues";
+import { ownNotices } from "@/services/notices";
 import { requireUser } from "@/services/session";
 import { BatchHead } from "@/ui/batch";
+import { Notices } from "@/ui/notices";
 import { QuickLog } from "@/ui/quick-log";
 import { Empty } from "@/ui/shell";
 export const metadata = { title: "Mùa vụ" };
 export default async function Page() {
-  const u = await requireUser("farmer"), db = getDb(), today = await todayOf(db), k = await db.read(u, farmBook);
+  const u = await requireUser("farmer"), db = getDb(), today = await todayOf(db), [k, news] = await db.read(u, async (r) => [await farmBook(r), await ownNotices(r, u, true)] as const);
   const live = k.batches.filter((b) => b.status === "growing"), done = k.batches.filter((b) => b.status !== "growing");
   return (
     <>
+      <Notices list={news} max={3} />
       <h1>Rau đang trồng</h1>
       <div className="my-4 grid grid-cols-2 gap-3"><Link href="/nong-ho/gieo" className="nut">Gieo lứa mới</Link><Link href="/nong-ho/noi" className="nut nut-sang">Nói để ghi</Link></div>
       <div className="grid gap-4 md:grid-cols-2">

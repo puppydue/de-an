@@ -7,14 +7,16 @@ import { ORDER_LABEL } from "@/domain/order-status";
 import { getReceipt } from "@/services/market";
 import { currentUser } from "@/services/session";
 import { ActionForm, Submit } from "@/ui/form";
-import { DemoBar, Empty } from "@/ui/shell";
+import { DemoBar } from "@/ui/demo-bar";
+import { Logo } from "@/ui/logo";
+import { Empty } from "@/ui/shell";
 export const metadata = { title: "Nguồn gốc rau", robots: { index: false } };
 export default async function Page({ params }: { params: Promise<{ token: string }> }) {
   const x = await getReceipt(getDb(), (await params).token), u = await currentUser();
   if (!x) notFound();
   const owner = u?.household_id === x.householdId && u.role === "household", may = owner || u?.role === "coordinator";
   return (
-    <><DemoBar /><header className="bg-la px-4 py-3 text-white"><Link href="/" className="font-bien mx-auto block max-w-2xl text-3xl leading-none">Chợ Luống</Link></header><div className="mai" />
+    <><DemoBar /><header className="border-b border-vien bg-white"><div className="mx-auto flex h-16 max-w-2xl items-center px-4"><Link href="/" aria-label="Chợ Luống, về trang chủ"><Logo /></Link></div></header>
       <main className="mx-auto grid max-w-2xl gap-5 px-4 py-6"><div><h1>Giỏ rau này từ đâu?</h1><p className="phu">Đơn {x.orderId}, {x.round.name}, giao {thuNgay(x.round.deliver_on)}. {ORDER_LABEL[x.status]}.</p></div>
         {x.status === "delivering" && (may ? <ActionForm action={receiveOrder} hidden={{ id: x.orderId }}><Submit>{owner ? "Tôi đã nhận rau" : "Xác nhận đã giao"}</Submit></ActionForm> : <p className="the">Đăng nhập bằng tài khoản đã đặt đơn này để xác nhận đã nhận. <Link className="font-semibold underline" href="/">Đăng nhập</Link></p>)}
         {x.status === "delivered" && owner && <Link className="nut" href={`/cho/don/${x.orderId}`}>Đánh giá và đặt lại</Link>}

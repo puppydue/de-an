@@ -21,7 +21,7 @@ export const currentUser = cache(async (): Promise<User | null> => {
 });
 export async function requireUser(role: Role): Promise<User> {
   const u = await currentUser();
-  if (!u) redirect(getDb().mode === "demo" ? "/" : "/dang-nhap");
+  if (!u) redirect("/dang-nhap");
   if (u.role !== role) redirect(HOME[u.role]);
   return u;
 }

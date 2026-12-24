@@ -11,3 +11,4 @@ Cột cuối để trống cho sinh viên tự điền sau khi tự kiểm tra.
 | 25/12/2026 | Viết việc tự động, mẫu n8n, xuất CSV, lệnh nối Supabase | |
 | 25/12/2026 | Đóng vai chạy thử 10 bước trong trình duyệt, sửa lỗi hiển thị và câu chữ | |
 | 25/12/2026 | Viết tài liệu trong thư mục docs | |
+| 25/12/2026 | Làm lại giao diện theo góp ý: bỏ hình vẽ, dùng ảnh thật, thêm website công khai, cài được lên điện thoại | |

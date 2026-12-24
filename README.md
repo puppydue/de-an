@@ -24,7 +24,7 @@ npm install
 npm run dev
 ```
 
-Mở <http://localhost:3000>, chọn một vai rồi bấm **Vào xem**. Không cần tài khoản hay khóa nào.
+Mở <http://localhost:3000>. Đây là trang chủ của website. Bấm **Dùng thử**, chọn một vai rồi bấm **Vào xem**. Không cần tài khoản hay khóa nào.
 
 - **Tua 1 ngày**: giả vờ sang ngày hôm sau. Máy chạy luôn các việc tự động của ngày đó (khóa đơn tới giờ, dự báo, nhắc khách, chủ nhật thì tính kế hoạch gieo).
 - **Đặt lại**: xóa những gì đã thử, nạp lại dữ liệu mẫu.

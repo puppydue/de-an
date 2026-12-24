@@ -1,0 +1,35 @@
+# Nguồn ảnh
+
+Ảnh lấy từ Pexels, cho dùng miễn phí. Trang `/nguon-anh` trên website cũng ghi danh sách này. Đây là ảnh minh họa, không phải ảnh chụp tại các HTX trong đề án. Trước khi nộp, bạn mở từng đường dẫn để xem lại giấy phép và ghi tên người chụp.
+
+## Nên thay bằng ảnh tự chụp
+
+- Ảnh chỉ gần giống, chưa đúng hẳn: `cai-ngot`, `mong-toi`, `canh-cai-thit`, `cai-luoc-kho-quet`, `goi-muong-tom`, `muong-xao-bo`, `canh-chua-muong`, `mongtoi-xao-toi`.
+- Chín món chưa có ảnh riêng, đang hiện ảnh loại rau chính: `muong-luoc-chanh`, `muong-xao-chao`, `canh-mongtoi-tom`, `canh-cua-mongtoi`, `mongtoi-luoc`, `canh-den-tom`, `canh-den-thit`, `den-luoc-trung`, `den-xao-toi`.
+
+Cách thay: chép ảnh ngang, rộng chừng 1000 điểm vào `public/anh/`, đặt tên theo mã, ví dụ `mong-toi.jpg`. Mở `src/config/anh.json`, sửa phần của mã đó và bỏ dòng `near`. Món chưa có thì thêm một phần mới cùng kiểu.
+
+## Danh sách
+
+| Mã | Ảnh | Nguồn |
+| --- | --- | --- |
+| `hero` | Người đội nón làm việc trong nhà lưới trồng rau | <https://www.pexels.com/photo/selective-focus-photography-of-green-vegetables-3265437/> |
+| `vuon` | Rau cải đang lớn trong vườn | <https://www.pexels.com/photo/healthy-pak-choy-plants-in-a-lush-vegetable-garden-28669551/> |
+| `nongdan` | Hai nông dân đội nón lá trên ruộng rau | <https://www.pexels.com/photo/vietnamese-farmers-in-green-field-with-straw-hats-36337523/> |
+| `hai` | Nông dân đội nón lá đang gom rau | <https://www.pexels.com/photo/farmer-standing-in-a-river-and-gathering-vegetables-18703337/> |
+| `cho` | Người bán rau quả bằng xe đạp trên phố Việt Nam | <https://www.pexels.com/photo/bustling-hanoi-street-market-vendor-scene-28489662/> |
+| `rau-muong` | Rau muống bó ở chợ | <https://www.pexels.com/photo/a-close-up-shot-of-bundles-of-water-spinach-13768938/> |
+| `rau-den` | Cây rau dền đỏ | <https://www.pexels.com/photo/close-up-of-red-chinese-spinach-plant-8243930/> |
+| `cai-ngot` | Rau cải xanh bó ở chợ | <https://www.pexels.com/photo/green-leafy-vegetables-2095569/> |
+| `mong-toi` | Lá rau xanh dày, bóng, gần giống mồng tơi | <https://www.pexels.com/photo/fresh-spinach-leaves-close-up-30801724/> |
+| `canh-cai-thit` | Tô canh rau xanh | <https://www.pexels.com/photo/miso-soup-on-ceramic-bowl-8982387/> |
+| `cai-xao-toi` | Tô cải xào | <https://www.pexels.com/photo/delicious-stir-fried-bok-choy-with-sesame-35648028/> |
+| `cai-luoc-kho-quet` | Đĩa cải luộc chan nước chấm | <https://www.pexels.com/photo/crop-person-with-delicious-bok-choy-in-soy-sauce-7363762/> |
+| `cai-xao-nam` | Đĩa cải xào nấm | <https://www.pexels.com/photo/stir-fried-bok-choy-with-mushrooms-on-red-tablecloth-36676224/> |
+| `mi-xao-cai` | Đĩa mì xào rau | <https://www.pexels.com/photo/stir-fried-noodles-with-vegetables-on-white-ceramic-plate-5848494/> |
+| `lau-rau` | Nồi lẩu rau đang sôi | <https://www.pexels.com/photo/vegetables-in-boiling-water-11089809/> |
+| `muong-xao-toi` | Đĩa rau muống xào | <https://www.pexels.com/photo/cooked-vegetables-in-a-plate-7361029/> |
+| `goi-muong-tom` | Tô tôm trộn và rau sống | <https://www.pexels.com/photo/two-brown-ceramic-bowls-953710/> |
+| `muong-xao-bo` | Rau xào thịt bò ăn với cơm | <https://www.pexels.com/photo/white-rice-and-boiled-egg-in-a-bowl-and-a-sauteed-vegetables-in-a-bowl-8467686/> |
+| `canh-chua-muong` | Tô canh chua cá | <https://www.pexels.com/photo/delicious-fish-soup-17130431/> |
+| `mongtoi-xao-toi` | Đĩa rau xanh xào | <https://www.pexels.com/photo/fresh-spinach-salad-with-bean-sprouts-on-white-plate-36694550/> |

@@ -1,0 +1,142 @@
+{
+  "hero": {
+    "src": "/anh/hero.jpg",
+    "alt": "Người đội nón làm việc trong nhà lưới trồng rau",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/selective-focus-photography-of-green-vegetables-3265437/",
+    "pos": "50% 60%"
+  },
+  "vuon": {
+    "src": "/anh/vuon.jpg",
+    "alt": "Rau cải đang lớn trong vườn",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/healthy-pak-choy-plants-in-a-lush-vegetable-garden-28669551/",
+    "pos": "40% 50%"
+  },
+  "nongdan": {
+    "src": "/anh/nongdan.jpg",
+    "alt": "Hai nông dân đội nón lá trên ruộng rau",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/vietnamese-farmers-in-green-field-with-straw-hats-36337523/",
+    "pos": "30% 50%"
+  },
+  "hai": {
+    "src": "/anh/hai.jpg",
+    "alt": "Nông dân đội nón lá đang gom rau",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/farmer-standing-in-a-river-and-gathering-vegetables-18703337/",
+    "pos": "50% 65%"
+  },
+  "cho": {
+    "src": "/anh/cho.jpg",
+    "alt": "Người bán rau quả bằng xe đạp trên phố Việt Nam",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/bustling-hanoi-street-market-vendor-scene-28489662/",
+    "pos": "65% 50%"
+  },
+  "rau-muong": {
+    "src": "/anh/rau-muong.jpg",
+    "alt": "Rau muống bó ở chợ",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/a-close-up-shot-of-bundles-of-water-spinach-13768938/",
+    "pos": "40% 30%"
+  },
+  "rau-den": {
+    "src": "/anh/rau-den.jpg",
+    "alt": "Cây rau dền đỏ",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/close-up-of-red-chinese-spinach-plant-8243930/",
+    "pos": "55% 50%"
+  },
+  "cai-ngot": {
+    "src": "/anh/cai-ngot.jpg",
+    "alt": "Rau cải xanh bó ở chợ",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/green-leafy-vegetables-2095569/",
+    "near": true
+  },
+  "mong-toi": {
+    "src": "/anh/mong-toi.jpg",
+    "alt": "Lá rau xanh dày, bóng, gần giống mồng tơi",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/fresh-spinach-leaves-close-up-30801724/",
+    "near": true
+  },
+  "canh-cai-thit": {
+    "src": "/anh/canh-cai-thit.jpg",
+    "alt": "Tô canh rau xanh",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/miso-soup-on-ceramic-bowl-8982387/",
+    "near": true
+  },
+  "cai-xao-toi": {
+    "src": "/anh/cai-xao-toi.jpg",
+    "alt": "Tô cải xào",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/delicious-stir-fried-bok-choy-with-sesame-35648028/",
+    "pos": "50% 60%"
+  },
+  "cai-luoc-kho-quet": {
+    "src": "/anh/cai-luoc-kho-quet.jpg",
+    "alt": "Đĩa cải luộc chan nước chấm",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/crop-person-with-delicious-bok-choy-in-soy-sauce-7363762/",
+    "near": true,
+    "pos": "50% 72%"
+  },
+  "cai-xao-nam": {
+    "src": "/anh/cai-xao-nam.jpg",
+    "alt": "Đĩa cải xào nấm",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/stir-fried-bok-choy-with-mushrooms-on-red-tablecloth-36676224/"
+  },
+  "mi-xao-cai": {
+    "src": "/anh/mi-xao-cai.jpg",
+    "alt": "Đĩa mì xào rau",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/stir-fried-noodles-with-vegetables-on-white-ceramic-plate-5848494/"
+  },
+  "lau-rau": {
+    "src": "/anh/lau-rau.jpg",
+    "alt": "Nồi lẩu rau đang sôi",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/vegetables-in-boiling-water-11089809/"
+  },
+  "muong-xao-toi": {
+    "src": "/anh/muong-xao-toi.jpg",
+    "alt": "Đĩa rau muống xào",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/cooked-vegetables-in-a-plate-7361029/"
+  },
+  "goi-muong-tom": {
+    "src": "/anh/goi-muong-tom.jpg",
+    "alt": "Tô tôm trộn và rau sống",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/two-brown-ceramic-bowls-953710/",
+    "near": true,
+    "pos": "25% 50%"
+  },
+  "muong-xao-bo": {
+    "src": "/anh/muong-xao-bo.jpg",
+    "alt": "Rau xào thịt bò ăn với cơm",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/white-rice-and-boiled-egg-in-a-bowl-and-a-sauteed-vegetables-in-a-bowl-8467686/",
+    "near": true,
+    "pos": "50% 90%"
+  },
+  "canh-chua-muong": {
+    "src": "/anh/canh-chua-muong.jpg",
+    "alt": "Tô canh chua cá",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/delicious-fish-soup-17130431/",
+    "near": true
+  },
+  "mongtoi-xao-toi": {
+    "src": "/anh/mongtoi-xao-toi.jpg",
+    "alt": "Đĩa rau xanh xào",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/fresh-spinach-salad-with-bean-sprouts-on-white-plate-36694550/",
+    "near": true,
+    "pos": "50% 60%"
+  }
+}

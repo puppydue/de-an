@@ -34,3 +34,12 @@ Các giai đoạn 2–7 được commit gộp thành vài lần, không tách m�
 ## Làm tiếp
 
 Xem `docs/CAN_HOI.md`, thay số giả định, rồi theo `docs/DUA_LEN_MANG.md`.
+
+## Làm lại giao diện (25/12/2026)
+
+- [x] Bỏ hình vẽ, viền dày, chữ bảng hiệu. Dùng ảnh chụp thật, nền trắng, một màu xanh chính
+- [x] Website công khai cho máy tính và điện thoại, không cần đăng nhập
+- [x] Trang mua hàng trên máy tính có giỏ bên phải; vai làm việc có cột mục lục bên trái
+- [x] Khai báo để cài lên màn hình điện thoại
+- [ ] Thử cài trên điện thoại thật (cần đưa web lên mạng trước)
+- [ ] Thay các ảnh gần giống bằng ảnh tự chụp

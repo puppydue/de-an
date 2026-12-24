@@ -1,11 +1,12 @@
+import { LogOut } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { advanceDay, leave, resetDemo } from "@/app/hanh-dong";
-import { demoDb, getDb } from "@/data";
+import { leave } from "@/app/hanh-dong";
+import { getDb } from "@/data";
 import type { Role, User } from "@/data/types";
-import { thuNgay, vnDate } from "@/domain/dates";
-import { ActionForm, Submit } from "./form";
-import { NavLinks } from "./nav";
+import { DemoBar } from "./demo-bar";
+import { Logo } from "./logo";
+import { BottomNav, SideNav, TopNav } from "./nav";
 
 const NAV: Record<Role, [string, string][]> = {
   farmer: [["/nong-ho", "Mùa vụ"], ["/nong-ho/nhat-ky", "Nhật ký"], ["/nong-ho/thu-chi", "Thu chi"], ["/nong-ho/ban-hang", "Bán hàng"], ["/nong-ho/danh-ba", "Danh bạ"]],
@@ -13,40 +14,31 @@ const NAV: Record<Role, [string, string][]> = {
   household: [["/cho", "Chợ"], ["/cho/mon", "Món"], ["/cho/don", "Đơn"], ["/cho/goi-tuan", "Gói tuần"], ["/cho/nha-minh", "Nhà mình"]],
   coordinator: [["/dieu-phoi", "Đợt đặt"], ["/dieu-phoi/cuu-rau", "Cứu rau"], ["/dieu-phoi/so-sanh", "So sánh"], ["/dieu-phoi/so-lieu", "Số liệu"], ["/dieu-phoi/thay-doi", "Thay đổi"]],
 };
+const Leave = () => <form action={leave} className="shrink-0"><button className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-[15px] font-medium whitespace-nowrap text-mo hover:text-muc"><LogOut className="size-4.5" aria-hidden="true" />{getDb().mode === "demo" ? "Đổi vai" : "Thoát"}</button></form>;
 
-/** Thanh trên cùng của bản xem thử: tua ngày, đặt lại, đổi vai. */
-export async function DemoBar() {
-  const d = demoDb();
-  if (!d) return null;
-  return (
-    <div className="khong-in bg-la-dam px-4 py-1 text-white">
-      <div className="mx-auto flex max-w-5xl items-center gap-x-4 text-sm leading-snug">
-        <span className="mr-auto">Bản xem thử, số liệu <b>giả định</b>.<br className="sm:hidden" /> Hôm nay <b>{thuNgay(vnDate(await d.now()))}</b></span>
-        <ActionForm action={advanceDay}><Submit className="min-h-11 font-semibold whitespace-nowrap underline underline-offset-4">Tua 1 ngày</Submit></ActionForm>
-        <ActionForm action={resetDemo} confirm="Xóa mọi thứ bạn vừa thử và nạp lại dữ liệu mẫu?"><Submit className="min-h-11 font-semibold whitespace-nowrap underline underline-offset-4">Đặt lại</Submit></ActionForm>
-      </div>
-    </div>
-  );
-}
+/** Gia đình: trang mua hàng, menu ngang. Các vai làm việc: cột bên trái. Điện thoại: thanh dưới cho mọi vai. */
 export async function Shell({ user, children }: { user: User; children: ReactNode }) {
+  const items = NAV[user.role], shop = user.role === "household";
   return (
-    <div className="min-h-dvh pb-28 md:pb-12">
+    <div className="min-h-dvh bg-nen">
       <DemoBar />
-      <header className="khong-in">
-        <div className="bg-la text-white">
-          <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 pt-2 pb-1.5">
-            <Link href={NAV[user.role][0][0]} className="font-bien shrink-0 text-3xl leading-none whitespace-nowrap">Chợ Luống</Link>
-            <span className="ml-auto truncate text-right text-sm leading-tight">{user.name}</span>
-            <form action={leave} className="shrink-0"><button className="min-h-11 rounded-lg px-2 text-sm whitespace-nowrap font-semibold underline underline-offset-4">{getDb().mode === "demo" ? "Đổi vai" : "Thoát"}</button></form>
-          </div>
+      <header className="khong-in sticky top-0 z-30 border-b border-vien bg-white">
+        <div className={`flex h-16 items-center gap-3 lg:gap-6 ${shop ? "khung" : "px-4 sm:px-6"}`}>
+          <Link href="/" aria-label="Chợ Luống, về trang chủ" className="shrink-0"><Logo /></Link>
+          {shop && <TopNav items={items} />}
+          <span className="ml-auto truncate text-right text-[15px] font-medium">{user.name}</span><Leave />
         </div>
-        <div className="mai" />
-        <NavLinks items={NAV[user.role]} />
       </header>
-      <main className="mx-auto max-w-5xl px-4 pt-3">{children}</main>
+      {shop ? <main className="khung pt-6 pb-28 lg:pt-10 lg:pb-20">{children}</main> : (
+        <div className="lg:grid lg:grid-cols-[232px_minmax(0,1fr)]">
+          <aside className="khong-in hidden border-r border-vien bg-white lg:block"><div className="sticky top-16 min-h-[calc(100dvh-4rem)] p-4"><SideNav items={items} /></div></aside>
+          <main className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-9 lg:pb-20">{children}</main>
+        </div>
+      )}
+      <BottomNav items={items} />
     </div>
   );
 }
-export const Title = ({ children, note }: { children: ReactNode; note?: ReactNode }) => <div className="mb-4"><h1>{children}</h1>{note && <p className="phu mt-1 max-w-prose">{note}</p>}</div>;
-export const Empty = ({ children }: { children: ReactNode }) => <p className="rounded-2xl border-2 border-dashed border-vien p-6 text-center text-[#4b5d45]">{children}</p>;
+export const Title = ({ children, note }: { children: ReactNode; note?: ReactNode }) => <div className="mb-6"><h1>{children}</h1>{note && <p className="phu mt-2 max-w-prose">{note}</p>}</div>;
+export const Empty = ({ children }: { children: ReactNode }) => <p className="rounded-2xl bg-white px-6 py-10 text-center text-mo ring-1 ring-vien">{children}</p>;
 export function Field({ label, note, children }: { label: string; note?: string; children: ReactNode }) { return <label className="block"><span className="nhan">{label}</span>{children}{note && <span className="phu mt-1 block">{note}</span>}</label>; }

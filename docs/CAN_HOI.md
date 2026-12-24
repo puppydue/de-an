@@ -40,3 +40,8 @@ Sửa ở `src/config/gia-dinh.ts`. Khi đã lên Supabase thì sửa thêm bả
 - Giá ghi theo bảng tháng 12/2026, xem lại trước khi dùng.
 - Gửi cho AI: khẩu vị, danh sách món đã lọc, câu nông hộ nói. Không gửi tên, địa chỉ, hay món dị ứng của khách.
 - Đổi dịch vụ: viết một file như `src/ai/anthropic.ts`, sửa hàm `getAi` trong `src/ai/index.ts`.
+
+## Giao diện và ảnh
+
+- Website công khai (trang chủ, rau, món, cách hoạt động, hợp tác xã) được thêm theo yêu cầu của bạn, đặc tả gốc không có.
+- Ảnh mồng tơi, cải ngọt và vài món mới gần giống. Bạn có chụp được ảnh thật ở HTX hay ở chợ không? Xem `docs/NGUON_ANH.md`.

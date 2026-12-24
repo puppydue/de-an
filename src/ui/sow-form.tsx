@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { createBatch } from "@/app/hanh-dong";
-import { CropArt } from "./crop-art";
+import { CropPhoto } from "./photo";
 import { ActionForm, Submit } from "./form";
 
 export interface SowDefaults { crop?: string; plot?: string; area?: number | null; kg?: number | null; sown?: string }
@@ -11,7 +11,7 @@ export function SowForm({ crops, plots, today, init = {} }: { crops: { id: strin
   if (!free.length) return <p className="the">Mọi luống đều đang có rau. Hãy kết thúc một lứa đã thu hoạch xong rồi gieo tiếp.</p>;
   return (
     <ActionForm action={createBatch} className="grid gap-5">
-      <fieldset><legend className="nhan">Gieo rau gì?</legend><div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{crops.map((c) => <label key={c.id} className="chon flex-col justify-center py-3 text-center"><CropArt id={c.id} className="size-20" /><span className="flex items-center gap-2"><input type="radio" name="crop" value={c.id} required checked={crop === c.id} onChange={() => setCrop(c.id)} />{c.name}</span></label>)}</div></fieldset>
+      <fieldset><legend className="nhan">Gieo rau gì?</legend><div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{crops.map((c) => <label key={c.id} className="chon flex-col justify-center p-2.5 text-center"><CropPhoto id={c.id} className="aspect-[4/3] w-full" /><span className="flex items-center gap-2"><input type="radio" name="crop" value={c.id} required checked={crop === c.id} onChange={() => setCrop(c.id)} />{c.name}</span></label>)}</div></fieldset>
       <fieldset><legend className="nhan">Luống nào?</legend><div className="grid gap-2 sm:grid-cols-3">{free.map((p) => <label key={p.id} className="chon"><input type="radio" name="plot" value={p.id} checked={plot === p.id} onChange={() => { setPlot(p.id); setArea(""); }} />{p.name}<span className="phu ml-auto font-normal">trống {p.free} m²</span></label>)}</div></fieldset>
       <details className="the" open={!!(init.area || init.kg || (init.sown && init.sown !== today))}>
         <summary className="min-h-8 font-semibold">Gieo hôm nay, {m2} m²{y ? `, dự kiến ${Math.round(m2 * y * 10) / 10} kg` : ""}. Bấm để đổi</summary>

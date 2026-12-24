@@ -93,3 +93,9 @@ Bộ chấm ở `docs/cham/`: 20 câu nói, 20 hộ. Hiện chạy bằng luật
 - Số liệu hiện là giả định, chưa chứng minh được hiệu quả thật.
 - Nguồn gốc rau dựa vào nông hộ tự ghi, chưa có bên thứ ba kiểm tra.
 - Xác nhận tiền còn làm tay.
+
+## Website và ứng dụng khác nhau chỗ nào?
+
+Cùng một hệ thống. Phần website (`/`, `/rau`, `/mon`, `/cach-hoat-dong`, `/hop-tac-xa`) ai cũng xem được. Phần ứng dụng cần vào vai: gia đình, nông hộ, HTX, điều phối. Trên điện thoại, mục lục nằm ở đáy màn hình; trên máy tính, nằm ở trên hoặc bên trái.
+
+Trang công khai chỉ hiện tổng số kg còn bán của mỗi loại rau, lấy từ `src/services/site.ts`. Không hiện tên khách hay số riêng của từng HTX. Ảnh khai báo ở `src/config/anh.json`.

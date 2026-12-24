@@ -3,7 +3,7 @@ import { gioNgay, ngay, thuNgay } from "@/domain/dates";
 import { getMarket } from "@/services/market";
 import { requireUser } from "@/services/session";
 import { Basket } from "@/ui/basket";
-import { CropArt } from "@/ui/crop-art";
+import { CropPhoto } from "@/ui/photo";
 import { Notices } from "@/ui/notices";
 import { Empty } from "@/ui/shell";
 export const metadata = { title: "Chợ" };
@@ -16,7 +16,7 @@ export default async function Page() {
       {first ? <>{when(first)}{first.offers.length ? <Basket key={first.round.id} roundId={first.round.id} offers={first.offers} /> : <Empty>Đợt này chưa có rau.</Empty>}</> : <Empty>Chưa có đợt đặt nào đang mở. Bạn xem rau đang lớn bên dưới nhé.</Empty>}
       <h1 className="mt-10">Rau đang lớn</h1>
       {later.map((r) => <section key={r.round.id} className="mb-6">{when(r)}{r.offers.length ? <Basket roundId={r.round.id} offers={r.offers} /> : <Empty>Đợt này chưa có rau.</Empty>}</section>)}
-      {m.growing.length > 0 && <><p className="phu mb-3">Chưa mở đặt, đang lớn trên luống:</p><ul className="grid gap-3 sm:grid-cols-2">{m.growing.map((o) => <li key={o.cropId} className="the flex items-center gap-3"><CropArt id={o.cropId} className="size-16" /><div><h3>{o.name}</h3><p className="phu">{o.cooperatives.join(", ")}. Dự kiến hái {ngay(o.from)}–{ngay(o.to)}</p></div></li>)}</ul></>}
+      {m.growing.length > 0 && <><p className="phu mb-3">Chưa mở đặt, đang lớn trên luống:</p><ul className="grid gap-3 sm:grid-cols-2">{m.growing.map((o) => <li key={o.cropId} className="the flex items-center gap-3"><CropPhoto id={o.cropId} className="size-16" /><div><h3>{o.name}</h3><p className="phu">{o.cooperatives.join(", ")}. Dự kiến hái {ngay(o.from)}–{ngay(o.to)}</p></div></li>)}</ul></>}
       {!later.length && !m.growing.length && <Empty>Chưa có lứa nào đang lớn.</Empty>}</>
   );
 }

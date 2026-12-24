@@ -5,7 +5,7 @@ import { Empty } from "./shell";
 export function LogList({ logs, title }: { logs: FarmLog[]; title?: (l: FarmLog) => string }) {
   if (!logs.length) return <Empty>Chưa ghi việc nào.</Empty>;
   return (
-    <ul className="the divide-y divide-vien py-1">
+    <ul className="the divide-y divide-vien py-1 sm:py-1.5">
       {[...logs].sort((a, b) => b.happened_on.localeCompare(a.happened_on) || b.created_at.localeCompare(a.created_at)).map((l) => (
         <li key={l.id} className="flex gap-3 py-3"><span className="w-12 shrink-0 font-semibold">{ngay(l.happened_on)}</span>
           <div><p className="font-semibold">{LOG_LABEL[l.kind]}{l.kg ? ` ${soKg(l.kg)}` : ""}{title ? `, ${title(l)}` : ""}</p>

@@ -13,7 +13,7 @@ export default async function Page() {
   return (
     <>
       <h1>Rau đang trồng</h1>
-      <div className="my-4 grid grid-cols-2 gap-3"><Link href="/nong-ho/gieo" className="nut">Gieo lứa mới</Link><Link href="/nong-ho/noi" className="nut nut-nghe">Nói để ghi</Link></div>
+      <div className="my-4 grid grid-cols-2 gap-3"><Link href="/nong-ho/gieo" className="nut">Gieo lứa mới</Link><Link href="/nong-ho/noi" className="nut nut-sang">Nói để ghi</Link></div>
       <div className="grid gap-4 md:grid-cols-2">
         {live.map((b) => (
           <article key={b.id} className="the">

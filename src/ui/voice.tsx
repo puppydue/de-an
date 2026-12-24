@@ -1,4 +1,5 @@
 "use client";
+import { Mic } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { addLog, draftVoice } from "@/app/hanh-dong";
 import type { VoiceDraft } from "@/domain/voice";
@@ -27,7 +28,7 @@ export function VoiceNote({ today, crops, plots, batches, ai }: { today: string;
   const d = out?.draft;
   return (
     <div className="grid gap-5">
-      <button type="button" onClick={listen} className={`nut w-full ${on ? "nut-ot" : "nut-nghe"}`} style={{ minHeight: 104, fontSize: 22 }}>{on ? "Đang nghe… bấm để dừng" : "Bấm rồi nói"}</button>
+      <button type="button" onClick={listen} className={`nut w-full ${on ? "nut-ot" : ""}`} style={{ minHeight: 96, fontSize: 20 }}><Mic className="size-7" aria-hidden="true" />{on ? "Đang nghe… bấm để dừng" : "Bấm rồi nói"}</button>
       <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); send(text); }}>
         <label><span className="nhan">Hoặc gõ câu của bạn</span><textarea className="o" rows={2} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} placeholder={SAMPLES[0]} /></label>
         <button className="nut" disabled={busy || !text.trim()}>{busy ? "Đang hiểu câu nói…" : "Điền nháp"}</button>
@@ -36,7 +37,7 @@ export function VoiceNote({ today, crops, plots, batches, ai }: { today: string;
       {msg && <p role="alert" className="font-semibold text-ot">{msg}</p>}
       {saved && <p role="status" className="chip w-fit">Đã lưu vào sổ</p>}
       {d && !saved && (
-        <section className="rounded-2xl border-3 border-nghe bg-white p-4" aria-label="Bản nháp">
+        <section className="rounded-2xl border-2 border-la bg-white p-4" aria-label="Bản nháp">
           <h2>Nháp: {LABEL[d.kind]}</h2><p className="phu mb-3">Chưa lưu. Bạn kiểm tra và điền chỗ còn trống. {out.by === "ai" ? "AI đã điền nháp." : ai ? "AI chưa trả lời được nên máy điền theo luật." : "Máy điền theo luật (chưa nối AI)."}</p>
           {d.kind === "sow" ? <SowForm key={out.n} today={today} crops={crops} plots={plots} init={{ crop: d.crop_id ?? undefined, plot: out.plotId ?? undefined, area: d.area_m2, kg: d.kg, sown: d.on }} /> : (
             <ActionForm key={out.n} action={addLog} hidden={{ kind: d.kind, source: "voice" }} className="grid gap-4" onDone={() => { setSaved(true); setText(""); }}>

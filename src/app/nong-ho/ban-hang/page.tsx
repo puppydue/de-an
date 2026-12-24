@@ -12,8 +12,8 @@ export default async function Page() {
   return (
     <><Title note="Đơn từ sàn tự đổ về đây. Hàng hứa cho khách sỉ do quản lý HTX ghi.">Bán hàng</Title>
       <h2 className="mb-2">Đơn từ sàn</h2>
-      {lines.size ? <ul className="the divide-y divide-vien py-1">{[...lines.values()].sort((a, b) => b.day.localeCompare(a.day)).map((l) => <li key={l.round + l.crop} className="flex items-center gap-3 py-3"><div className="flex-1"><p className="font-semibold">{soKg(kgOf(l.g))} {l.crop.toLowerCase()}, {l.baskets.size} giỏ</p><p className="phu">{l.round}, hái {thuNgay(l.day)}</p></div><span className={`chip ${l.done ? "" : "chip-nghe"}`}>{l.done ? "Đã hái" : "Cần hái"}</span></li>)}</ul> : <Empty>Chưa có đơn nào chia cho luống của bạn.</Empty>}
+      {lines.size ? <ul className="the divide-y divide-vien py-1 sm:py-1.5">{[...lines.values()].sort((a, b) => b.day.localeCompare(a.day)).map((l) => <li key={l.round + l.crop} className="flex items-center gap-3 py-3"><div className="flex-1"><p className="font-semibold">{soKg(kgOf(l.g))} {l.crop.toLowerCase()}, {l.baskets.size} giỏ</p><p className="phu">{l.round}, hái {thuNgay(l.day)}</p></div><span className={`chip ${l.done ? "" : "chip-nghe"}`}>{l.done ? "Đã hái" : "Cần hái"}</span></li>)}</ul> : <Empty>Chưa có đơn nào chia cho luống của bạn.</Empty>}
       <h2 className="mt-7 mb-2">Đã hứa cho khách sỉ</h2>
-      {mine.length ? <ul className="the divide-y divide-vien py-1">{mine.map((c) => <li key={c.id} className="flex gap-3 py-3"><span className="flex-1 font-semibold">{soKg(c.kg)} {x.k.cropName(c.crop_id).toLowerCase()} cho {c.buyer}</span><span>{ngay(c.deliver_on)}</span></li>)}</ul> : <Empty>Chưa hứa hàng cho ai.</Empty>}</>
+      {mine.length ? <ul className="the divide-y divide-vien py-1 sm:py-1.5">{mine.map((c) => <li key={c.id} className="flex gap-3 py-3"><span className="flex-1 font-semibold">{soKg(c.kg)} {x.k.cropName(c.crop_id).toLowerCase()} cho {c.buyer}</span><span>{ngay(c.deliver_on)}</span></li>)}</ul> : <Empty>Chưa hứa hàng cho ai.</Empty>}</>
   );
 }

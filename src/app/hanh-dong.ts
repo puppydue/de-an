@@ -46,13 +46,13 @@ export async function enterDemo(d: FormData) {
   const db = demoDb();
   if (!db) redirect("/dang-nhap");
   const u = await db.system((r) => r.get("users", str(d, "id")));
-  if (!u) redirect("/");
+  if (!u) redirect("/dang-nhap");
   (await cookies()).set(DEMO_COOKIE, u.id, { httpOnly: true, sameSite: "lax", path: "/" });
   redirect(HOME[u.role]);
 }
 export async function leave() {
   if (getDb().mode === "supabase") await (await supabaseServer()).auth.signOut(); else (await cookies()).delete(DEMO_COOKIE);
-  redirect("/");
+  redirect("/dang-nhap");
 }
 export async function advanceDay(): Promise<Result> { const d = demoDb(); if (!d) return { error: "Chỉ có ở bản xem thử." }; await d.shiftClock(1); await runDaily(d); revalidatePath("/", "layout"); return {}; }
 export async function resetDemo(): Promise<Result> { const d = demoDb(); if (!d) return { error: "Chỉ có ở bản xem thử." }; await d.reset(); revalidatePath("/", "layout"); return {}; }

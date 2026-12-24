@@ -1,2 +1,2 @@
 "use client";
-export const PrintButton = () => <button type="button" className="nut" onClick={() => window.print()}>In tem</button>;
+export const PrintButton = ({ label = "In tem" }: { label?: string }) => <button type="button" className="nut" onClick={() => window.print()}>{label}</button>;

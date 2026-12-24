@@ -1,0 +1,2 @@
+import type { Notice } from "@/data/types";
+export const Notices = ({ list, max = 4 }: { list: Notice[]; max?: number }) => list.length ? <section aria-label="Thông báo" className="mb-5 grid gap-2">{[...list].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, max).map((n) => <div key={n.id} className="rounded-xl bg-[#fff1b8] px-4 py-3"><p className="font-semibold">{n.title}</p><p className="phu">{n.body}</p></div>)}</section> : null;

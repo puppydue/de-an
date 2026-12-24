@@ -1,0 +1,7 @@
+import { addContact } from "@/app/hanh-dong";
+import type { Contact } from "@/data/types";
+import { ActionForm, Submit } from "./form";
+import { Field } from "./shell";
+export const CONTACT_LABEL: Record<Contact["kind"], string> = { supplier: "Bán vật tư", buyer: "Mua rau", kitchen: "Bếp ăn" };
+export const ContactList = ({ list }: { list: Contact[] }) => <ul className="the divide-y divide-vien py-1">{list.map((c) => <li key={c.id} className="flex items-center gap-3 py-3"><div className="flex-1"><p className="font-semibold">{c.name}</p><p className="phu">{CONTACT_LABEL[c.kind]}{c.note ? `. ${c.note}` : ""}</p></div>{c.phone ? <a className="nut shrink-0" href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}>Gọi</a> : <span className="phu shrink-0">Chưa có số</span>}</li>)}</ul>;
+export const ContactForm = () => <details className="the mt-4"><summary className="min-h-8 font-semibold">Thêm người mới</summary><ActionForm action={addContact} reset className="mt-4 grid gap-4 sm:grid-cols-2"><Field label="Tên"><input className="o" name="name" required maxLength={120} /></Field><Field label="Loại"><select className="o" name="kind">{Object.entries(CONTACT_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field><Field label="Số điện thoại"><input className="o" name="phone" type="tel" maxLength={20} /></Field><Field label="Ghi chú"><input className="o" name="note" maxLength={300} /></Field><div className="sm:col-span-2"><Submit>Lưu</Submit></div></ActionForm></details>;

@@ -1,0 +1,55 @@
+"use client";
+import { useRef, useState, useTransition } from "react";
+import { addLog, draftVoice } from "@/app/hanh-dong";
+import type { VoiceDraft } from "@/domain/voice";
+import { ActionForm, Submit } from "./form";
+import { SowForm } from "./sow-form";
+
+interface Recognition { lang: string; interimResults: boolean; start(): void; stop(): void; onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onerror: (e: { error: string }) => void; onend: () => void }
+type W = { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
+const LABEL: Record<VoiceDraft["kind"], string> = { sow: "Gieo lứa mới", water: "Tưới nước", fertilize: "Bón phân", spray: "Phun thuốc", harvest: "Thu hoạch", note: "Ghi chú" };
+const SAMPLES = ["Tưới nước cho luống 1", "Hái được 20 ký cải ngọt", "Phun chế phẩm tỏi ớt cho cải ngọt, cách ly 7 ngày"];
+
+export function VoiceNote({ today, crops, plots, batches, ai }: { today: string; ai: boolean; crops: { id: string; name: string; yield: number }[]; plots: { id: string; name: string; free: number }[]; batches: { id: string; name: string }[] }) {
+  const [text, setText] = useState(""), [on, setOn] = useState(false), [msg, setMsg] = useState(""), [saved, setSaved] = useState(false), [busy, start] = useTransition(), rec = useRef<Recognition | null>(null);
+  const [out, setOut] = useState<{ draft: VoiceDraft; batchId: string | null; plotId: string | null; by: string; n: number } | null>(null);
+  const send = (t: string) => { setMsg(""); setSaved(false); setOut(null); start(async () => { const r = await draftVoice(t); if ("error" in r) setMsg(r.error!); else setOut({ ...r, n: Date.now() }); }); };
+  const listen = () => {
+    if (on) { rec.current?.stop(); return; }
+    const C = (window as unknown as W).SpeechRecognition ?? (window as unknown as W).webkitSpeechRecognition;
+    if (!C) { setMsg("Trình duyệt này chưa nghe được giọng nói. Bạn gõ câu vào ô bên dưới, hoặc bấm nút micro trên bàn phím."); return; }
+    const r = new C(); rec.current = r; r.lang = "vi-VN"; r.interimResults = false;
+    r.onresult = (e) => { const t = e.results[0][0].transcript; setText(t); send(t); };
+    r.onerror = (e) => setMsg(e.error === "not-allowed" ? "Máy chưa cho dùng micro. Bạn mở quyền micro hoặc gõ câu vào ô bên dưới." : "Chưa nghe rõ, bạn thử lại hoặc gõ vào ô bên dưới.");
+    r.onend = () => setOn(false);
+    setMsg(""); setOn(true); r.start();
+  };
+  const d = out?.draft;
+  return (
+    <div className="grid gap-5">
+      <button type="button" onClick={listen} className={`nut w-full ${on ? "nut-ot" : "nut-nghe"}`} style={{ minHeight: 104, fontSize: 22 }}>{on ? "Đang nghe… bấm để dừng" : "Bấm rồi nói"}</button>
+      <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); send(text); }}>
+        <label><span className="nhan">Hoặc gõ câu của bạn</span><textarea className="o" rows={2} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} placeholder={SAMPLES[0]} /></label>
+        <button className="nut" disabled={busy || !text.trim()}>{busy ? "Đang hiểu câu nói…" : "Điền nháp"}</button>
+      </form>
+      <div className="flex flex-wrap gap-2">{SAMPLES.map((s) => <button key={s} type="button" className="chip min-h-11" onClick={() => { setText(s); send(s); }}>{s}</button>)}</div>
+      {msg && <p role="alert" className="font-semibold text-ot">{msg}</p>}
+      {saved && <p role="status" className="chip w-fit">Đã lưu vào sổ</p>}
+      {d && !saved && (
+        <section className="rounded-2xl border-3 border-nghe bg-white p-4" aria-label="Bản nháp">
+          <h2>Nháp: {LABEL[d.kind]}</h2><p className="phu mb-3">Chưa lưu. Bạn kiểm tra và điền chỗ còn trống. {out.by === "ai" ? "AI đã điền nháp." : ai ? "AI chưa trả lời được nên máy điền theo luật." : "Máy điền theo luật (chưa nối AI)."}</p>
+          {d.kind === "sow" ? <SowForm key={out.n} today={today} crops={crops} plots={plots} init={{ crop: d.crop_id ?? undefined, plot: out.plotId ?? undefined, area: d.area_m2, kg: d.kg, sown: d.on }} /> : (
+            <ActionForm key={out.n} action={addLog} hidden={{ kind: d.kind, source: "voice" }} className="grid gap-4" onDone={() => { setSaved(true); setText(""); }}>
+              <label><span className="nhan">Lứa rau</span><select className="o" name="batch" required defaultValue={out.batchId ?? ""}><option value="" disabled>Chọn lứa</option>{batches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
+              {d.kind === "spray" && <><label><span className="nhan">Tên thuốc</span><input className="o" name="pesticide" required defaultValue={d.pesticide ?? ""} /></label><label><span className="nhan">Số ngày cách ly (in trên bao bì)</span><input className="o" type="number" name="quarantine" min={0} max={90} required defaultValue={d.quarantine_days ?? ""} /></label></>}
+              {d.kind === "harvest" && <label><span className="nhan">Số kg</span><input className="o" type="number" name="kg" min={0.1} step="any" required defaultValue={d.kg ?? ""} /></label>}
+              {(d.kind === "note" || d.kind === "fertilize") && <label><span className="nhan">Ghi chú</span><input className="o" name="note" required={d.kind === "note"} defaultValue={d.note ?? ""} /></label>}
+              <label><span className="nhan">Ngày</span><input className="o" type="date" name="on" max={today} required defaultValue={d.on} /></label>
+              <Submit>Đúng rồi, lưu vào sổ</Submit>
+            </ActionForm>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

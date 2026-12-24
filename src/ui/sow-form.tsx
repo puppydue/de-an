@@ -1,0 +1,29 @@
+"use client";
+import { useState } from "react";
+import { createBatch } from "@/app/hanh-dong";
+import { CropArt } from "./crop-art";
+import { ActionForm, Submit } from "./form";
+
+export interface SowDefaults { crop?: string; plot?: string; area?: number | null; kg?: number | null; sown?: string }
+export function SowForm({ crops, plots, today, init = {} }: { crops: { id: string; name: string; yield: number }[]; plots: { id: string; name: string; free: number }[]; today: string; init?: SowDefaults }) {
+  const free = plots.filter((p) => p.free > 0), [crop, setCrop] = useState(init.crop ?? ""), [plot, setPlot] = useState(init.plot && free.some((p) => p.id === init.plot) ? init.plot : [...free].sort((a, b) => b.free - a.free)[0]?.id ?? "");
+  const [area, setArea] = useState(init.area ? String(init.area) : ""), room = free.find((p) => p.id === plot)?.free ?? 0, m2 = Number(area) || room, y = crops.find((c) => c.id === crop)?.yield;
+  if (!free.length) return <p className="the">Mọi luống đều đang có rau. Hãy kết thúc một lứa đã thu hoạch xong rồi gieo tiếp.</p>;
+  return (
+    <ActionForm action={createBatch} className="grid gap-5">
+      <fieldset><legend className="nhan">Gieo rau gì?</legend><div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{crops.map((c) => <label key={c.id} className="chon flex-col justify-center py-3 text-center"><CropArt id={c.id} className="size-20" /><span className="flex items-center gap-2"><input type="radio" name="crop" value={c.id} required checked={crop === c.id} onChange={() => setCrop(c.id)} />{c.name}</span></label>)}</div></fieldset>
+      <fieldset><legend className="nhan">Luống nào?</legend><div className="grid gap-2 sm:grid-cols-3">{free.map((p) => <label key={p.id} className="chon"><input type="radio" name="plot" value={p.id} checked={plot === p.id} onChange={() => { setPlot(p.id); setArea(""); }} />{p.name}<span className="phu ml-auto font-normal">trống {p.free} m²</span></label>)}</div></fieldset>
+      <details className="the" open={!!(init.area || init.kg || (init.sown && init.sown !== today))}>
+        <summary className="min-h-8 font-semibold">Gieo hôm nay, {m2} m²{y ? `, dự kiến ${Math.round(m2 * y * 10) / 10} kg` : ""}. Bấm để đổi</summary>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <label><span className="nhan">Ngày gieo</span><input className="o" type="date" name="sown" defaultValue={init.sown ?? today} /></label>
+          <label><span className="nhan">Diện tích (m²)</span><input className="o" type="number" inputMode="decimal" name="area" min={1} max={room} step="any" value={area} placeholder={String(room)} onChange={(e) => setArea(e.target.value)} /></label>
+          <label><span className="nhan">Sản lượng dự kiến (kg)</span><input className="o" type="number" inputMode="decimal" name="kg" min={0.1} step="any" defaultValue={init.kg ?? undefined} placeholder={y ? String(Math.round(m2 * y * 10) / 10) : ""} /><span className="phu">Để trống thì tính theo năng suất giả định</span></label>
+          <label><span className="nhan">Bạn đoán ngày nào hái?</span><input className="o" type="date" name="guess" /><span className="phu">Để so với máy dự báo</span></label>
+          <label><span className="nhan">Giống</span><input className="o" name="variety" maxLength={80} /></label>
+        </div>
+      </details>
+      <Submit>Lưu lứa mới</Submit>
+    </ActionForm>
+  );
+}

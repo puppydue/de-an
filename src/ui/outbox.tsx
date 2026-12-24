@@ -1,6 +1,6 @@
 "use client";
 /** Ghi sổ khi mất mạng: giữ trong điện thoại, có mạng thì tự gửi. Mỗi lần ghi có một mã riêng nên gửi lại không bị trùng. */
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { addLog } from "@/app/hanh-dong";
 import type { Result } from "./form";
@@ -23,7 +23,7 @@ export async function logAction(prev: Result, d: FormData): Promise<Result> {
 }
 /** Dải báo số việc đang chờ gửi, đặt trên mọi trang của nông hộ. */
 export function Outbox({ user }: { user: string }) {
-  const [list, setList] = useState<Entry[]>([]), router = useRouter();
+  const [list, setList] = useState<Entry[]>([]), router = useRouter(), path = usePathname();
   const flush = useCallback(async () => {
     if (!navigator.onLine) return;
     let sent = 0;
@@ -42,10 +42,10 @@ export function Outbox({ user }: { user: string }) {
     show(); void flush();
     const t = setInterval(() => { if (load().length) void flush(); }, 60000);
     window.addEventListener(CHANGED, show); window.addEventListener("online", flush);
-    // Nhờ service worker cất sẵn trang Mùa vụ để mở được khi mất mạng.
-    void navigator.serviceWorker?.ready.then((r) => r.active?.postMessage({ keep: "/nong-ho" })).catch(() => undefined);
     return () => { clearInterval(t); window.removeEventListener(CHANGED, show); window.removeEventListener("online", flush); };
   }, [flush, user]);
+  // Nhờ service worker cất trang Mùa vụ để mở được khi mất mạng. Cất lại mỗi lần chuyển trang, để có cả lứa vừa gieo.
+  useEffect(() => { void navigator.serviceWorker?.ready.then((r) => r.active?.postMessage({ keep: "/nong-ho" })).catch(() => undefined); }, [path]);
   if (!list.length) return null;
   const bad = list.filter((e) => e.error), wait = list.length - bad.length;
   return (

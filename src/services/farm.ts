@@ -205,5 +205,5 @@ export async function forecastAll(w: Writer, now: Date, weather: { date: string;
 export async function farmBook(r: Reader) {
   const [batches, crops, plots, farmers] = [await r.list("crop_batches"), await r.list("crops"), await r.list("plots"), await r.list("farmers")];
   const name = <T extends { id: string; name: string }>(xs: T[]) => { const m = new Map(xs.map((x) => [x.id, x.name])); return (id: string) => m.get(id) ?? id; };
-  return { batches: batches.sort((a, b) => a.harvest_from.localeCompare(b.harvest_from) || a.id.localeCompare(b.id)), crops, plots, farmers, cropName: name(crops), plotName: name(plots), farmerName: name(farmers) };
+  return { batches: batches.sort((a, b) => a.harvest_from.localeCompare(b.harvest_from) || a.id.localeCompare(b.id)), crops, plots, farmers, cropPhoto: (id: string) => crops.find((c) => c.id === id)?.photo_id ?? null, cropName: name(crops), plotName: name(plots), farmerName: name(farmers) };
 }

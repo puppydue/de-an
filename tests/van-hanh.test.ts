@@ -1,4 +1,5 @@
 /** Phần vận hành thật: tiền, góp ý, quản lý, thông báo, cài đặt. */
+import { createECDH, randomBytes } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { addDays, vnDate } from "@/domain/dates";
 import { findOrder, memoOf, payoutOf } from "@/domain/bank";
@@ -7,7 +8,7 @@ import { spendAi } from "@/services/ai-limit";
 import { answerComplaint, openComplaint } from "@/services/complaints";
 import * as Farm from "@/services/farm";
 import * as Market from "@/services/market";
-import { markRead, ownNotices, pushPending, subscribe } from "@/services/notices";
+import { markRead, ownNotices, pushKeys, pushPending, subscribe } from "@/services/notices";
 import * as Pay from "@/services/payments";
 import { cleanPhone } from "@/services/people";
 import { openPhoto } from "@/services/photos";
@@ -135,6 +136,12 @@ describe.each(BENCHES)("tiền, góp ý, quản lý trên bản %s", (_n, make) 
     expect(await fresh()).toHaveLength(1); await markRead(b.db, me); expect(await fresh()).toHaveLength(0);
     const two = await order("u-GD-10", 1); await Rounds.confirmPaid(b.db, boss(), two);
     await pushPending(b.db, async () => { throw Object.assign(new Error("gone"), { statusCode: 410 }); }); expect(await b.db.system((r) => r.list("push_subscriptions"))).toHaveLength(0);
+  });
+  it("khóa đẩy thông báo chỉ tạo một lần, gói tin mã hóa được bằng khóa thật", async () => {
+    const [a, c] = await Promise.all([pushKeys(b.db), pushKeys(b.db)]); expect(a).toEqual(c); expect(await pushKeys(b.db)).toEqual(a);
+    const { generateRequestDetails } = await import("web-push"), phone = createECDH("prime256v1"); phone.generateKeys();
+    const req = await generateRequestDetails({ endpoint: "https://fcm.googleapis.com/fcm/send/abc", keys: { p256dh: phone.getPublicKey("base64url"), auth: randomBytes(16).toString("base64url") } }, "chào", { vapidDetails: { subject: "mailto:lien-he@example.com", ...a } });
+    expect(req.method).toBe("POST"); expect(String(req.headers.Authorization)).toContain("vapid"); expect(req.body!.toString("utf8")).not.toContain("chào");
   });
   it("cài đặt: kiểm số, tự mở đợt đúng thứ và không mở trùng", async () => {
     await expect(saveBank(b.db, u("u-HTX-TL"), { bin: "970436", account: "123456", name: "A" })).rejects.toThrow("quyền"); await expect(saveBank(b.db, boss(), { bin: "970436", account: "12", name: "A" })).rejects.toThrow("Số tài khoản");

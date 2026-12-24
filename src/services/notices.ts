@@ -1,6 +1,6 @@
 /** Hộp thông báo của từng người và thông báo đẩy ra màn hình điện thoại. */
 import { createHash } from "node:crypto";
-import webpush from "web-push";
+import { generateVAPIDKeys, sendNotification } from "web-push";
 import type { Database, Reader } from "@/data/db";
 import type { Notice, User } from "@/data/types";
 import { fail } from "./core";
@@ -19,9 +19,7 @@ export async function markRead(db: Database, user: User) {
 export async function pushKeys(db: Database) {
   const s = await getSecrets(db);
   if (s.vapid) return s.vapid;
-  const vapid = webpush.generateVAPIDKeys();
-  await saveSecrets(db, { vapid });
-  return vapid;
+  return (await saveSecrets(db, (now) => (now.vapid ? {} : { vapid: generateVAPIDKeys() }))).vapid!;
 }
 /** Chỉ gửi tới máy chủ thông báo của các trình duyệt, để không ai mượn web gọi vào địa chỉ khác. */
 const HOSTS = [/^fcm\.googleapis\.com$/, /\.push\.services\.mozilla\.com$/, /\.notify\.windows\.com$/, /\.push\.apple\.com$/];
@@ -47,7 +45,7 @@ export async function pushPending(db: Database, send?: Send): Promise<{ notices:
   if (!send) {
     const keys = await pushKeys(db), site = process.env.DIA_CHI_WEB ?? "";
     const vapidDetails = { subject: site.startsWith("https://") ? site : "mailto:lien-he@example.com", ...keys };
-    send = (sub, payload) => webpush.sendNotification(sub, payload, { vapidDetails, TTL: 43200, timeout: 10000 });
+    send = (sub, payload) => sendNotification(sub, payload, { vapidDetails, TTL: 43200, timeout: 10000 });
   }
   const mine = (n: Notice, u: User) => (n.household_id && u.household_id === n.household_id) || (n.farmer_id && u.farmer_id === n.farmer_id) || (n.cooperative_id && u.role === "manager" && u.cooperative_id === n.cooperative_id) || (n.for_role && u.role === n.for_role);
   let sent = 0;

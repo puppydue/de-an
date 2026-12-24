@@ -29,7 +29,11 @@ export async function getSecrets(db: Database): Promise<Secrets> {
     return made;
   });
 }
-export const saveSecrets = (db: Database, patch: Partial<Secrets>) => getSecrets(db).then((s) => db.write((w) => put(w, "bi-mat", { ...s, ...patch })));
+/** Đọc rồi sửa trong một lần, để hai người mở trang cùng lúc không đè khóa của nhau. */
+export async function saveSecrets(db: Database, patch: (now: Secrets) => Partial<Secrets>): Promise<Secrets> {
+  await getSecrets(db);
+  return db.write(async (w) => { const old = (await w.get("settings", "bi-mat"))!.value as Secrets, next = { ...old, ...patch(old) }; await put(w, "bi-mat", next); return next; });
+}
 
 async function patchSettings(db: Database, user: User, patch: Partial<Settings>, reason: string) {
   requireRole(user, "coordinator");

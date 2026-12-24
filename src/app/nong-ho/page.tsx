@@ -20,7 +20,7 @@ export default async function Page() {
       <div className="grid gap-4 md:grid-cols-2">
         {live.map((b) => (
           <article key={b.id} className="the">
-            <BatchHead b={b} crop={k.cropName(b.crop_id)} place={k.plotName(b.plot_id)} today={today} />
+            <BatchHead b={b} crop={k.cropName(b.crop_id)} photo={k.cropPhoto(b.crop_id)} place={k.plotName(b.plot_id)} today={today} />
             {b.sown_on <= today && <QuickLog batchId={b.id} today={today} />}
             <Link href={`/nong-ho/lua/${b.id}`} className="mt-3 flex min-h-11 items-center font-semibold underline underline-offset-4">Xem sổ của lứa này</Link>
           </article>

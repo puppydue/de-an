@@ -38,8 +38,9 @@ export class DemoDatabase implements Database {
   async read<R>(user: User, fn: (r: Reader) => Promise<R>) {
     const t = this.saved.tables;
     const owner = new Map(t.preorders.map((p) => [p.id, p.household_id]));
-    return fn(reader(t, (table, row) => canSee(user, table, row, (id) => owner.get(id)), user.role !== "coordinator"));
+    return fn(reader(t, (table, row) => canSee(user, table, row, (id) => owner.get(id)), true));
   }
+  async system<R>(fn: (r: Reader) => Promise<R>) { return fn(reader(this.saved.tables, () => true)); }
   write<R>(fn: (w: Writer) => Promise<R>): Promise<R> {
     const run = async () => {
       const draft = structuredClone(this.saved.tables);

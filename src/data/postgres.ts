@@ -47,6 +47,7 @@ export class PostgresDatabase implements Database {
       },
       (c) => fn(reader(c, true)));
   }
+  system<R>(fn: (r: Reader) => Promise<R>) { return this.tx((c) => c.query("set transaction isolation level repeatable read, read only"), (c) => fn(reader(c, false))); }
   write<R>(fn: (w: Writer) => Promise<R>) {
     // Khóa chung: các lần ghi xếp hàng, nên hai người đặt cùng lúc không thể cùng lấy một kg.
     return this.tx((c) => c.query("select pg_advisory_xact_lock(20260301)"), (c) => fn(writer(c)));

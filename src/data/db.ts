@@ -15,6 +15,8 @@ export interface Database {
   mode: "demo" | "supabase";
   /** Đọc với đúng quyền của người dùng (HTX nào chỉ thấy HTX đó). */
   read<R>(user: User, fn: (r: Reader) => Promise<R>): Promise<R>;
+  /** Đọc toàn quyền, cho phép tính chung (ví dụ số kg còn lại của cả chợ). Nơi gọi phải tự lọc trước khi trả ra màn hình. */
+  system<R>(fn: (r: Reader) => Promise<R>): Promise<R>;
   /** Đọc và ghi toàn quyền, dành cho luật nghiệp vụ. Nơi gọi phải kiểm tra quyền trước.
    *  Các lần ghi xếp hàng lần lượt; lỗi giữa chừng thì hoàn lại tất cả. */
   write<R>(fn: (w: Writer) => Promise<R>): Promise<R>;

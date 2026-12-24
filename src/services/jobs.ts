@@ -1,0 +1,59 @@
+/** Việc chạy tự động, mỗi việc gọi được qua /api/tu-dong/<tên>. Chạy lại nhiều lần không sinh trùng. */
+import type { Database } from "@/data/db";
+import { addDays, thuNgay, vnDate } from "@/domain/dates";
+import { notify, SYSTEM } from "./core";
+import { forecastAll } from "./farm";
+import { proposeSowing } from "./planning";
+import { prepareRescue } from "./rescue";
+import { lockAndMatch } from "./rounds";
+import { ruleSuggestions } from "./suggest";
+import { loadSupply } from "./supply";
+
+export const JOBS = {
+  /** Mỗi sáng: ghi thời tiết (nếu gửi kèm), dự báo lại, soạn tin cứu rau. */
+  "du-bao": async (db: Database, body: unknown) => {
+    const now = await db.now(), b = (body ?? {}) as Record<string, unknown>;
+    const weather = "tmin" in b && "tmax" in b ? { date: typeof b.date === "string" ? b.date : vnDate(now), tmin: Number(b.tmin), tmax: Number(b.tmax), source: String(b.source ?? "n8n").slice(0, 60) } : undefined;
+    return db.write(async (w) => ({ ...(await forecastAll(w, now, weather)), rescue: await prepareRescue(w, now) }));
+  },
+  /** Nhắc chuyển tiền trước giờ khóa, nhắc ngày giao, gửi gợi ý món cho nhà đồng ý nhận tin. */
+  "nhac-khach": async (db: Database) => {
+    const now = await db.now(), t = now.toISOString(), soon = new Date(now.getTime() + 24 * 3600_000).toISOString(), today = vnDate(now);
+    return db.write(async (w) => {
+      let pay = 0, delivery = 0, dishes = 0;
+      const rounds = await w.list("sale_rounds"), orders = await w.list("preorders");
+      for (const r of rounds.filter((x) => x.status === "open" && x.lock_at > t && x.lock_at <= soon)) for (const o of orders.filter((x) => x.round_id === r.id && x.status === "placed"))
+        if (await notify(w, now, { household_id: o.household_id, kind: "remind_pay", ref: o.id, title: "Sắp tới giờ khóa đơn", body: `${r.name} sẽ khóa trong 24 giờ tới. Đơn chưa được xác nhận tiền sẽ tự hủy.` })) pay++;
+      for (const r of rounds.filter((x) => x.status === "matched" && x.deliver_on >= today && x.deliver_on <= addDays(today, 1))) for (const o of orders.filter((x) => x.round_id === r.id && ["matched", "harvesting", "delivering"].includes(x.status)))
+        if (await notify(w, now, { household_id: o.household_id, kind: "remind_delivery", ref: o.id, title: `Rau giao ${thuNgay(r.deliver_on)}`, body: "Nhà mình nhớ có người nhận rau nhé." })) delivery++;
+      const s = await loadSupply(w), next = s.openRounds.find((r) => r.open_at <= t && r.lock_at > t);
+      if (next) {
+        const left = Object.fromEntries(s.pools.filter((p) => p.roundId === next.id).map((p) => [p.cropId, p.leftKg]));
+        for (const h of await w.list("households", { accepts_messages: true })) {
+          if (orders.some((o) => o.household_id === h.id && o.round_id === next.id && o.status !== "cancelled")) continue;
+          const names = await ruleSuggestions(w, today, h, left);
+          if (names.length && await notify(w, now, { household_id: h.id, kind: "dishes", ref: next.id, title: `Món cho tuần này: ${names[0]}`, body: `Rau hái ${thuNgay(next.harvest_on)} nấu được: ${names.join(", ")}.` })) dishes++;
+        }
+      }
+      return { pay, delivery, dishes };
+    });
+  },
+  /** Khóa và khớp mọi đợt đã tới giờ. Mỗi đợt một giao dịch riêng. */
+  "khoa-don": async (db: Database) => {
+    const now = await db.now(), due = (await db.system((r) => r.list("sale_rounds", { status: "open" }))).filter((r) => r.lock_at <= now.toISOString()).sort((a, b) => a.lock_at.localeCompare(b.lock_at)), done = [];
+    for (const r of due) done.push(await db.write(async (w) => ((await w.get("sale_rounds", r.id))!.status === "open" ? { round: r.id, ...(await lockAndMatch(w, now, SYSTEM, r.id)) } : { round: r.id, skipped: true })));
+    return { rounds: done };
+  },
+  /** Cuối tuần: tính kế hoạch gieo cho từng HTX, trạng thái "đề xuất". */
+  "ke-hoach-gieo": async (db: Database) => {
+    const now = await db.now(), coops = await db.system((r) => r.list("cooperatives")), out = [];
+    for (const c of coops) out.push(await db.write(async (w) => {
+      const r = await proposeSowing(w, now, SYSTEM, c.id);
+      await notify(w, now, { cooperative_id: c.id, kind: "sowing", ref: r.runId, title: "Có đề xuất gieo mới", body: `${r.proposed} luống chờ bạn xem và duyệt.` });
+      return { cooperative: c.id, proposed: r.proposed };
+    }));
+    return { cooperatives: out };
+  },
+};
+export type JobName = keyof typeof JOBS;
+export const isJob = (s: string): s is JobName => Object.hasOwn(JOBS, s);

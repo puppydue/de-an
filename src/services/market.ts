@@ -1,0 +1,161 @@
+/** Sàn đặt trước (mục 4.2, 5, 6): xem rau, đặt, hủy, gói tuần, đánh giá. */
+import type { Database, Reader, Writer } from "@/data/db";
+import type { CropBatch, Household, SaleRound, User, WeeklyPlan } from "@/data/types";
+import { grams, kgOf, roundKg, soKg, tien } from "@/domain/dates";
+import { canCustomerCancel, canMove, ORDER_LABEL } from "@/domain/order-status";
+import { addRefund } from "./issues";
+import { audit, fail, must, nameMaps, newId, newToken, notify, requireRole, type Actor } from "./core";
+import { loadSupply } from "./supply";
+
+export interface Offer { cropId: string; name: string; pricePerKg: number; leftKg: number; from: string; to: string; cooperatives: string[] }
+export interface MarketRound { round: SaleRound; offers: Offer[] }
+
+/** Màn hình chợ: chỉ có tổng số kg của đợt, không lộ số riêng từng HTX. */
+export async function getMarket(db: Database): Promise<{ rounds: MarketRound[]; growing: Offer[] }> {
+  const now = (await db.now()).toISOString();
+  return db.system(async (r) => {
+    const s = await loadSupply(r), crops = await r.list("crops"), names = await nameMaps(r);
+    const offer = (cropId: string, list: CropBatch[], leftKg: number): Offer => {
+      const c = crops.find((x) => x.id === cropId)!;
+      return { cropId, name: c.name, pricePerKg: c.price_per_kg, leftKg, from: list.map((b) => b.harvest_from).sort()[0], to: list.map((b) => b.harvest_to).sort().at(-1)!, cooperatives: [...new Set(list.map((b) => names.cooperative(b.cooperative_id)))].sort() };
+    };
+    const rounds = s.openRounds.filter((x) => x.open_at <= now && now < x.lock_at).map((round) => ({
+      round: { ...round, match_input: null },
+      offers: crops.flatMap((c) => { const list = s.batches.filter((b) => b.round?.id === round.id && b.batch.crop_id === c.id).map((b) => b.batch); return list.length ? [offer(c.id, list, s.pool(round.id, c.id).leftKg)] : []; }),
+    }));
+    const today = new Date(Date.parse(now) + 7 * 3600000).toISOString().slice(0, 10);
+    const growing = crops.flatMap((c) => { const list = s.batches.filter((b) => !b.round && b.batch.crop_id === c.id && b.batch.harvest_to > today && b.batch.sown_on <= today && b.allocatedKg === 0).map((b) => b.batch); return list.length ? [offer(c.id, list, 0)] : []; });
+    return { rounds, growing };
+  });
+}
+
+export interface OrderInput { roundId: string; items: { cropId: string; kg: number }[]; dishIds?: string[]; suggestedDishIds?: string[] }
+const cleanItems = (items: { cropId: string; kg: number }[]) => {
+  const m = new Map<string, number>();
+  for (const i of items) {
+    if (!Number.isFinite(i.kg) || i.kg < 0 || i.kg > 100) fail("Số kg chưa đúng.");
+    if (grams(i.kg) % 100 !== 0) fail("Số kg làm tròn tới 0,1 kg.");
+    if (i.kg > 0) m.set(i.cropId, (m.get(i.cropId) ?? 0) + grams(i.kg));
+  }
+  if (!m.size) fail("Giỏ đang trống.");
+  return [...m].map(([cropId, g]) => ({ cropId, kg: kgOf(g) }));
+};
+
+/** Phần lõi đặt hàng, luôn chạy trong một giao dịch xếp hàng nên không thể bán vượt. */
+export async function insertOrder(w: Writer, now: Date, actor: Actor, householdId: string, i: OrderInput, weeklyPlanId: string | null): Promise<string> {
+  const items = cleanItems(i.items), round = await must(w.get("sale_rounds", i.roundId), "đợt đặt"), t = now.toISOString();
+  if (round.status !== "open" || t < round.open_at || t >= round.lock_at) fail("Đợt này đã khóa, bạn đặt đợt sau nhé.");
+  const s = await loadSupply(w), names = await nameMaps(w), known = new Set((await w.list("dishes", { approved: true })).map((d) => d.id));
+  for (const x of items) {
+    const left = s.pool(round.id, x.cropId).leftKg;
+    if (grams(x.kg) > grams(left)) fail(left > 0 ? `${names.crop(x.cropId)} chỉ còn ${soKg(left)}. Bạn giảm bớt giúp nhé.` : `${names.crop(x.cropId)} vừa hết trong đợt này.`);
+  }
+  const id = newId("DON"), only = (ids?: string[]) => [...new Set(ids ?? [])].filter((d) => known.has(d)).slice(0, 20);
+  await w.insert("preorders", { id, round_id: round.id, household_id: householdId, weekly_plan_id: weeklyPlanId, status: "placed", dish_ids: only(i.dishIds), suggested_dish_ids: only(i.suggestedDishIds), receipt_token: newToken(), paid_at: null, delivered_at: null, cancel_reason: null, refund_due: 0, refunded: 0, created_at: t });
+  for (const x of items) {
+    const crop = (await w.get("crops", x.cropId))!, left = s.pool(round.id, x.cropId).leftKg;
+    await w.insert("preorder_items", { id: newId("DR"), preorder_id: id, crop_id: x.cropId, ordered_kg: x.kg, kg: x.kg, price_per_kg: crop.price_per_kg, substituted_for: null });
+    await audit(w, now, actor, { entity: "preorder", entity_id: id, action: "Đặt trước", reason: `Giữ chỗ ${soKg(x.kg)} ${crop.name.toLowerCase()} trong ${round.name}${weeklyPlanId ? " (gói tuần)" : ""}`, kg_before: left, kg_after: roundKg(left - x.kg) });
+  }
+  return id;
+}
+export async function placeOrder(db: Database, user: User, i: OrderInput): Promise<string> {
+  requireRole(user, "household");
+  const now = await db.now();
+  return db.write((w) => insertOrder(w, now, user, user.household_id!, i, null));
+}
+
+export async function cancelOrder(db: Database, user: User, orderId: string) {
+  requireRole(user, "household");
+  const now = await db.now();
+  return db.write(async (w) => {
+    const o = await must(w.get("preorders", orderId), "đơn");
+    if (o.household_id !== user.household_id) fail("Đây không phải đơn của bạn.");
+    const round = (await w.get("sale_rounds", o.round_id))!;
+    if (!canCustomerCancel(o.status, round.lock_at, now)) fail(`Đơn ${ORDER_LABEL[o.status].toLowerCase()} hoặc đã qua giờ khóa, không hủy được nữa.`);
+    await releaseOrder(w, now, user, orderId, "Khách hủy trước giờ khóa");
+  });
+}
+/** Hủy đơn và trả lại số kg đã giữ. */
+export async function releaseOrder(w: Writer, now: Date, actor: Actor, orderId: string, reason: string) {
+  const o = (await w.get("preorders", orderId))!, items = await w.list("preorder_items", { preorder_id: orderId }), names = await nameMaps(w);
+  if (!canMove(o.status, "cancelled")) fail("Đơn này không hủy được.");
+  if (o.paid_at) await addRefund(w, o.id, items.reduce((s, i) => s + i.kg * i.price_per_kg, 0));
+  await w.update("preorders", o.id, { status: "cancelled", cancel_reason: reason });
+  for (const x of await w.list("order_issues", { preorder_id: o.id, status: "pending" })) await w.update("order_issues", x.id, { status: "cleared", resolved_at: now.toISOString() });
+  const s = await loadSupply(w);
+  for (const i of items.filter((x) => x.kg > 0)) { const left = s.pool(o.round_id, i.crop_id).leftKg; await audit(w, now, actor, { entity: "preorder", entity_id: o.id, action: "Hủy đơn, trả lại kg", reason: `${reason}; trả ${soKg(i.kg)} ${names.crop(i.crop_id).toLowerCase()}`, kg_before: roundKg(Math.max(0, left - i.kg)), kg_after: left }); }
+}
+
+/** Tạo đơn của gói tuần cho một đợt. Loại nào không đủ thì bỏ loại đó và báo khách. */
+export async function orderFromPlan(w: Writer, now: Date, actor: Actor, plan: WeeklyPlan, round: SaleRound): Promise<string | null> {
+  if ((await w.list("preorders", { weekly_plan_id: plan.id, round_id: round.id })).length) return null;
+  const s = await loadSupply(w), names = await nameMaps(w);
+  const ok = plan.items.filter((i) => grams(i.kg) <= grams(s.pool(round.id, i.crop_id).leftKg)), missing = plan.items.filter((i) => !ok.includes(i));
+  if (missing.length) await notify(w, now, { household_id: plan.household_id, kind: "plan_short", ref: `${plan.id}:${round.id}`, title: `Gói tuần ${round.name} chưa đủ rau`, body: `Không giữ được ${missing.map((i) => `${soKg(i.kg)} ${names.crop(i.crop_id).toLowerCase()}`).join(", ")}. Bạn có thể vào chợ chọn rau khác.` });
+  if (!ok.length) return null;
+  const id = await insertOrder(w, now, actor, plan.household_id, { roundId: round.id, items: ok.map((i) => ({ cropId: i.crop_id, kg: i.kg })) }, plan.id);
+  await notify(w, now, { household_id: plan.household_id, kind: "plan_order", ref: id, title: `Đã giữ rau gói tuần cho ${round.name}`, body: "Mở đơn để xem và chuyển tiền trước giờ khóa." });
+  return id;
+}
+export async function savePlan(db: Database, user: User, items: { cropId: string; kg: number }[]) {
+  requireRole(user, "household");
+  const now = await db.now();
+  return db.write(async (w) => {
+    const list = cleanItems(items);
+    for (const i of list) await must(w.get("crops", i.cropId), "loại rau");
+    for (const p of await w.list("weekly_plans", { household_id: user.household_id!, status: "active" })) await w.update("weekly_plans", p.id, { status: "stopped" });
+    const plan: WeeklyPlan = { id: newId("GT"), household_id: user.household_id!, items: list.map((i) => ({ crop_id: i.cropId, kg: i.kg })), status: "active", created_at: now.toISOString() };
+    await w.insert("weekly_plans", plan);
+    await audit(w, now, user, { entity: "weekly_plan", entity_id: plan.id, action: "Đặt gói tuần", reason: "Tự giữ rau mỗi khi mở đợt mới", kg_after: kgOf(list.reduce((s, i) => s + grams(i.kg), 0)) });
+    return plan.id;
+  });
+}
+export async function stopPlan(db: Database, user: User, planId: string) {
+  requireRole(user, "household");
+  const now = await db.now();
+  return db.write(async (w) => {
+    const p = await must(w.get("weekly_plans", planId), "gói tuần");
+    if (p.household_id !== user.household_id) fail("Đây không phải gói của bạn.");
+    await w.update("weekly_plans", p.id, { status: "stopped" });
+    await audit(w, now, user, { entity: "weekly_plan", entity_id: p.id, action: "Dừng gói tuần", reason: "Khách dừng; đơn đã đặt vẫn giữ" });
+  });
+}
+export async function saveHousehold(db: Database, user: User, i: Pick<Household, "size" | "tastes" | "avoid" | "meals_per_week" | "accepts_messages">) {
+  requireRole(user, "household");
+  if (!Number.isInteger(i.size) || i.size < 1 || i.size > 20) fail("Số người từ 1 tới 20.");
+  if (!Number.isInteger(i.meals_per_week) || i.meals_per_week < 1 || i.meals_per_week > 21) fail("Số bữa từ 1 tới 21.");
+  const tidy = (xs: string[]) => [...new Set(xs.map((x) => x.trim().slice(0, 40)).filter(Boolean))].slice(0, 20);
+  return db.write((w) => w.update("households", user.household_id!, { size: i.size, meals_per_week: i.meals_per_week, accepts_messages: i.accepts_messages, tastes: tidy(i.tastes), avoid: tidy(i.avoid) }));
+}
+export async function addReview(db: Database, user: User, i: { orderId: string; rating: number; comment: string }) {
+  requireRole(user, "household");
+  const now = await db.now();
+  if (!Number.isInteger(i.rating) || i.rating < 1 || i.rating > 5) fail("Hãy chọn từ 1 tới 5.");
+  return db.write(async (w) => {
+    const o = await must(w.get("preorders", i.orderId), "đơn");
+    if (o.household_id !== user.household_id) fail("Đây không phải đơn của bạn.");
+    if (o.status !== "delivered") fail("Nhận rau rồi mới đánh giá được.");
+    if ((await w.list("reviews", { preorder_id: o.id })).length) fail("Bạn đã đánh giá đơn này.");
+    await w.insert("reviews", { id: newId("DG"), preorder_id: o.id, household_id: o.household_id, rating: i.rating, comment: i.comment.trim().slice(0, 500) || null, created_at: now.toISOString() });
+  });
+}
+export const orderTotal = (items: { kg: number; price_per_kg: number }[]) => Math.round(items.reduce((s, i) => s + i.kg * i.price_per_kg, 0));
+export const orderSummary = (items: { kg: number; crop_id: string }[], crop: (id: string) => string) => items.filter((i) => i.kg > 0).map((i) => `${soKg(i.kg)} ${crop(i.crop_id).toLowerCase()}`).join(", ") || "không còn rau";
+export { tien };
+
+/** Trang nguồn gốc sau khi quét QR. Không có tên, địa chỉ khách. */
+export async function getReceipt(db: Database, token: string) {
+  if (!/^[A-Za-z0-9_-]{8,40}$/.test(token)) return null;
+  return db.system(async (r: Reader) => {
+    const o = (await r.list("preorders", { receipt_token: token }))[0];
+    if (!o) return null;
+    const round = (await r.get("sale_rounds", o.round_id))!, names = await nameMaps(r), lines = [];
+    for (const a of await r.list("allocations", { preorder_id: o.id, status: "active" })) {
+      const b = (await r.get("crop_batches", a.batch_id))!, f = (await r.get("farmers", a.farmer_id))!;
+      const sprays = (await r.list("farm_logs", { batch_id: b.id, kind: "spray" })).map((l) => ({ on: l.happened_on, name: l.pesticide!, days: l.quarantine_days! }));
+      lines.push({ id: a.id, crop: names.crop(a.crop_id), kg: a.actual_kg ?? a.kg, cooperative: names.cooperative(a.cooperative_id), farmer: f.name, sownOn: b.sown_on, harvestOn: round.harvest_on, harvested: a.actual_kg !== null, quarantineUntil: b.quarantine_until, sprays });
+    }
+    return { orderId: o.id, householdId: o.household_id, status: o.status, round: { name: round.name, deliver_on: round.deliver_on }, lines };
+  });
+}

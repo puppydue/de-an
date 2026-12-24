@@ -5,7 +5,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? "ĐẠT   " : "HỎNG  ") +
 const errs = [], P = { dp: "rau-sach-da-nang", ql: "quan-ly-tuy-loan", nh: "nong-dan-cu-de", gd: "gia-dinh-hai-chau" }, S = { dp: "0905000001", ql: "0905000002", nh: "0905000003", gd: "0905000004" };
 (async () => {
   const b = await chromium.launch();
-  const page = async (w = 390, h = 844) => { const c = await b.newContext({ viewport: { width: w, height: h }, permissions: ["clipboard-read", "clipboard-write"] }), p = await c.newPage(); p.setDefaultTimeout(9000); p.on("dialog", (d) => d.accept()); p.on("pageerror", (e) => errs.push(`${p.url()} ${e.message}`)); p.on("console", (m) => m.type() === "error" && errs.push(`${p.url()} ${m.text()}`)); return p; };
+  const page = async (w = 390, h = 844) => { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: ANH ? 2 : 1, permissions: ["clipboard-read", "clipboard-write"] }), p = await c.newPage(); p.setDefaultTimeout(9000); p.on("dialog", (d) => d.accept()); p.on("pageerror", (e) => errs.push(`${p.url()} ${e.message}`)); p.on("console", (m) => m.type() === "error" && errs.push(`${p.url()} ${m.text()}`)); return p; };
   const text = (p) => p.locator("main").innerText(), shot = (p, n) => ANH && p.screenshot({ path: `${ANH}/t-${n}.png`, fullPage: true });
   const done = (p, t) => p.locator("[role=status]").filter({ hasText: t }).first().waitFor();
   const login = async (p, who, pass) => { await p.goto(`${B}/dang-nhap`); await p.getByLabel("Số điện thoại").fill(S[who]); await p.getByLabel("Mật khẩu").fill(pass ?? P[who]); await p.getByRole("button", { name: "Đăng nhập" }).click(); await p.waitForURL((u) => u.pathname !== "/dang-nhap"); };

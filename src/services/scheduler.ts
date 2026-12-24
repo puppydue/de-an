@@ -44,6 +44,7 @@ export async function tick(db: Database, dir: string): Promise<string[]> {
   if ((await db.system((r) => r.list("sale_rounds", { status: "open" }))).some((r) => r.lock_at <= now.toISOString())) await step("khoa-don", () => JOBS["khoa-don"](db), null);
   const done = new Map((await db.system((r) => r.list("job_runs", { ran_on: vnDate(now) }))).map((x) => [x.id, x]));
   for (const p of PLANS) {
+    if (p.job === "sao-luu" && process.env.VERCEL) continue; // Vercel không có ổ đĩa để giữ tệp sao lưu
     if (hour < p.from || hour >= p.to || (p.weekday !== undefined && vn.getUTCDay() !== p.weekday) || done.get(`${p.job}:${vnDate(now)}`)?.ok) continue;
     const id = await claim(db, p.job, now);
     if (id) await step(p.job, () => p.run(db, dir), id);

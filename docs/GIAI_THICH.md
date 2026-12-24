@@ -9,7 +9,7 @@ Rau dễ hỏng nên phải bán trước khi hái. Chợ Luống cho gia đình
 ## Giai đoạn 1: Khung và dữ liệu
 
 - Một trang web, bốn vai: gia đình, nông hộ, HTX, điều phối.
-- Có hai nơi lưu dữ liệu: file trên máy (xem thử) và Supabase (thật). Phần luật dùng chung, không viết hai lần.
+- Có hai bản: xem thử (dữ liệu giả, lưu trong một tệp) và chạy thật (PostgreSQL). Phần luật dùng chung, không viết hai lần.
 - Công thức nằm riêng trong `src/domain/`, nên kiểm thử được từng công thức.
 
 **Nếu hỏi "số liệu này ở đâu ra?"** Là số giả định, có ghi nhãn, gom trong một file để thay khi có sổ của HTX.
@@ -84,15 +84,39 @@ Bộ chấm ở `docs/cham/`: 20 câu nói, 20 hộ. Hiện chạy bằng luật
 
 ## Giai đoạn 7: Tự động và chạy thật
 
-- Bốn việc theo lịch: dự báo mỗi sáng, nhắc khách, khóa đơn, tính kế hoạch gieo. n8n (công cụ hẹn giờ) gọi vào địa chỉ có khóa. Gọi trùng hai lần cũng không sinh đơn hay tin trùng.
+- Web tự có đồng hồ bên trong, mỗi phút xem việc nào tới giờ: dự báo mỗi sáng, nhắc khách, khóa đơn, tính kế hoạch gieo, sao lưu. Chạy trùng hai lần cũng không sinh đơn hay tin trùng.
+- Việc hỏng thì nửa giờ sau thử lại và báo điều phối. Web tắt qua giờ đó thì mở lên làm bù.
 - Phân quyền hai lớp: web kiểm tra, và cơ sở dữ liệu tự chặn thêm một lần (gọi là RLS). HTX này không đọc được số của HTX kia.
 - Mọi thay đổi số kg, trạng thái đều ghi: ai, lúc nào, vì sao. Nhật ký chỉ thêm được, không sửa được.
+
+## Phần vận hành thật
+
+Làm thêm sau bảy giai đoạn, để web dùng được chứ không chỉ trình bày.
+
+- **Tài khoản**: đăng nhập bằng số điện thoại. Mật khẩu được băm (biến thành chuỗi không đọc ngược lại được), nên chính người quản trị cũng không biết.
+- **Tiền vào**: ngân hàng có tiền vào thì SePay báo cho web. Web tìm mã đơn trong nội dung chuyển khoản rồi tự xác nhận. Thiếu tiền thì chờ, dư thì ghi nợ khách, không rõ đơn thì để điều phối xem.
+- **Tiền ra**: máy chỉ tính và ghi sổ. Người thật tự chuyển bằng ngân hàng.
+- **Trả HTX**: số kg thật đã giao × giá lúc khách đặt, trừ phí sàn. Phí mặc định là 0%.
+- **Mất mạng ngoài đồng**: việc nông hộ ghi được giữ trong điện thoại, có mạng thì tự gửi. Mỗi lần ghi có mã riêng nên gửi hai lần vẫn chỉ thành một dòng.
+- **Góp ý**: khách có 3 ngày để báo rau dập, thiếu, sai. Điều phối trả lời, hoàn tiền nếu cần.
+- **Sao lưu**: mỗi đêm một bản, giữ 14 bản. Đã thử nạp lại, dữ liệu giống hệt.
+- **Quyền riêng tư**: khách tải được dữ liệu của mình và tự xóa tài khoản.
+
+**Nếu hỏi "sao biết hai người không mua trùng một kg?"** Tính số kg và ghi đơn nằm trong một lần ghi có khóa. Kiểm thử cho 20 người đặt cùng lúc, tổng không vượt.
+
+**Nếu hỏi "ngân hàng báo trùng thì sao?"** Mỗi giao dịch có mã. Cơ sở dữ liệu không cho ghi hai lần cùng một mã.
+
+**Nếu hỏi "mất điện giữa chừng thì sao?"** Đã thử tắt ngang chương trình rồi mở lại: đơn đã ghi vẫn còn. Đơn đang ghi dở thì bỏ cả, không lưu nửa vời.
+
+**Nếu hỏi "dữ liệu lưu ở đâu?"** PostgreSQL, loại cơ sở dữ liệu dùng phổ biến. Bản mặc định chạy ngay trong ứng dụng nên không phải cài. Khi lớn hơn thì trỏ sang máy chủ PostgreSQL riêng, không phải sửa code.
 
 ## Điểm yếu nên tự nói trước
 
 - Số liệu hiện là giả định, chưa chứng minh được hiệu quả thật.
 - Nguồn gốc rau dựa vào nông hộ tự ghi, chưa có bên thứ ba kiểm tra.
-- Xác nhận tiền còn làm tay.
+- Chưa có người dùng thật nào thử. Phần tiền mới thử bằng tin giả lập, chưa chuyển khoản thật.
+- Đăng ký chưa xác minh số điện thoại bằng SMS.
+- Muốn thu tiền khách thật thì còn thủ tục pháp lý của sàn thương mại điện tử, phần mềm không thay được.
 
 ## Website và ứng dụng khác nhau chỗ nào?
 

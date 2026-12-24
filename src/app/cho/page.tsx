@@ -1,5 +1,5 @@
 import { getDb } from "@/data";
-import { ngay, thuNgay } from "@/domain/dates";
+import { gioNgay, ngay, thuNgay } from "@/domain/dates";
 import { getMarket } from "@/services/market";
 import { requireUser } from "@/services/session";
 import { Basket } from "@/ui/basket";
@@ -7,10 +7,9 @@ import { CropArt } from "@/ui/crop-art";
 import { Notices } from "@/ui/notices";
 import { Empty } from "@/ui/shell";
 export const metadata = { title: "Chợ" };
-const lock = (t: string) => new Date(t).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
 export default async function Page() {
   const u = await requireUser("household"), db = getDb(), m = await getMarket(db), notices = await db.read(u, (r) => r.list("notices")), [first, ...later] = m.rounds;
-  const when = (r: typeof first) => <p className="phu mb-3">{r.round.name}: hái {thuNgay(r.round.harvest_on)}, giao {thuNgay(r.round.deliver_on)}. Khóa đơn lúc {lock(r.round.lock_at)}.</p>;
+  const when = (r: typeof first) => <p className="phu mb-3">{r.round.name}: hái {thuNgay(r.round.harvest_on)}, giao {thuNgay(r.round.deliver_on)}. Khóa đơn lúc {gioNgay(r.round.lock_at)}.</p>;
   return (
     <><Notices list={notices} max={2} />
       <h1>Rau sắp hái</h1>

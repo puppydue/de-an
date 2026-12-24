@@ -19,11 +19,11 @@ export async function DemoBar() {
   const d = demoDb();
   if (!d) return null;
   return (
-    <div className="khong-in bg-la-dam px-4 py-2 text-white">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-        <span className="mr-auto">Bản xem thử, mọi số liệu là <b>giả định</b>. Hôm nay: <b>{thuNgay(vnDate(await d.now()))}</b>{d.offsetDays ? ` (đã tua ${d.offsetDays} ngày)` : ""}</span>
-        <ActionForm action={advanceDay}><Submit className="min-h-11 font-semibold underline underline-offset-4">Tua 1 ngày</Submit></ActionForm>
-        <ActionForm action={resetDemo} confirm="Xóa mọi thứ bạn vừa thử và nạp lại dữ liệu mẫu?"><Submit className="min-h-11 font-semibold underline underline-offset-4">Đặt lại</Submit></ActionForm>
+    <div className="khong-in bg-la-dam px-4 py-1 text-white">
+      <div className="mx-auto flex max-w-5xl items-center gap-x-4 text-sm leading-snug">
+        <span className="mr-auto">Bản xem thử, số liệu <b>giả định</b>.<br className="sm:hidden" /> Hôm nay <b>{thuNgay(vnDate(await d.now()))}</b></span>
+        <ActionForm action={advanceDay}><Submit className="min-h-11 font-semibold whitespace-nowrap underline underline-offset-4">Tua 1 ngày</Submit></ActionForm>
+        <ActionForm action={resetDemo} confirm="Xóa mọi thứ bạn vừa thử và nạp lại dữ liệu mẫu?"><Submit className="min-h-11 font-semibold whitespace-nowrap underline underline-offset-4">Đặt lại</Submit></ActionForm>
       </div>
     </div>
   );
@@ -35,9 +35,9 @@ export async function Shell({ user, children }: { user: User; children: ReactNod
       <header className="khong-in">
         <div className="bg-la text-white">
           <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 pt-2 pb-1.5">
-            <Link href={NAV[user.role][0][0]} className="font-bien text-3xl leading-none">Chợ Luống</Link>
+            <Link href={NAV[user.role][0][0]} className="font-bien shrink-0 text-3xl leading-none whitespace-nowrap">Chợ Luống</Link>
             <span className="ml-auto truncate text-right text-sm leading-tight">{user.name}</span>
-            <form action={leave}><button className="min-h-11 shrink-0 rounded-lg px-2 text-sm font-semibold underline underline-offset-4">{getDb().mode === "demo" ? "Đổi vai" : "Thoát"}</button></form>
+            <form action={leave} className="shrink-0"><button className="min-h-11 rounded-lg px-2 text-sm whitespace-nowrap font-semibold underline underline-offset-4">{getDb().mode === "demo" ? "Đổi vai" : "Thoát"}</button></form>
           </div>
         </div>
         <div className="mai" />

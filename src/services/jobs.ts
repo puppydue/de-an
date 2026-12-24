@@ -55,5 +55,10 @@ export const JOBS = {
     return { cooperatives: out };
   },
 };
+/** Bản xem thử không có n8n: mỗi lần tua một ngày thì chạy luôn các việc của ngày đó. */
+export async function runDaily(db: Database) {
+  for (const job of ["khoa-don", "du-bao", "nhac-khach"] as const) await JOBS[job](db, null);
+  if (new Date(`${vnDate(await db.now())}T00:00:00Z`).getUTCDay() === 0) await JOBS["ke-hoach-gieo"](db);
+}
 export type JobName = keyof typeof JOBS;
 export const isJob = (s: string): s is JobName => Object.hasOwn(JOBS, s);

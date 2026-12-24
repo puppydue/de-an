@@ -9,10 +9,10 @@ import { ActionForm, Submit } from "./form";
 const r1 = (n: number) => Math.round(n * 10) / 10;
 export function Stepper({ value, max, onChange, label, step = 0.5 }: { value: number; max: number; onChange: (n: number) => void; label: string; step?: number }) {
   return (
-    <div className="flex items-center gap-1" role="group" aria-label={`Số kg ${label}`}>
-      <button type="button" className="nut nut-vien w-13 px-0 text-2xl" aria-label={`Bớt ${label}`} disabled={value <= 0} onClick={() => onChange(r1(Math.max(0, value - step)))}>−</button>
-      <output className="w-19 text-center text-lg font-bold">{soKg(value)}</output>
-      <button type="button" className="nut w-13 px-0 text-2xl" aria-label={`Thêm ${label}`} disabled={value >= max} onClick={() => onChange(r1(Math.min(max, value + step)))}>+</button>
+    <div className="flex shrink-0 items-center gap-1" role="group" aria-label={`Số kg ${label}`}>
+      <button type="button" className="nut nut-vien w-13 shrink-0 px-0 text-2xl" aria-label={`Bớt ${label}`} disabled={value <= 0} onClick={() => onChange(r1(Math.max(0, value - step)))}>−</button>
+      <output className="w-17 text-center text-lg font-bold">{soKg(value)}</output>
+      <button type="button" className="nut w-13 shrink-0 px-0 text-2xl" aria-label={`Thêm ${label}`} disabled={value >= max} onClick={() => onChange(r1(Math.min(max, value + step)))}>+</button>
     </div>
   );
 }

@@ -14,8 +14,10 @@ export const vnTime = (d: string, hour: number) => new Date(toUtc(d) + (hour - 7
 export const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(toUtc(s)) && new Date(toUtc(s)).toISOString().slice(0, 10) === s;
 /** "26/03" */
 export const ngay = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
-const THU = ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"];
+const THU = ["chủ nhật", "thứ hai", "thứ ba", "thứ tư", "thứ năm", "thứ sáu", "thứ bảy"];
 export const thuNgay = (d: string) => `${THU[new Date(toUtc(d)).getUTCDay()]} ${ngay(d)}`;
+/** "18:00 ngày 27/12", giờ Việt Nam */
+export const gioNgay = (t: string) => { const v = new Date(new Date(t).getTime() + 7 * 3600000).toISOString(); return `${v.slice(11, 16)} ngày ${ngay(v)}`; };
 /** Khối lượng: tính bằng gam (số nguyên) để không bị sai số thập phân. */
 export const grams = (kg: number) => Math.round(kg * 1000);
 export const kgOf = (g: number) => g / 1000;

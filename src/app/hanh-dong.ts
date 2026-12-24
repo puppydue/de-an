@@ -11,6 +11,7 @@ import { vnDate } from "@/domain/dates";
 import { guessBatch } from "@/domain/voice";
 import { AppError, fail, requireRole } from "@/services/core";
 import * as Farm from "@/services/farm";
+import { runDaily } from "@/services/jobs";
 import { resolveIssue, type IssueChoice } from "@/services/issues";
 import * as Market from "@/services/market";
 import * as Plan from "@/services/planning";
@@ -53,7 +54,7 @@ export async function leave() {
   if (getDb().mode === "supabase") await (await supabaseServer()).auth.signOut(); else (await cookies()).delete(DEMO_COOKIE);
   redirect("/");
 }
-export async function advanceDay(): Promise<Result> { const d = demoDb(); if (!d) return { error: "Chỉ có ở bản xem thử." }; await d.shiftClock(1); revalidatePath("/", "layout"); return {}; }
+export async function advanceDay(): Promise<Result> { const d = demoDb(); if (!d) return { error: "Chỉ có ở bản xem thử." }; await d.shiftClock(1); await runDaily(d); revalidatePath("/", "layout"); return {}; }
 export async function resetDemo(): Promise<Result> { const d = demoDb(); if (!d) return { error: "Chỉ có ở bản xem thử." }; await d.reset(); revalidatePath("/", "layout"); return {}; }
 export async function signIn(_: Result, d: FormData): Promise<Result> {
   if (getDb().mode !== "supabase") return { error: "Bản xem thử không cần đăng nhập." };

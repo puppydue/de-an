@@ -1,5 +1,6 @@
 /** Tạo hai bảng CSV để chấm tay: npm run bo-cham. Có ANTHROPIC_API_KEY thì chấm bản AI, không thì chấm bản luật. */
 import fs from "node:fs";
+import "./moi-truong";
 import { chooseDishes, draftFromVoice, getAi } from "@/ai";
 import { CAU_NOI, HO_MAU, NGAY_GOC, RAU_MAU } from "@/ai/bo-cham";
 import { CROPS } from "@/config/gia-dinh";

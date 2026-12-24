@@ -3,7 +3,7 @@ const ROWS = [["#3f9b3a", "#2b7a2d"], ["#a22c54", "#7c1d40"], ["#57ad48", "#347f
 export function Hero({ className }: { className?: string }) {
   const n = 9, vx = 400, vy = 150;
   return (
-    <svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" className={className} aria-hidden="true">
+    <svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMin slice" className={className} aria-hidden="true">
       <defs><linearGradient id="troi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8fd0dd" /><stop offset="1" stopColor="#fdf0b8" /></linearGradient></defs>
       <rect width="800" height="420" fill="url(#troi)" /><circle cx="585" cy="92" r="34" fill="#ffcb2e" />
       <path d="M0 150Q70 84 150 112T300 70Q360 58 420 106T560 118Q660 66 800 128V190H0Z" fill="#7fb3a0" /><path d="M0 162Q120 112 240 144T470 134T800 156V200H0Z" fill="#4d8f6d" />

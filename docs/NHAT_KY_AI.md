@@ -1,0 +1,13 @@
+# Nhật ký dùng AI
+
+Cột cuối để trống cho sinh viên tự điền sau khi tự kiểm tra.
+
+| Ngày | AI đã làm | Sinh viên đã kiểm tra |
+| --- | --- | --- |
+| 25/12/2026 | Dựng khung dự án, 26 bảng dữ liệu, luật phân quyền, dữ liệu mẫu giả định | |
+| 25/12/2026 | Viết công thức: dự báo, số kg còn bán, khớp đơn, cứu rau, kế hoạch gieo, chọn món; kèm kiểm thử | |
+| 25/12/2026 | Viết toàn bộ màn hình cho bốn vai và trang quét mã QR | |
+| 25/12/2026 | Viết phần gọi AI, cách thay thế theo luật, bộ 20 câu nói và 20 hộ mẫu | |
+| 25/12/2026 | Viết việc tự động, mẫu n8n, xuất CSV, lệnh nối Supabase | |
+| 25/12/2026 | Đóng vai chạy thử 10 bước trong trình duyệt, sửa lỗi hiển thị và câu chữ | |
+| 25/12/2026 | Viết tài liệu trong thư mục docs | |

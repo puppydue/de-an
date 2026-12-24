@@ -18,7 +18,7 @@ describe("ngày và số kg", () => {
     expect(D.isDate("2026-02-30")).toBe(false);
     expect(D.maxDate("2026-01-01", null)).toBe("2026-01-01");
     expect(D.monthOf("2026-11-05")).toBe(11);
-    expect(D.thuNgay("2026-03-02")).toBe("Thứ hai 02/03");
+    expect(D.thuNgay("2026-03-02")).toBe("thứ hai 02/03");
   });
   it("làm tròn xuống, không báo dư", () => { expect(D.floorKg(2.79)).toBe(2.7); expect(D.floorKg(0.3)).toBe(0.3); expect(D.roundKg(0.1 + 0.2)).toBe(0.3); expect(D.soKg(1.5)).toBe("1,5 kg"); expect(D.tien(22000)).toBe("22.000đ"); });
 });

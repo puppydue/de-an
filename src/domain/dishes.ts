@@ -1,7 +1,7 @@
 export interface DishInfo { id: string; name: string; intro: string; tags: string[]; allergens: string[]; self_prep: string[]; approved: boolean }
 export interface IngredientInfo { dish_id: string; crop_id: string; grams_per_person: number; substitute_for: string | null }
 export interface Eater { size: number; tastes: string[]; avoid: string[]; meals_per_week: number }
-export interface Suggestion { dishId: string; cropId: string; grams: number; intro: string }
+export interface Suggestion { swapped?: boolean; dishId: string; cropId: string; grams: number; intro: string }
 
 const clean = (s: string) => ` ${s.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
 const strip = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d");
@@ -23,15 +23,15 @@ export function allowedDishes(eater: Eater, dishes: DishInfo[], ingredients: Ing
     const rows = ingredients.filter((i) => i.dish_id === d.id).sort((a, b) => Number(!!a.substitute_for) - Number(!!b.substitute_for));
     const use = rows.find((i) => (leftKg[i.crop_id] ?? 0) * 1000 >= i.grams_per_person * eater.size && !containsAvoided(d, [cropName(i.crop_id)], eater.avoid));
     if (!use) return [];
-    return [{ dishId: d.id, cropId: use.crop_id, grams: use.grams_per_person * eater.size, intro: use.substitute_for ? `Nấu với ${cropName(use.crop_id).toLowerCase()} thay cho ${cropName(use.substitute_for).toLowerCase()}.` : d.intro }];
+    return [{ dishId: d.id, cropId: use.crop_id, grams: use.grams_per_person * eater.size, ...(use.substitute_for ? { swapped: true } : {}), intro: use.substitute_for ? `Nấu với ${cropName(use.crop_id).toLowerCase()} thay cho ${cropName(use.substitute_for).toLowerCase()}.` : d.intro }];
   });
 }
 export const howMany = (meals: number) => Math.min(5, Math.max(3, meals));
 
-/** Chọn theo luật khi không có AI: rau cần bán gấp trước, hợp khẩu vị, dùng nhiều rau, không lặp một loại quá 2 món. */
+/** Chọn theo luật khi không có AI: rau cần bán gấp trước, hợp khẩu vị, món đúng rau gốc, dùng nhiều rau, không lặp một loại quá 2 món. */
 export function suggestByRule(eater: Eater, allowed: Suggestion[], dishes: DishInfo[], boosted: string[]): Suggestion[] {
   const tags = new Map(dishes.map((d) => [d.id, d.tags]));
-  const score = (s: Suggestion) => (boosted.includes(s.cropId) ? 1e6 : 0) + (tags.get(s.dishId)!.some((t) => eater.tastes.includes(t)) ? 1e5 : 0) + s.grams;
+  const score = (s: Suggestion) => (boosted.includes(s.cropId) ? 1e6 : 0) + (tags.get(s.dishId)!.some((t) => eater.tastes.includes(t)) ? 1e5 : 0) + (s.swapped ? 0 : 1e4) + s.grams;
   const sorted = [...allowed].sort((a, b) => score(b) - score(a) || a.dishId.localeCompare(b.dishId));
   const picked: Suggestion[] = [], count: Record<string, number> = {}, n = howMany(eater.meals_per_week);
   for (const s of sorted) if (picked.length < n && (count[s.cropId] ?? 0) < 2) { picked.push(s); count[s.cropId] = (count[s.cropId] ?? 0) + 1; }

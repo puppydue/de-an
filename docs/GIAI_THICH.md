@@ -1,0 +1,95 @@
+# Giải thích hệ thống
+
+Viết để bạn tự trình bày trước hội đồng. Mỗi giai đoạn: làm gì, vì sao, nếu bị hỏi thì trả lời sao.
+
+## Một câu tóm tắt
+
+Rau dễ hỏng nên phải bán trước khi hái. Chợ Luống cho gia đình đặt rau còn trên luống, gom đơn, chia cho nhiều HTX, hái đúng số đã đặt, rồi dùng đơn đó để gợi ý vụ sau gieo gì.
+
+## Giai đoạn 1: Khung và dữ liệu
+
+- Một trang web, bốn vai: gia đình, nông hộ, HTX, điều phối.
+- Có hai nơi lưu dữ liệu: file trên máy (xem thử) và Supabase (thật). Phần luật dùng chung, không viết hai lần.
+- Công thức nằm riêng trong `src/domain/`, nên kiểm thử được từng công thức.
+
+**Nếu hỏi "số liệu này ở đâu ra?"** Là số giả định, có ghi nhãn, gom trong một file để thay khi có sổ của HTX.
+
+## Giai đoạn 2: Sổ tay và dự báo ngày hái
+
+Ba cách, cách sau được ưu tiên hơn cách trước:
+
+1. **Đếm ngày**: ngày gieo + số ngày ngắn nhất, dài nhất. Gieo 01/03, cần 25–30 ngày → 26/03 đến 31/03.
+2. **Theo nhiệt độ**: trời ấm rau lớn nhanh hơn. Mỗi ngày cộng thêm phần nhiệt trên mức nền. Cộng đủ ngưỡng thì tới lúc hái.
+3. **HTX sửa tay**, phải ghi lý do.
+
+Cách ly thuốc thắng tất cả. Phun 22/03, cách ly 7 ngày thì sớm nhất 29/03 mới hái, kể cả HTX sửa tay.
+
+**Nếu hỏi "dự báo đúng bao nhiêu?"** Chưa biết với rau thật. Hệ thống lưu mọi lần dự báo để so với ngày hái thật. Trang Số liệu so ba cách: đếm ngày, theo nhiệt, nông dân đoán.
+
+## Giai đoạn 3: Sàn đặt trước
+
+`còn bán = sản lượng × (1 − dự phòng) − hàng đã hứa − đơn đã nhận`
+
+Ví dụ: 40 kg, dự phòng 20%, đã hứa 15 kg → 40 × 0,8 − 15 = **17 kg**.
+
+- Đặt là giữ chỗ ngay. Hủy thì trả lại.
+- Hai người bấm cùng lúc: máy cho xếp hàng, xong người này mới tới người kia, nên không bán trùng một kg.
+- Giá được chốt lúc đặt.
+
+**Nếu hỏi "sao không bán hết 100%?"** Sâu bệnh, thời tiết làm hụt. Giữ lại 20% để không thất hứa.
+
+## Giai đoạn 4: Khớp đơn (phần chính)
+
+Trước giờ khóa, đơn chỉ giữ số kg chung của cả chợ. Tới giờ khóa mới chia cho HTX, xét từng giỏ theo thứ tự đặt:
+
+1. HTX nào lo được cả giỏ thì giao cho một HTX, đỡ công gom.
+2. Nhiều HTX cùng lo được: chọn nơi đang nhận ít nhất **so với số họ mở bán**. Vậy HTX nhỏ không bị HTX lớn lấn hết.
+3. Không ai lo trọn: chia theo loại rau.
+4. Vẫn thiếu: đề xuất rau khác nấu được cùng món. Khách đồng ý mới đổi, không thì hoàn tiền.
+
+Mỗi lần chia đều có một câu lý do.
+
+Ví dụ: Túy Loan 35 kg, La Hường 30 kg, 12 giỏ × 5 kg = 60 kg. Hệ thống lo đủ 12 giỏ, dư 5 kg. Riêng Túy Loan chỉ đủ 7 giỏ, La Hường 6 giỏ.
+
+**Cứu rau**: 7 ngày trước đẩy món lên đầu; 3 ngày trước soạn tin; 1 ngày trước nhắc HTX gọi quán ăn; tới ngày hái chỉ hái số đã đặt.
+
+**Nếu hỏi "AI chia đơn à?"** Không. Chia đơn là luật cố định, cùng đầu vào thì luôn ra cùng kết quả và giải thích được.
+
+**Nếu hỏi "so với bán riêng có công bằng không?"** So trên cùng bộ đơn. Nhưng cách bán riêng dựa vào giả định: mỗi nhà chỉ mua một HTX, chia đều lần lượt. Đợt có quá ít đơn thì con số không nói lên gì. Nói rõ điều này khi trình bày.
+
+## Giai đoạn 5: Kế hoạch gieo
+
+Rau cần khoảng 25 ngày mới hái được, nên không nhìn đơn hôm nay mà nhìn nhu cầu đều đặn:
+
+`nhu cầu = gói tuần + đơn sỉ đã hứa + đơn lẻ trung bình 4 tuần`
+
+Ví dụ: 20 + 30 + 10 = 60 kg. Đang trồng 25 kg, còn thiếu 35 kg. Hao hụt 20% nên cần 35 ÷ 0,8 = 43,75 kg. Mỗi m² được 1,5 kg → 29,2 m², làm tròn lên bội số 5 = **30 m²**.
+
+Rồi loại luống trái mùa, vụ trước cùng họ rau (dễ lây sâu bệnh), hoặc đất chưa nghỉ đủ. Luống bị loại vẫn hiện kèm lý do.
+
+**Nếu hỏi "máy quyết định gieo?"** Không. Máy đề xuất, HTX sửa, duyệt hoặc từ chối. Duyệt rồi mới có lứa mới.
+
+## Giai đoạn 6: AI
+
+AI chỉ làm hai việc: chọn món và điền nháp từ câu nói.
+
+| Việc | AI làm | Luật làm |
+| --- | --- | --- |
+| Gợi ý món | Xếp thứ tự, viết một câu giới thiệu | Loại món dị ứng **trước khi** đưa cho AI; tính số gam; bỏ món không có trong kho; bỏ câu nói rau chữa bệnh |
+| Ghi bằng giọng nói | Điền nháp | Không tự lưu; thiếu tên thuốc hay số ngày cách ly thì để trống cho người điền |
+
+Không có khóa AI, hoặc AI lỗi, thì chạy theo luật. Màn hình ghi rõ đang dùng cách nào.
+
+Bộ chấm ở `docs/cham/`: 20 câu nói, 20 hộ. Hiện chạy bằng luật. Đáp án mong đợi và luật cùng một tay viết ra, nên kết quả đúng ở đây **không** phải bằng chứng máy hiểu người thật. Hãy thu thêm câu nói của nông dân.
+
+## Giai đoạn 7: Tự động và chạy thật
+
+- Bốn việc theo lịch: dự báo mỗi sáng, nhắc khách, khóa đơn, tính kế hoạch gieo. n8n (công cụ hẹn giờ) gọi vào địa chỉ có khóa. Gọi trùng hai lần cũng không sinh đơn hay tin trùng.
+- Phân quyền hai lớp: web kiểm tra, và cơ sở dữ liệu tự chặn thêm một lần (gọi là RLS). HTX này không đọc được số của HTX kia.
+- Mọi thay đổi số kg, trạng thái đều ghi: ai, lúc nào, vì sao. Nhật ký chỉ thêm được, không sửa được.
+
+## Điểm yếu nên tự nói trước
+
+- Số liệu hiện là giả định, chưa chứng minh được hiệu quả thật.
+- Nguồn gốc rau dựa vào nông hộ tự ghi, chưa có bên thứ ba kiểm tra.
+- Xác nhận tiền còn làm tay.

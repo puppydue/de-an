@@ -5,6 +5,8 @@ import { todayOf } from "@/services/issues";
 import { requireUser } from "@/services/session";
 import { BatchHead } from "@/ui/batch";
 import { QuickLog } from "@/ui/quick-log";
+import { ngay, soKg } from "@/domain/dates";
+import { BangSo, DongSo } from "@/ui/o-so";
 import { Empty } from "@/ui/shell";
 export const metadata = { title: "Mùa vụ" };
 export default async function Page() {
@@ -13,7 +15,7 @@ export default async function Page() {
   return (
     <>
       <h1>Rau đang trồng</h1>
-      <div className="my-4 grid grid-cols-2 gap-3"><Link href="/nong-ho/gieo" className="nut">Gieo lứa mới</Link><Link href="/nong-ho/noi" className="nut nut-sang">Nói để ghi</Link></div>
+      <div className="mt-4 mb-6 grid grid-cols-2 gap-3 sm:flex"><Link href="/nong-ho/gieo" className="nut">Gieo lứa mới</Link><Link href="/nong-ho/noi" className="nut nut-sang">Nói để ghi</Link><Link href="/nong-ho/luong" className="nut nut-vien max-sm:col-span-2">Luống của tôi, {k.plots.filter((p) => p.active).length} luống</Link></div>
       <div className="grid gap-4 md:grid-cols-2">
         {live.map((b) => (
           <article key={b.id} className="the-so">
@@ -25,7 +27,7 @@ export default async function Page() {
       </div>
       {!live.length && <Empty>Chưa có lứa nào đang trồng. Bấm “Gieo lứa mới” để bắt đầu.</Empty>}
       <Link href="/nong-ho/vu-mau" className="mt-4 inline-flex min-h-11 items-center font-semibold lien">Xem một vụ mẫu đã ghi đủ</Link>
-      {done.length > 0 && <><h2 className="mt-8 mb-2">Đã thu hoạch</h2><ul className="the divide-y divide-vien py-0">{done.map((b) => <li key={b.id}><Link className="flex min-h-14 items-center justify-between gap-3" href={`/nong-ho/lua/${b.id}`}><span className="font-semibold">{k.cropName(b.crop_id)}, {k.plotName(b.plot_id)}</span><span>{b.status === "cancelled" ? "hỏng" : `${b.actual_kg} kg`}</span></Link></li>)}</ul></>}
+      {done.length > 0 && <><h2 className="mt-8 mb-3">Đã thu hoạch</h2><BangSo>{done.map((b) => <DongSo key={b.id} crop={b.crop_id} photo={k.cropPhoto(b.crop_id)} title={k.cropName(b.crop_id)} sub={k.plotName(b.plot_id)} so={[["Gieo", ngay(b.sown_on)], ["Diện tích", `${b.area_m2} m²`], ["Dự kiến", soKg(b.expected_kg)], ["Thu được", b.status === "cancelled" ? "Hỏng" : soKg(b.actual_kg ?? 0), b.status === "cancelled" ? "ot" : "la"]]} end={<Link className="lien-nho" href={`/nong-ho/lua/${b.id}`}>Xem sổ</Link>} />)}</BangSo></>}
     </>
   );
 }

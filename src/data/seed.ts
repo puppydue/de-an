@@ -18,8 +18,8 @@ export function buildSeed(now: Date): State {
   }
 
   const cooperatives = [
-    { id: "HTX-LH", name: "HTX La Hường", address: "Cẩm Lệ, Đà Nẵng", gather_point: "Nhà sơ chế La Hường", reserve_rate: GIA_DINH.reserveRate, loss_rate: GIA_DINH.lossRate, phone: null, active: true, certificate: "VietGAP (giả định)", photo_id: null, auto: { start: true, finish: true, keep: false } },
-    { id: "HTX-TL", name: "HTX Túy Loan", address: "Hòa Vang, Đà Nẵng", gather_point: "Sân kho Túy Loan", reserve_rate: GIA_DINH.reserveRate, loss_rate: GIA_DINH.lossRate, phone: null, active: true, certificate: "VietGAP (giả định)", photo_id: null, auto: { start: true, finish: true, keep: false } },
+    { id: "HTX-LH", name: "HTX La Hường", address: "Cẩm Lệ, Đà Nẵng", gather_point: "Nhà sơ chế La Hường", reserve_rate: GIA_DINH.reserveRate, loss_rate: GIA_DINH.lossRate, phone: null, active: true, certificate: "VietGAP (giả định)", photo_id: null, auto: { start: true, finish: true, keep: false }, logo_id: null, cert: null },
+    { id: "HTX-TL", name: "HTX Túy Loan", address: "Hòa Vang, Đà Nẵng", gather_point: "Sân kho Túy Loan", reserve_rate: GIA_DINH.reserveRate, loss_rate: GIA_DINH.lossRate, phone: null, active: true, certificate: "VietGAP (giả định)", photo_id: null, auto: { start: true, finish: true, keep: false }, logo_id: null, cert: null },
   ];
   const farmers = [
     ["TL-1", "HTX-TL", "Nguyễn Thị Mận"], ["TL-2", "HTX-TL", "Trần Văn Bưởi"], ["TL-3", "HTX-TL", "Lê Thị Khế"],
@@ -103,7 +103,7 @@ export function buildSeed(now: Date): State {
   const TASTES = [["canh"], ["xào"], ["luộc", "thanh đạm"], ["canh", "xào"], ["chay"]], AVOID = [[], [], ["tôm"], [], ["đậu phộng"], [], ["trứng"]];
   const households = NAMES.map((n, i) => ({ id: `GD-${String(i + 1).padStart(2, "0")}`, name: `Nhà ${n}`, size: 2 + (i * 3) % 5, tastes: TASTES[i % 5], avoid: AVOID[i % 7], meals_per_week: 4 + (i % 4), district: DISTRICTS[i % 6], accepts_messages: i % 4 !== 3, phone: `09000000${String(i + 1).padStart(2, "0")}`, address: `Số ${i + 1} đường Mẫu, ${DISTRICTS[i % 6]} (giả định)`, delivery_note: null, refund_account: null, consent_at: null, created_at: vnTime(d(-40), 8),
     // example.com là tên miền dành riêng cho ví dụ, không có hộp thư thật.
-    email: i % 2 ? null : `nha${i + 1}@example.com`, email_verified_at: i % 2 ? null : vnTime(d(-39), 8), email_marketing: i % 4 === 0, email_consent_at: i % 4 === 0 ? vnTime(d(-39), 8) : null, favorites: [], addresses: [], gate_photo: null }));
+    email: i % 2 ? null : `nha${i + 1}@example.com`, email_verified_at: i % 2 ? null : vnTime(d(-39), 8), email_marketing: i % 4 === 0, email_consent_at: i % 4 === 0 ? vnTime(d(-39), 8) : null, favorites: [], addresses: [], gate_photo: null, menu: null }));
   const weekly_plans: State["weekly_plans"] = [["GD-02", "cai-ngot", 2], ["GD-05", "rau-muong", 2], ["GD-09", "cai-ngot", 1.5]].map(([hh, c, kg], i) => ({ id: `GT-0${i + 1}`, household_id: hh as string, items: [{ crop_id: c as string, kg: kg as number }], status: "active" as const, created_at: vnTime(d(-30), 9) }));
 
   const users: State["users"] = [
@@ -159,7 +159,10 @@ export function buildSeed(now: Date): State {
     coop_crops: cooperatives.flatMap((c, k) => ([["cai-ngot", 3, 12], ["mong-toi", 4, 18], ["rau-den", 2, 12], ["rau-muong", 5, 24]] as [string, number, number][]).map(([crop_id, keep, hours]) => ({ id: `${c.id}:${crop_id}`, cooperative_id: c.id, crop_id, keep_days: keep + k, deliver_hours: hours, days_min: null, days_max: null, days_note: null, updated_at: vnTime(d(-40), 8) }))),
     old_harvests: [], news_items: [], harvest_reports: [],
     // Giá ngoài chợ: bịa để xem thử, nơi ghi cũng nói rõ là mẫu.
-    price_reports: ([["cai-ngot", [19000, 20000, 24000, 23000, 26000]], ["mong-toi", [18000, 18000, 21000, 22000, 22000]], ["rau-den", [16000, 15000, 17000, 18000, 17000]], ["rau-muong", [14000, 14000, 13000, 15000, 16000]]] as [string, number[]][]).flatMap(([crop_id, list], c) => list.map((price, i) => ({ id: `GIA-${c}${i}`, crop_id, price, place: "Chợ đầu mối (số mẫu, giả định)", seen_on: d(-28 + i * 7), cooperative_id: i % 2 ? "HTX-LH" : "HTX-TL", created_by: "he-thong", created_at: vnTime(d(-28 + i * 7), 7) }))),
+    price_reports: [
+      ...([["cai-ngot", [19000, 20000, 24000, 23000, 26000]], ["mong-toi", [18000, 18000, 21000, 22000, 22000]], ["rau-den", [16000, 15000, 17000, 18000, 17000]], ["rau-muong", [14000, 14000, 13000, 15000, 16000]]] as [string, number[]][]).flatMap(([crop_id, list], c) => list.map((price, i) => ({ id: `GIA-${c}${i}`, crop_id, price, place: "Chợ đầu mối (số mẫu, giả định)", seen_on: d(-28 + i * 7), cooperative_id: i % 2 ? "HTX-LH" : "HTX-TL", created_by: "he-thong", created_at: vnTime(d(-28 + i * 7), 7), kind: "le" as const, source_url: null }))),
+      ...([["cai-ngot", [13000, 15000]], ["mong-toi", [11000, 12000]], ["rau-den", [10000, 10000]], ["rau-muong", [8000, 9000]]] as [string, number[]][]).flatMap(([crop_id, list], c) => list.map((price, i) => ({ id: `GIAM-${c}${i}`, crop_id, price, place: "Thương lái mua tại ruộng (số mẫu, giả định)", seen_on: d(-12 + i * 9), cooperative_id: "HTX-TL", created_by: "he-thong", created_at: vnTime(d(-12 + i * 9), 7), kind: "thu-mua" as const, source_url: null }))),
+    ],
     questions: [{ id: "HOI-01", crop_id: "cai-ngot", household_id: "GD-06", body: "Rau hái buổi nào, chiều giao còn tươi không? (câu hỏi mẫu)", answer: "HTX hái từ 5 giờ sáng, giao trong ngày hái. (trả lời mẫu)", answered_by: "HTX Túy Loan", cooperative_id: "HTX-TL", status: "answered", created_at: vnTime(d(-9), 10), answered_at: vnTime(d(-9), 15) }],
     audit_logs: [{ id: "NKH-000", at: now.toISOString(), actor_id: "he-thong", actor_name: "Hệ thống", cooperative_id: null, entity: "he_thong", entity_id: "du-lieu-mau", action: "Nạp dữ liệu mẫu", reason: "Dữ liệu giả định để chạy thử", kg_before: null, kg_after: null }],
   };

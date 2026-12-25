@@ -33,3 +33,8 @@ Cột cuối để trống cho sinh viên tự điền sau khi tự kiểm tra.
 | 25/12/2026 | Làm bản tin nhà nông; tìm và thử nguồn tin Báo Đà Nẵng | |
 | 25/12/2026 | Làm bảng tổng hợp cho ba vai, phần máy làm thay, soát hồ sơ HTX | |
 | 25/12/2026 | Đọc báo cáo AgriShop lần hai, lấy thêm 6 ý tưởng, ghi rõ phần không lấy | |
+| 25/12/2026 | Làm thực đơn cả tuần theo khẩu vị và rau đang bán, viết kiểm thử | |
+| 25/12/2026 | Soát mọi trang, tách số liệu thành ô, sửa chỗ đè nhau và chữ đầu dòng | |
+| 25/12/2026 | Làm lại trang chủ, Cách hoạt động, Hợp tác xã bằng ảnh thật và ảnh màn hình thật | |
+| 25/12/2026 | Nông hộ tự thêm luống; HTX tự tải logo, giấy chứng nhận | |
+| 25/12/2026 | Tìm nguồn giá rau thật và quy định logo VietGAP, OCOP | |

@@ -1,13 +1,15 @@
-/** Mùa gieo của từng loại rau, một hàng một luống. Cột tô sáng là tháng này. */
+/** Lịch gieo cả năm của từng loại rau. Mỗi hàng một loại, thanh xanh là tháng gieo được, cột viền đậm là tháng này. */
 import type { SiteCrop } from "@/services/site";
-const T = Array.from({ length: 12 }, (_, i) => i + 1), HANG = "grid grid-cols-12 items-end";
+import { CropPhoto } from "./photo";
+const T = Array.from({ length: 12 }, (_, i) => i + 1);
 export function MuaVu({ crops, month }: { crops: SiteCrop[]; month: number }) {
   return (
-    <div className="mua-vu rounded-[2rem] p-3.5 text-white sm:p-7">
-      <div className="grid sm:grid-cols-[140px_minmax(0,1fr)]" aria-hidden="true"><span /><div className={`${HANG} px-3 pb-2 text-center text-sm font-semibold`}>{T.map((m) => <span key={m} className={m === month ? "rounded-full bg-ma text-rung" : "text-white/90"}>{m}</span>)}</div></div>
-      <ul className="grid gap-2.5">{crops.map((c) => <li key={c.id} className="hang-luong grid items-center rounded-3xl bg-[#38230f] pt-2 sm:grid-cols-[140px_minmax(0,1fr)] sm:rounded-full"><h3 className="px-4 font-dau text-xl font-extrabold sm:pl-6">{c.name}</h3>
+    <div className="rounded-[2rem] bg-white p-4 ring-1 ring-vien sm:p-8">
+      <div className="grid gap-x-6 md:grid-cols-[230px_minmax(0,1fr)]" aria-hidden="true"><span className="max-md:hidden" /><div className="grid grid-cols-12 text-center text-sm font-medium text-mo">{T.map((m) => <span key={m} className={`py-1 ${m === month ? "rounded-t-xl bg-rung text-white" : ""}`}><span className="max-sm:hidden">T</span>{m}</span>)}</div></div>
+      <ul className="grid max-md:gap-5">{crops.map((c) => { const now = c.sowMonths.includes(month); return <li key={c.id} className="grid items-center gap-x-6 gap-y-2 md:grid-cols-[230px_minmax(0,1fr)]"><div className="flex items-center gap-3 md:py-2.5"><CropPhoto id={c.id} photo={c.photo} className="size-14" /><div><h3 className="text-lg leading-tight">{c.name}</h3><p className={`text-[15px] ${now ? "text-la" : "text-mo"}`}>{now ? "Tháng này gieo được" : "Tháng này trái vụ"}</p></div></div>
         <p className="sr-only">{c.sowMonths.length ? `Gieo được tháng ${c.sowMonths.join(", ")}.` : "Chưa có tháng gieo."}</p>
-        <div className={`${HANG} px-3`} aria-hidden="true">{T.map((m) => <span key={m} className={`flex h-12 items-end justify-center rounded-t-lg ${m === month ? "bg-[#6d4a2f]" : ""}`}>{c.sowMonths.includes(m) && <svg viewBox="-24 -32 48 34" className="cay-mua w-full max-w-11"><path d="M0 0C-3-9-14-15-22-13-19-4-9 0 0 0Z" fill="#94c447" /><path d="M0 0C3-10 13-17 23-15 20-5 10 1 0 0Z" fill="#7fb23c" /><path d="M0 0C-8-9-8-22 0-29 8-21 8-9 0 0Z" fill="#c4e04f" /></svg>}</span>)}</div></li>)}</ul>
+        <div className="grid h-full grid-cols-12" aria-hidden="true">{T.map((m) => { const on = c.sowMonths.includes(m), a = on && !c.sowMonths.includes(m - 1), b = on && !c.sowMonths.includes(m + 1); return <span key={m} className={`grid items-center max-md:h-9 ${m === month ? "bg-rung/10" : ""}`}><span className={`block h-7 ${on ? "bg-[#7fb23c]" : "h-1! bg-vien"} ${a ? "rounded-l-full" : ""} ${b ? "rounded-r-full" : ""}`} /></span>; })}</div></li>; })}</ul>
+      <p className="mt-5 flex flex-wrap gap-x-6 gap-y-1 text-[15px]"><span className="flex items-center gap-2"><span className="h-3 w-7 rounded-full bg-[#7fb23c]" />Gieo được</span><span className="flex items-center gap-2"><span className="h-3 w-7 rounded bg-rung" />Tháng này</span></p>
     </div>
   );
 }

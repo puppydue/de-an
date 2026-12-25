@@ -1,5 +1,5 @@
 /** Việc cần làm của từng vai, xếp gấp trước. Chỉ đọc số liệu có sẵn, không tự quyết thay ai. */
-import { diffDays, ngay, soKg, thuNgay, tien } from "./dates";
+import { diffDays, ngay, soKg, thuNgay, ThuNgay, tien } from "./dates";
 /** 0 = gấp, 1 = trong hôm nay, 2 = sắp tới. */
 export interface Task { key: string; urgency: 0 | 1 | 2; title: string; body: string; href: string; action: string }
 export const URGENCY = ["Gấp", "Hôm nay", "Sắp tới"] as const;
@@ -14,7 +14,7 @@ export function farmerTasks(f: FarmerFacts): Task[] {
   const out: Task[] = [], due = new Set(f.harvest.map((h) => h.batchId));
   for (const h of f.harvest.filter((x) => !x.reported)) out.push(h.on <= f.today
     ? { key: `hai:${h.batchId}`, urgency: 0, title: `Hái ${soKg(h.kg)} ${h.crop.toLowerCase()}`, body: `${h.plot}. Hái đúng số này rồi báo cho HTX.`, href: "/nong-ho/ban-hang", action: "Báo số kg" }
-    : { key: `hai:${h.batchId}`, urgency: 2, title: `${thuNgay(h.on)} hái ${soKg(h.kg)} ${h.crop.toLowerCase()}`, body: `${h.plot}, khách đã đặt sẵn.`, href: "/nong-ho/ban-hang", action: "Xem phiếu" });
+    : { key: `hai:${h.batchId}`, urgency: 2, title: `${ThuNgay(h.on)} hái ${soKg(h.kg)} ${h.crop.toLowerCase()}`, body: `${h.plot}, khách đã đặt sẵn.`, href: "/nong-ho/ban-hang", action: "Xem phiếu" });
   for (const b of f.batches) {
     const where = `${b.crop}, ${b.plot.toLowerCase()}`, href = `/nong-ho/lua/${b.id}`, locked = b.quarantine !== null && b.quarantine > f.today;
     if (b.sownOn > f.today) { if (diffDays(b.sownOn, f.today) <= 7) out.push({ key: `gieo:${b.id}`, urgency: 2, title: `Gieo ${b.crop.toLowerCase()} ngày ${ngay(b.sownOn)}`, body: `${b.plot}, HTX đã duyệt.`, href, action: "Xem lứa" }); continue; }

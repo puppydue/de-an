@@ -1,6 +1,7 @@
 "use client";
+import { Check, Copy } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 /** Tự tải lại số liệu của trang, ví dụ lúc chờ ngân hàng báo tiền vào. */
 export function AutoRefresh({ seconds = 15 }: { seconds?: number }) {
   const router = useRouter();
@@ -8,5 +9,6 @@ export function AutoRefresh({ seconds = 15 }: { seconds?: number }) {
   return null;
 }
 export function CopyButton({ text, label }: { text: string; label: string }) {
-  return <button type="button" className="min-h-11 px-2 font-semibold text-la lien" onClick={(e) => { const b = e.currentTarget; void navigator.clipboard?.writeText(text).then(() => { b.textContent = "Đã chép"; setTimeout(() => { b.textContent = label; }, 1500); }); }}>{label}</button>;
+  const [done, setDone] = useState(false), I = done ? Check : Copy;
+  return <button type="button" className={`nut w-full sm:w-auto ${done ? "nut-chon" : "nut-vien"}`} onClick={() => { void navigator.clipboard?.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1800); }); }}><I className="size-5" aria-hidden="true" /><span aria-live="polite">{done ? "Đã chép" : label}</span></button>;
 }

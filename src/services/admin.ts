@@ -1,10 +1,11 @@
 /** Quản lý danh mục: HTX, nông hộ, luống (điều phối và HTX); loại rau, món (điều phối). */
 import type { Database, Writer } from "@/data/db";
 import type { Crop, User } from "@/data/types";
+import { isDate, ngay, vnDate } from "@/domain/dates";
 import { NO_AUTO } from "@/domain/auto";
 import { isMedicalClaim } from "@/domain/dishes";
 import { insertUser } from "./accounts";
-import { audit, fail, must, newId, requireRole } from "./core";
+import { audit, fail, must, newId, notify, requireRole } from "./core";
 import { flagAffectedOrders } from "./issues";
 import { cleanPhone } from "./people";
 import { savePhoto } from "./photos";
@@ -24,7 +25,7 @@ export async function saveCoop(db: Database, user: User, i: { id: string; name: 
     if (!id) {
       requireRole(user, "coordinator");
       const made = newId("HTX");
-      await w.insert("cooperatives", { id: made, ...row, active: true, photo_id: null, auto: { ...NO_AUTO } });
+      await w.insert("cooperatives", { id: made, ...row, active: true, photo_id: null, auto: { ...NO_AUTO }, logo_id: null, cert: null });
       await audit(w, now, user, { entity: "cooperative", entity_id: made, cooperative_id: made, action: "Thêm HTX", reason: row.name });
       return made;
     }
@@ -65,10 +66,12 @@ export async function saveFarmer(db: Database, user: User, i: { id: string; coop
   });
 }
 export async function savePlot(db: Database, user: User, i: { id: string; farmerId: string; name: string; areaM2: number; restDays: number; active: boolean }) {
-  const now = await db.now(), name = text(i.name, 60, "tên luống"), area = range(i.areaM2, 1, 10000, "Diện tích"), rest = range(i.restDays, 0, 60, "Số ngày đất nghỉ");
+  requireRole(user, "coordinator", "manager", "farmer");
+  // Nông hộ tự thêm và sửa luống của chính mình; HTX được báo và xem lại.
+  const mine = user.role === "farmer", now = await db.now(), name = text(i.name, 60, "tên luống"), area = range(i.areaM2, 1, 10000, "Diện tích"), rest = range(i.restDays, 0, 60, "Số ngày đất nghỉ");
   return db.write(async (w) => {
-    const old = i.id ? await must(w.get("plots", i.id), "luống") : null, f = await must(w.get("farmers", old?.farmer_id ?? i.farmerId), "nông hộ");
-    if (coopOf(user, f.cooperative_id) !== f.cooperative_id) fail("Luống này không thuộc HTX của bạn.");
+    const old = i.id ? await must(w.get("plots", i.id), "luống") : null, f = await must(w.get("farmers", old?.farmer_id ?? (mine ? user.farmer_id! : i.farmerId)), "nông hộ");
+    if (mine ? f.id !== user.farmer_id : coopOf(user, f.cooperative_id) !== f.cooperative_id) fail(mine ? "Đây không phải luống của bạn." : "Luống này không thuộc HTX của bạn.");
     if ((await w.list("plots", { farmer_id: f.id })).some((p) => p.id !== i.id && p.active && p.name.toLowerCase() === name.toLowerCase())) fail(`${f.name} đã có luống tên này.`);
     const used = old ? (await w.list("crop_batches", { plot_id: old.id, status: "growing" })).reduce((s, b) => s + b.area_m2, 0) : 0;
     if (area < used) fail(`Luống đang trồng ${used} m², không ghi nhỏ hơn được.`);
@@ -76,6 +79,7 @@ export async function savePlot(db: Database, user: User, i: { id: string; farmer
     const id = old?.id ?? newId("LU"), row = { name, area_m2: area, rest_days: Math.round(rest), active: i.active };
     if (old) await w.update("plots", id, row); else await w.insert("plots", { id, cooperative_id: f.cooperative_id, farmer_id: f.id, ...row });
     await audit(w, now, user, { entity: "plot", entity_id: id, cooperative_id: f.cooperative_id, action: old ? "Sửa luống" : "Thêm luống", reason: `${f.name}, ${name}, ${area} m²${i.active ? "" : ", ngừng dùng"}` });
+    if (mine) await notify(w, now, { cooperative_id: f.cooperative_id, kind: "plot_changed", ref: `${id}:${now.toISOString()}`, title: `${f.name} ${old ? (i.active ? "sửa" : "ngừng dùng") : "thêm"} ${name.toLowerCase()}`, body: `${old && old.area_m2 !== area ? `Diện tích ${old.area_m2} m² → ${area} m²` : `Diện tích ${area} m²`}. Kế hoạch gieo sẽ tính theo số này.`, link: "/htx/nong-ho" });
     return id;
   });
 }
@@ -118,6 +122,24 @@ export async function saveDish(db: Database, user: User, i: DishInput) {
   });
 }
 
+/** Logo và giấy chứng nhận do HTX tự đưa lên. Hiện công khai kèm chữ "HTX tự khai": chợ không xác nhận thay nơi cấp. */
+export async function saveBrand(db: Database, user: User, i: { id: string; logo: string; dropLogo: boolean; issuer: string; number: string; until: string; photo: string; dropCert: boolean }) {
+  const id = coopOf(user, i.id), now = await db.now(), today = vnDate(now);
+  if (i.until && !isDate(i.until)) fail("Ngày hết hạn chưa đúng.");
+  const issuer = i.issuer.trim().slice(0, 120), number = i.number.trim().slice(0, 60);
+  if ((number || i.until || i.photo) && !issuer) fail("Hãy ghi nơi cấp giấy chứng nhận.");
+  return db.write(async (w) => {
+    const c = await must(w.get("cooperatives", id), "HTX"), did: string[] = [];
+    let logo_id = c.logo_id, photo = c.cert?.photo ?? null;
+    if (i.logo) { logo_id = await savePhoto(w, now, user, "logo", id, i.logo); did.push("đổi logo"); } else if (i.dropLogo && logo_id) { await w.remove("photos", logo_id); logo_id = null; did.push("gỡ logo"); }
+    if (i.photo) photo = await savePhoto(w, now, user, "cert", id, i.photo); else if ((i.dropCert || !issuer) && photo) { await w.remove("photos", photo); photo = null; }
+    const cert = issuer && !i.dropCert ? { issuer, number, until: i.until || null, photo } : null;
+    if (JSON.stringify(cert) !== JSON.stringify(c.cert)) did.push(cert ? `giấy chứng nhận của ${issuer}${i.until ? `, hạn ${ngay(i.until)}${i.until < today ? " (đã hết hạn)" : ""}` : ""}` : "gỡ giấy chứng nhận");
+    if (!did.length) return;
+    await w.update("cooperatives", id, { logo_id, cert });
+    await audit(w, now, user, { entity: "cooperative", entity_id: id, cooperative_id: id, action: "Sửa logo, giấy chứng nhận", reason: did.join("; ") });
+  });
+}
 /** Ảnh vườn của HTX, hiện công khai trên trang bán. */
 export async function saveCoopPhoto(db: Database, user: User, wanted: string, photo: string) {
   const id = coopOf(user, wanted), now = await db.now();

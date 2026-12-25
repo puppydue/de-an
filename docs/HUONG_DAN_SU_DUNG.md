@@ -46,7 +46,7 @@ Muốn nhận thêm qua email: bấm biểu tượng người ở góc trên →
 
 ### Đặt rau
 
-<img src="anh-huong-dan/gia-dinh-cho.jpg" width="260" alt="Trang Chợ"> <img src="anh-huong-dan/gia-dinh-mon.jpg" width="260" alt="Trang Món">
+<img src="anh-huong-dan/gia-dinh-cho.jpg" width="260" alt="Trang Chợ"> <img src="anh-huong-dan/gia-dinh-mon.jpg" width="260" alt="Chọn món tối nay">
 
 **Cách 1, chọn rau:** vào **Chợ** → bấm dấu **+** → mở **Giỏ** → **Thanh toán** → **Đặt trước**. Chưa đăng nhập vẫn bỏ giỏ được; đăng nhập xong giỏ còn nguyên.
 
@@ -54,7 +54,16 @@ Muốn nhận thêm qua email: bấm biểu tượng người ở góc trên →
 
 Bấm vào ảnh rau để xem rau gieo ngày nào, vườn nào, đã phun gì chưa, khách khác chấm ra sao, và hỏi HTX.
 
-**Cách 2, chọn món:** vào **Món** → đánh dấu món muốn nấu. Máy cộng ra số rau theo số người. Bạn sửa rồi đặt. Chợ chỉ bán rau, thịt cá bạn tự mua.
+**Cách 2, thực đơn cả tuần:** vào **Thực đơn** → trả lời ba câu, hoặc gõ một câu như "Nhà 4 người, thích canh, không ăn cá" → **Xếp thực đơn**.
+
+<img src="anh-huong-dan/gia-dinh-thuc-don.jpg" width="260" alt="Thực đơn cả tuần">
+
+- Bấm **Đổi món** hoặc **Bỏ** ở món không thích.
+- Bấm **Cho rau cả tuần vào giỏ**. Vào giỏ rồi vẫn sửa được.
+- **Lưu thực đơn này** để lần sau mở lại. **Tuần nào cũng giữ số rau này** để chợ tự giữ rau mỗi đợt.
+- Máy chỉ chọn món nấu được bằng rau chợ đang có.
+
+**Cách 3, chọn món cho tối nay:** vào **Thực đơn → Tối nay** → đánh dấu món muốn nấu. Máy cộng ra số rau theo số người. Bạn sửa rồi đặt. Chợ chỉ bán rau, thịt cá bạn tự mua.
 
 **Xem cách nấu:** bấm **Cách nấu** dưới mỗi món, hoặc mở **Nấu gì** trên website.
 
@@ -65,7 +74,7 @@ Bấm vào ảnh rau để xem rau gieo ngày nào, vườn nào, đã phun gì 
 - Bước cần canh thì bấm **Bấm giờ**. Sang bước khác đồng hồ vẫn chạy, hết giờ thì kêu.
 - Công thức là gợi ý, chưa nấu thử. Chỉnh theo khẩu vị nhà mình.
 
-**Cách 3, gói tuần:** vào **Gói tuần** → chọn số kg → **Lưu gói tuần**. Mỗi đợt mới, chợ tự giữ rau cho bạn. Bạn vẫn phải chuyển tiền từng đợt.
+**Cách 4, rau giữ mỗi tuần:** vào **Thực đơn → Rau giữ mỗi tuần** → chọn số kg → lưu. Mỗi đợt mới, chợ tự giữ rau cho bạn. Bạn vẫn phải chuyển tiền từng đợt.
 
 ### Trả tiền
 
@@ -98,6 +107,8 @@ Quản lý HTX tạo tài khoản cho bạn. Lần đầu vào phải đổi m�
 | Việc | Cách làm |
 | --- | --- |
 | Gieo rau | **Gieo lứa mới** → chọn rau → **Lưu lứa mới**. Máy báo ngay ngày hái |
+| Có luống mới | **Luống của tôi → Thêm luống mới** → tên, diện tích → **Thêm luống**. HTX được báo ngay |
+| Sửa hay ngừng dùng luống | **Luống của tôi → Sửa luống**. Luống đang có rau thì chưa ngừng được |
 | Tưới, bón, thu hoạch | Ở lứa đó bấm nút → **Lưu** |
 | Phun thuốc | Bấm **Phun thuốc**, ghi tên thuốc và **số ngày cách ly in trên bao bì**. Hoặc chụp nhãn, máy đọc giúp; **nhớ so lại với nhãn** |
 | Chụp gói hạt | Ở **Gieo lứa mới**, chụp gói hạt, máy chọn loại rau và tên giống |
@@ -134,7 +145,7 @@ Máy chỉ gợi ý. Gieo gì do bạn và HTX quyết.
 ### Khai lúc đầu
 
 1. **Nông hộ và luống**: thêm hộ, thêm luống, cấp đăng nhập.
-2. Cùng trang đó, **Thông tin HTX**: phần dự phòng, hao hụt, điểm gom rau.
+2. **Trang HTX, giấy tờ**: logo, giấy chứng nhận, ảnh vườn, phần dự phòng, hao hụt, điểm gom rau.
 3. **Rau và sổ cũ**: rau để thêm được mấy ngày, phải giao trong mấy giờ.
 
 ### Để máy làm bớt
@@ -159,7 +170,7 @@ Máy **không** hái rau còn cách ly, **không** tự duyệt kế hoạch gie
 | Rau chưa có người đặt | **Cứu rau** → **Chép tin này** dán vào Zalo gửi quán ăn |
 | Duyệt gieo | **Gieo** → duyệt một lượt, hoặc mở **Xem lý do, sửa hoặc từ chối từng luống** |
 | Trả lời khách hỏi | **Khách hỏi** |
-| Đưa ảnh vườn lên trang bán | **Nông hộ, luống → Thông tin HTX** |
+| Đưa ảnh vườn lên trang bán | **Trang HTX, giấy tờ** |
 | Xem tiền chợ còn nợ | **Tiền chợ trả** |
 
 **Ghi số kg thật khi gom.** Hụt thì khách được hoàn tiền phần thiếu. Ghi sai thì tiền sai theo.
@@ -216,6 +227,8 @@ Dưới trang là **Tin tự động**. Mỗi loại chọn: tự gửi, soạn 
 | Duyệt HTX mới | **HTX đăng ký**. Máy soát sẵn từng mục, bạn gọi hỏi rồi mới nhận |
 | Trả lời hoặc ẩn câu hỏi | **Khách hỏi** |
 | Tự bắt đầu giao | **Cài đặt → Tự bắt đầu giao** |
+| Ghi nhiều giá một lúc | **Bản tin, giá rau** → dán cả bảng giá, mỗi dòng một loại, ví dụ `Cải ngọt 22.000` |
+| Xem máy đang tự làm gì | **Quản lý → Việc tự động**: bật, tắt, giờ chạy, lần cuối |
 | Đổi nguồn tin | **Cài đặt**, phần nguồn tin |
 | Trả lời góp ý | **Góp ý của khách** |
 | Tự mở đợt mỗi tuần | **Cài đặt → Tự mở đợt mỗi tuần** |
@@ -238,9 +251,9 @@ Mở `XEM_THU.bat`. Trước khi bắt đầu, bấm **Đặt lại** ở thanh 
 
 | Phút | Vai | Làm | Nói |
 | --- | --- | --- | --- |
-| 0–1 | Người lạ | Mở trang chủ, kéo thử một lứa rau | Chưa hết cách ly thuốc thì không hái được |
+| 0–1 | Người lạ | Mở **Cách hoạt động**, chọn "Phun lại gần ngày hái" | Chưa hết cách ly thuốc thì không hái được |
 | 1–3 | Nông hộ | Nói một câu để ghi; mở **Bản tin** | Bà con chỉ bấm hoặc nói. Mỗi số đều ghi nguồn |
-| 3–5 | Gia đình | Chọn món → đặt trước → mở mã chuyển khoản | Từ món ra số kg rau |
+| 3–5 | Gia đình | Thực đơn cả tuần → cho rau vào giỏ → đặt trước → mở mã chuyển khoản | Từ khẩu vị ra thực đơn, ra số kg rau |
 | 5–6 | Điều phối | Bấm **Đã nhận tiền** → **Khóa đợt và khớp đơn** | Đọc một câu lý do chia đơn |
 | 6–7 | Quản lý HTX | Phiếu hái | Hái đúng số đã đặt |
 | 7–8 | Quản lý HTX | Gieo → **Tính đề xuất** → duyệt | Máy đề xuất, người quyết định |

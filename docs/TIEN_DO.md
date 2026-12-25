@@ -14,6 +14,7 @@ Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
 | 8. Vận hành thật (thêm theo yêu cầu) | Từ web trống đi hết một vòng, không cần lệnh nào | Xong trên máy |
 | 9. Mời mua, email, đủ mục của bản chốt | Từng mục có trong `DOI_CHIEU_DE_TAI.md` | Xong trên máy. **Chưa gửi email thật** |
 | 10. Mua sắm, bản tin, bảng tổng hợp, máy làm thay | Theo góp ý ngày 25/12/2026 | Xong trên máy |
+| 11. Thực đơn cả tuần, số liệu dễ đọc, ảnh thật | Theo góp ý thứ hai ngày 25/12/2026 | Xong trên máy |
 
 ## Giai đoạn 8 có gì
 
@@ -50,9 +51,20 @@ Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
 - [x] Máy làm thay: mở phiếu, chốt phiếu khi đủ kg, bắt đầu giao
 - [x] Máy soát hồ sơ HTX, duyệt gieo một lượt
 
+## Giai đoạn 11 có gì
+
+- [x] Hỏi khẩu vị ba bước, xếp thực đơn 7 ngày từ rau đang bán, cộng ra rau cả tuần, cho vào giỏ
+- [x] Số liệu tách thành ô có nhãn ở mọi vai, không còn viết thành đoạn
+- [x] Nông hộ tự thêm, sửa, ngừng dùng luống của mình; HTX được báo
+- [x] HTX tự tải logo, ảnh giấy chứng nhận, ảnh vườn
+- [x] Dán cả bảng giá một lần; tách giá bán lẻ và giá thu mua; đọc giá theo kg trong bài báo
+- [x] Trang Việc tự động ghi rõ việc nào bật, tắt, lần cuối chạy ra sao
+- [x] Trang chủ, Cách hoạt động, Hợp tác xã: ảnh thật, màn hình thật trong khung điện thoại, lịch cách ly thay cho khối kéo
+- [x] Cột mục lục gom nhóm, có ô tìm mục, có đường quay lại
+
 ## Đã kiểm tra
 
-- 304 lượt kiểm thử đạt, trên bản xem thử và PostgreSQL trong ứng dụng. Phần nghiệp vụ chạy lại trên PostgreSQL 16 cài riêng: 91 đạt.
+- 322 lượt kiểm thử đạt, trên bản xem thử và PostgreSQL trong ứng dụng. Chạy lại với PostgreSQL 16 cài riêng: 262 đạt.
 - Tin báo: đã lấy thật từ Báo Đà Nẵng ngày 25/12/2026, hai kênh, mỗi kênh 30 tin, lọc giữ tin hợp với trồng rau.
 - Đọc ảnh: thử với ảnh giấy và nhãn thuốc **tự vẽ**, điền đúng. Chưa thử ảnh chụp thật.
 - Email: gửi qua một máy chủ thư chạy ngay trên máy, từ đăng ký, xác nhận, nhận thư, tới ngừng nhận.
@@ -72,7 +84,7 @@ Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
 - Email thật qua Gmail: có vào Thư rác không, có bị giới hạn không.
 - n8n thật: mẫu trong `docs/n8n` chưa nhập thử.
 - Ngưỡng mưa lớn, nóng, lạnh có hợp với rau ở Đà Nẵng không (đang giả định).
-- Ảnh riêng cho 14 món mới: chưa có, đang dùng ảnh loại rau. Tải ảnh lên ở Quản lý → Kho món.
+- Ảnh riêng cho nhiều món: chưa có, đang dùng ảnh loại rau và có ghi rõ. Tải ảnh lên ở Quản lý → Kho món.
 - Điện thoại thật: thông báo đẩy, cài lên màn hình chính, micro, quét mã bằng máy ảnh.
 - Nhiều người dùng cùng lúc trong thời gian dài.
 - Người dùng thật: chưa có nông dân hay gia đình nào thử.
@@ -94,8 +106,8 @@ Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
 
 ## Website có nét riêng và chuyển động (25/12/2026)
 
-- [x] Trang chủ mới: luống rau mọc mầm, thẻ treo đếm giờ khóa đơn, tem rau bấm được, chuyện một giỏ rau theo tay cuộn, kéo thử một lứa rau
-- [x] Mỗi món một trang hướng dẫn, đủ 34 món; chế độ nấu từng bước có cảnh động và đồng hồ
+- [x] Trang chủ mới: luống rau mọc mầm, thẻ treo đếm giờ khóa đơn, tem rau bấm được, chuyện một giỏ rau theo tay cuộn, (khối kéo nay đã thay bằng lịch cách ly)
+- [x] Mỗi món một trang hướng dẫn, đủ 34 món; chế độ nấu từng bước có ảnh và đồng hồ
 - [x] Bảng tháng nào gieo rau gì ở `/rau`
 - [x] Nền gân lá, tiêu đề, menu, thẻ dùng chung cho cả website và ứng dụng
 - [ ] Nấu thử công thức. Lượng và số phút đang là giả định

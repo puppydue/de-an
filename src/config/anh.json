@@ -62,13 +62,6 @@
     "url": "https://www.pexels.com/photo/fresh-spinach-leaves-close-up-30801724/",
     "near": true
   },
-  "canh-cai-thit": {
-    "src": "/anh/canh-cai-thit.jpg",
-    "alt": "Tô canh rau xanh",
-    "license": "Giấy phép Pexels",
-    "url": "https://www.pexels.com/photo/miso-soup-on-ceramic-bowl-8982387/",
-    "near": true
-  },
   "cai-xao-toi": {
     "src": "/anh/cai-xao-toi.jpg",
     "alt": "Tô cải xào",
@@ -116,14 +109,6 @@
     "near": true,
     "pos": "25% 50%"
   },
-  "muong-xao-bo": {
-    "src": "/anh/muong-xao-bo.jpg",
-    "alt": "Rau xào thịt bò ăn với cơm",
-    "license": "Giấy phép Pexels",
-    "url": "https://www.pexels.com/photo/white-rice-and-boiled-egg-in-a-bowl-and-a-sauteed-vegetables-in-a-bowl-8467686/",
-    "near": true,
-    "pos": "50% 90%"
-  },
   "canh-chua-muong": {
     "src": "/anh/canh-chua-muong.jpg",
     "alt": "Tô canh chua cá",
@@ -138,5 +123,62 @@
     "url": "https://www.pexels.com/photo/fresh-spinach-salad-with-bean-sprouts-on-white-plate-36694550/",
     "near": true,
     "pos": "50% 60%"
+  },
+  "nay-mam": {
+    "src": "/anh/nay-mam.jpg",
+    "alt": "Mầm rau vừa nhú khỏi đất",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/30545487/"
+  },
+  "cay-con": {
+    "src": "/anh/cay-con.jpg",
+    "alt": "Khay cây rau non",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/7728008/"
+  },
+  "cay-non": {
+    "src": "/anh/cay-non.jpg",
+    "alt": "Rau non đang ra lá",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/7392772/"
+  },
+  "luong": {
+    "src": "/anh/luong.jpg",
+    "alt": "Các luống rau mới lên",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/10326932/"
+  },
+  "bo-rau": {
+    "src": "/anh/bo-rau.jpg",
+    "alt": "Những bó rau muống mới hái",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/13768938/"
+  },
+  "chup-vuon": {
+    "src": "/anh/chup-vuon.jpg",
+    "alt": "Tay cầm điện thoại giữa cánh đồng",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/8316300/"
+  },
+  "cai-xao-bo": {
+    "src": "/anh/cai-xao-bo.jpg",
+    "alt": "Cơm trắng, trứng luộc và tô rau xào thịt bò",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/8467686/",
+    "near": true
+  },
+  "canh-cai-dau-hu": {
+    "src": "/anh/canh-cai-dau-hu.jpg",
+    "alt": "Tô canh đậu hũ với rau xanh",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/15881377/",
+    "near": true
+  },
+  "canh-mongtoi-tom": {
+    "src": "/anh/canh-mongtoi-tom.jpg",
+    "alt": "Tô canh tôm nấu rau xanh",
+    "license": "Giấy phép Pexels",
+    "url": "https://www.pexels.com/photo/8982387/",
+    "near": true
   }
 }

@@ -16,6 +16,10 @@ export const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.is
 export const ngay = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 const THU = ["chủ nhật", "thứ hai", "thứ ba", "thứ tư", "thứ năm", "thứ sáu", "thứ bảy"];
 export const thuNgay = (d: string) => `${THU[new Date(toUtc(d)).getUTCDay()]} ${ngay(d)}`;
+/** Viết hoa chữ đầu, dùng khi câu bắt đầu bằng ngày hoặc loại rau. */
+export const hoaDau = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** "Thứ sáu 25/12", để đứng đầu dòng hoặc đứng một mình. */
+export const ThuNgay = (d: string) => hoaDau(thuNgay(d));
 /** "18:00 ngày 27/12", giờ Việt Nam */
 export const gioNgay = (t: string) => { const v = new Date(new Date(t).getTime() + 7 * 3600000).toISOString(); return `${v.slice(11, 16)} ngày ${ngay(v)}`; };
 /** Khối lượng: tính bằng gam (số nguyên) để không bị sai số thập phân. */

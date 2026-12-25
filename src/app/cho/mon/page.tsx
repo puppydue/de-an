@@ -8,6 +8,7 @@ import { getSite } from "@/services/site";
 import { getSuggestions } from "@/services/suggest";
 import { DishPicker, type DishCard } from "@/ui/dish-picker";
 import { Empty, Title } from "@/ui/shell";
+import { TabThucDon } from "@/ui/thuc-don-tab";
 export const metadata = { title: "Gợi ý món" };
 export default async function Page() {
   const u = await requireUser("household"), [g, site] = await Promise.all([getSuggestions(getDb(), u), getSite()]), h = g.household;
@@ -18,7 +19,7 @@ export default async function Page() {
     return { id: d.id, photo: d.photo_id, hasPhoto: !!ANH[d.id], name: d.name, intro: p.intro, cropId: p.cropId, cropName: g.market!.offers.find((o) => o.cropId === p.cropId)!.name, grams: p.grams / h.size, tags: d.tags, minutes: site.dishes.find((x) => x.id === d.id)?.recipe.minutes ?? 20, selfPrep: d.self_prep, suggested, why };
   });
   return (
-    <><Title note={<>Đã bỏ món nhà mình không ăn được{h.avoid.length ? ` (${h.avoid.join(", ")})` : ""}. <Link className="lien" href="/cho/nha-minh">Sửa khẩu vị</Link>. {g.by === "ai" ? "AI chọn trong kho món đã duyệt." : "Chọn theo luật từ kho món đã duyệt."}</>}>Tối nay ăn gì?</Title>
+    <><TabThucDon at="toi" /><Title note={<>Đã bỏ món nhà mình không ăn được{h.avoid.length ? ` (${h.avoid.join(", ")})` : ""}. <Link className="lien" href="/cho/nha-minh">Sửa khẩu vị</Link>. {g.by === "ai" ? "AI chọn trong kho món đã duyệt." : "Chọn theo luật từ kho món đã duyệt."}</>}>Tối nay ăn gì?</Title>
       {g.market && cards.length ? <><p className="phu mb-4">Rau giao {thuNgay(g.market.round.deliver_on)}. Chợ chỉ bán rau; thịt, cá, gia vị bạn tự mua.</p><DishPicker dishes={cards} hang={hangCua([g.market])} size={h.size} /></> : <Empty>Chưa có rau trong đợt đang mở để gợi ý món.</Empty>}</>
   );
 }

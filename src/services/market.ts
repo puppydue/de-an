@@ -192,7 +192,7 @@ export async function getReceipt(db: Database, token: string) {
     for (const a of await r.list("allocations", { preorder_id: o.id, status: "active" })) {
       const b = (await r.get("crop_batches", a.batch_id))!, f = (await r.get("farmers", a.farmer_id))!;
       const sprays = (await r.list("farm_logs", { batch_id: b.id, kind: "spray" })).map((l) => ({ on: l.happened_on, name: l.pesticide!, days: l.quarantine_days! }));
-      lines.push({ id: a.id, crop: names.crop(a.crop_id), kg: a.actual_kg ?? a.kg, cooperative: names.cooperative(a.cooperative_id), farmer: f.name, sownOn: b.sown_on, harvestOn: round.harvest_on, harvested: a.actual_kg !== null, quarantineUntil: b.quarantine_until, sprays });
+      lines.push({ id: a.id, crop: names.crop(a.crop_id), cropId: a.crop_id, photo: (await r.get("crops", a.crop_id))?.photo_id ?? null, kg: a.actual_kg ?? a.kg, cooperative: names.cooperative(a.cooperative_id), farmer: f.name, sownOn: b.sown_on, harvestOn: round.harvest_on, harvested: a.actual_kg !== null, quarantineUntil: b.quarantine_until, sprays });
     }
     return { orderId: o.id, householdId: o.household_id, status: o.status, round: { name: round.name, deliver_on: round.deliver_on }, lines };
   });

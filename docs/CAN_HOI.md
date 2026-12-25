@@ -77,8 +77,8 @@ Bạn yêu cầu web chạy như thật, nên tôi thêm các phần dưới đ�
 - Website công khai (trang chủ, rau, món, cách hoạt động, hợp tác xã) được thêm theo yêu cầu của bạn, đặc tả gốc không có.
 - Ảnh mồng tơi, cải ngọt và vài món mới gần giống. Bạn có chụp được ảnh thật ở HTX hay ở chợ không? Xem `docs/NGUON_ANH.md`.
 - 34 công thức nấu ở `src/data/recipes.ts` là gợi ý, chưa ai nấu thử. Bạn nấu thử vài món rồi sửa lượng và số phút được không?
-- Trang chủ giải thích VietGAP và hữu cơ bằng lời, không dùng logo chứng nhận. Muốn hiện logo hay số giấy thì cần HTX đồng ý và đưa giấy thật.
-- 23 món chưa có ảnh riêng đang dùng đĩa vẽ với ảnh rau thật ở giữa. Chụp được món nào thì điều phối tải lên ở **Quản lý → Kho món**.
+- Trang chủ giải thích VietGAP, OCOP, hữu cơ bằng lời, không dùng logo chứng nhận: rau VietGAP chưa có logo chung, dấu OCOP chỉ nơi được cấp mới được in. HTX tự tải logo và ảnh giấy ở **Trang HTX, giấy tờ**. Bạn xin logo thật của HTX La Hường và Túy Loan kèm lời đồng ý được không?
+- Món chưa có ảnh riêng đang hiện ảnh loại rau, có ghi rõ. Chụp được món nào thì điều phối tải lên ở **Quản lý → Kho món**.
 
 ## Bản tin, ảnh giấy tờ, máy làm thay
 
@@ -88,3 +88,9 @@ Bạn yêu cầu web chạy như thật, nên tôi thêm các phần dưới đ�
 - **Đất:** pH 5,5 tới 6,8 là số tham khảo chung, chưa có nguồn. Có phiếu phân tích đất của HTX thì thay vào.
 - **Giấy tờ HTX phải nộp:** đang xin giấy đăng ký HTX, giấy chứng nhận (nếu có), ảnh vườn. Hỏi người am hiểu luật xem cần thêm giấy an toàn thực phẩm không.
 - **Máy làm thay** mặc định tắt. HTX dùng quen rồi hãy bật.
+
+## Thực đơn cả tuần, giá thật
+
+- **Rau để tủ lạnh ngon mấy ngày:** đang giả định ở `gia-dinh.ts` (`fridgeDays`). Hỏi HTX rồi sửa. Số này quyết định món nào xếp vào cuối tuần.
+- **Giá thật:** tôi chỉ thấy một bài Báo Đà Nẵng ngày 30/12/2024 ghi giá theo kg ở chợ đầu mối Hòa Cường. Chưa thấy bảng giá cập nhật đều, cũng chưa thấy giá thu mua ở Đà Nẵng. Bạn hỏi giúp Ban quản lý chợ Hòa Cường, Sở Công Thương hoặc HTX xem có bảng giá hằng ngày không.
+- **Nông hộ tự thêm luống:** thêm xong dùng được ngay, HTX được báo. Có cần HTX duyệt trước không?

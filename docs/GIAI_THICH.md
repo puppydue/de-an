@@ -157,19 +157,19 @@ Trang công khai chỉ hiện tổng số kg còn bán của mỗi loại rau, l
 
 Công thức nằm ở `src/data/recipes.ts`: mỗi món có thứ cần chuẩn bị (lượng cho **một** người) và các bước. Khi bạn đổi số người, hàm `amountFor` trong `src/domain/recipe.ts` nhân lên rồi làm tròn cho dễ đong. *Ví dụ:* cà chua ½ quả một người, 3 người thành 1½, làm tròn lên 2 quả.
 
-Cảnh bếp do code vẽ, không phải video. Hàm `sceneOf` đọc tên bước để biết đang nấu gì: bước "Luộc tôm" thì trong nồi là tôm. Đồng hồ tính theo giờ kết thúc, nên lật sang bước khác vẫn đếm đúng.
+Mỗi bước một màn hình chữ to, kèm ảnh thật: lúc rửa, cắt thì hiện ảnh rau; lúc nấu và dọn thì hiện ảnh món. Đồng hồ tính theo giờ kết thúc, nên lật sang bước khác vẫn đếm đúng.
 
 Món điều phối mới thêm mà chưa có công thức riêng thì dùng cách nấu chung theo kiểu món (canh, xào, luộc, gỏi), và trang ghi rõ điều đó.
 
-## Khối kéo thử ở trang chủ có phải làm màu?
+## Lịch cách ly ở trang chủ có phải làm màu?
 
-Không. Nó gọi đúng các hàm tính ngày hái và cách ly thuốc của chợ (`src/domain/forecast.ts`). Kéo tới lúc chưa hết cách ly thì khóa, giống hệt nút hái của HTX. Ngày trong đó là ví dụ.
+Không. Nó gọi đúng các hàm tính ngày hái và cách ly thuốc của chợ (`src/domain/forecast.ts`). Chọn "Phun lại gần ngày hái" thì ngày hái lùi, giống hệt nút hái của HTX. Ngày trong đó là ví dụ.
 
 ## Bản tin nhà nông lấy tin ở đâu, có bịa không?
 
 Không bịa. Mỗi phần ghi nguồn và giờ lấy. Thời tiết và đất từ Open-Meteo. Tin từ RSS của Báo Đà Nẵng (RSS là danh sách tin mà báo mở sẵn cho máy đọc). Giá do người trong chợ ghi, kèm nơi thấy và ngày thấy. Nguồn nào hỏng thì phần đó để trống.
 
-*Hỏi khó:* "Sao không tự lấy giá từ mạng?" Chưa tìm được nguồn mở, có giá rau hằng ngày ở Đà Nẵng. Hiện số đoán thì nông dân có thể bán hớ.
+*Hỏi khó:* "Sao không tự lấy giá từ mạng?" Tôi chưa tìm được bảng giá rau Đà Nẵng nào mở và cập nhật đều. Báo thỉnh thoảng có bài ghi giá, nên máy đọc giá theo kg trong bài, kèm ngày và đường dẫn. Phần còn lại người đi chợ ghi, hoặc dán cả bảng giá một lần. Giá bán lẻ và giá thu mua để riêng.
 
 ## Máy đọc ảnh giấy tờ thế nào?
 
@@ -178,3 +178,19 @@ Không bịa. Mỗi phần ghi nguồn và giờ lấy. Thời tiết và đất
 ## Máy làm thay có phá luật "người quyết định" không?
 
 Không. Máy chỉ làm việc đếm được: tới ngày thì mở phiếu, mọi hộ báo đủ kg thì chốt. Có hộ hụt, hoặc rau còn cách ly, thì máy dừng và gọi người. Kế hoạch gieo vẫn phải có người duyệt. Mỗi lần máy làm đều ghi vào nhật ký.
+
+## Thực đơn cả tuần xếp thế nào?
+
+Khách trả lời ba câu: mấy người ăn, thích kiểu món gì, tránh thứ gì. Hàm `planWeek` trong `src/domain/menu.ts` làm ba việc:
+
+1. **Loại** món chưa duyệt, món có thứ dị ứng, món nấu quá lâu, món cần loại rau chợ không còn đủ.
+2. **Chấm điểm** món còn lại. Cộng điểm nếu đúng kiểu thích, hoặc rau đang cần người đặt. Trừ điểm nếu lặp loại rau.
+3. **Cộng rau** của cả tuần, làm tròn lên 0,1 kg, ra giỏ hàng.
+
+*Ví dụ:* 4 người, món cần 150 g rau mỗi người thì cần 600 g. Chợ còn 0,5 kg thì món đó không được chọn.
+
+Máy xếp từ cuối tuần về đầu tuần, vì rau để được lâu phải dành cho mấy ngày cuối.
+
+*Hỏi khó:* "AI làm gì ở đây?" AI chỉ cộng thêm điểm cho món đã duyệt mà nó thấy hợp. AI không đặt hàng, không thêm món mới, không gỡ được thứ dị ứng. Không có AI thì vẫn chạy.
+
+*Hỏi khó:* "Rau để tủ lạnh được mấy ngày lấy ở đâu?" Đang là số giả định trong `src/config/gia-dinh.ts`.

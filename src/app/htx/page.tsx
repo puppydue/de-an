@@ -2,7 +2,7 @@ import { Banknote, HeartHandshake, Sprout, Store } from "lucide-react";
 import Link from "next/link";
 import { getDb } from "@/data";
 import { MAU } from "@/domain/chart";
-import { diffDays, ngay, soKg, thuNgay, tien } from "@/domain/dates";
+import { diffDays, ngay, soKg, thuNgay, ThuNgay, tien } from "@/domain/dates";
 import { getBulletin } from "@/services/bulletin";
 import { coopHome } from "@/services/dashboard";
 import { ownNotices } from "@/services/notices";
@@ -17,7 +17,7 @@ export default async function Page() {
   // Tối đa ba loại có màu riêng, còn lại gộp thành "Loại khác" để khỏi rối màu.
   const main = kinds.length > 4 ? kinds.slice(0, 3) : kinds.slice(0, 4), series = [...main.map((k, i) => ({ key: k.id, name: k.name, color: MAU[i] as string })), ...(kinds.length > main.length ? [{ key: "khac", name: "Loại khác", rest: true }] : [])], week = (d: string) => `${ngay(d)}`;
   return (
-    <><div className="mb-6"><p className="phu">{thuNgay(h.today)}</p><h1>{h.coop.name}</h1></div>
+    <><div className="mb-6"><p className="phu">{ThuNgay(h.today)}</p><h1>{h.coop.name}</h1></div>
       <Notices list={news} max={2} />
       <HangSo><OSo Icon={Sprout} label="Rau đang trồng" value={soKg(h.growing)} note={`${h.beds.length} lứa, ${h.farmers.length} hộ`} href="/htx/lua" /><OSo Icon={Store} label="Còn bán được" value={soKg(h.left)} note={next ? `Phiếu gần nhất hái ${thuNgay(next.on)}` : `Đã trừ dự phòng ${Math.round(h.coop.reserve_rate * 100)}%`} href="/htx/phieu" /><OSo Icon={HeartHandshake} label="Sắp hái chưa ai đặt" value={soKg(h.rescueKg)} note={h.rescueKg ? "Nên gọi khách sỉ" : "Không có rau dư"} href="/htx/cuu-rau" tone={h.rescueKg ? "nghe" : undefined} /><OSo Icon={Banknote} label="Tiền rau đã giao qua chợ" value={tien(h.sales)} note={`Chợ đã trả ${tien(h.paid)}`} href="/htx/tien" /></HangSo>
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_350px] lg:items-start"><div className="grid gap-5"><ViecCanLam tasks={h.tasks} />

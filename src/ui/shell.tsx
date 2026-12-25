@@ -9,20 +9,20 @@ import { loadHang } from "@/services/shelf";
 import { DemoBar } from "./demo-bar";
 import { GioNut } from "./gio";
 import { Logo } from "./logo";
-import { BottomNav, SideNav, TopNav, type Muc } from "./nav";
+import { BottomNav, DuongVe, SideNav, TopNav, type Muc } from "./nav";
 
 /** Mục chính: bốn mục hay dùng nhất nằm ở thanh dưới điện thoại, phần còn lại nằm trong "Thêm". */
 const NAV: Record<Role, Muc[]> = {
   farmer: [["/nong-ho", "Hôm nay"], ["/nong-ho/mua-vu", "Mùa vụ"], ["/nong-ho/ban-tin", "Bản tin"], ["/nong-ho/ban-hang", "Bán hàng"]],
   manager: [["/htx", "Tổng quan"], ["/htx/phieu", "Phiếu hái"], ["/htx/lua", "Lứa rau"], ["/htx/gieo", "Kế hoạch gieo"]],
-  household: [["/cho", "Chợ"], ["/cho/mon", "Món"], ["/cho/don", "Đơn"], ["/cho/goi-tuan", "Gói tuần"], ["/cho/nha-minh", "Nhà mình"]],
+  household: [["/cho", "Chợ"], ["/cho/thuc-don", "Thực đơn"], ["/cho/don", "Đơn"], ["/cho/nha-minh", "Nhà mình"]],
   coordinator: [["/dieu-phoi", "Tổng quan"], ["/dieu-phoi/dot", "Đợt đặt"], ["/dieu-phoi/tien", "Tiền"], ["/dieu-phoi/tiep-thi", "Mời mua"]],
 };
 const MORE: Record<Role, [string, Muc[]][]> = {
-  farmer: [["Sổ tay", [["/nong-ho/noi", "Nói để ghi"], ["/nong-ho/gieo", "Gieo lứa mới"], ["/nong-ho/nhat-ky", "Nhật ký"], ["/nong-ho/thu-chi", "Thu chi"], ["/nong-ho/danh-ba", "Danh bạ"], ["/nong-ho/vu-mau", "Vụ mẫu"]]]],
-  manager: [["Bán rau", [["/htx/cuu-rau", "Cứu rau"], ["/htx/da-hua", "Hàng đã hứa"], ["/htx/hoi-dap", "Khách hỏi"], ["/htx/tien", "Tiền chợ trả"]]], ["Vườn", [["/htx/nong-ho", "Nông hộ, luống"], ["/htx/rau", "Rau và sổ cũ"], ["/htx/ban-tin", "Bản tin"]]], ["Theo dõi", [["/htx/tu-dong", "Máy làm thay"], ["/htx/so-lieu", "Số liệu"], ["/htx/thay-doi", "Thay đổi"]]]],
+  farmer: [["Ghi sổ", [["/nong-ho/noi", "Nói để ghi"], ["/nong-ho/gieo", "Gieo lứa mới"], ["/nong-ho/nhat-ky", "Nhật ký"]]], ["Của tôi", [["/nong-ho/luong", "Luống của tôi"], ["/nong-ho/thu-chi", "Thu chi"], ["/nong-ho/danh-ba", "Danh bạ"], ["/nong-ho/vu-mau", "Vụ mẫu"]]]],
+  manager: [["Bán rau", [["/htx/cuu-rau", "Cứu rau"], ["/htx/da-hua", "Hàng đã hứa"], ["/htx/hoi-dap", "Khách hỏi"], ["/htx/tien", "Tiền chợ trả"]]], ["Vườn", [["/htx/nong-ho", "Nông hộ, luống"], ["/htx/rau", "Rau và sổ cũ"], ["/htx/ban-tin", "Bản tin, giá rau"]]], ["HTX", [["/htx/gioi-thieu", "Trang HTX, giấy tờ"], ["/htx/tu-dong", "Máy làm thay"], ["/htx/so-lieu", "Số liệu"], ["/htx/thay-doi", "Lịch sử thay đổi"]]]],
   household: [],
-  coordinator: [["Khách", [["/dieu-phoi/gop-y", "Góp ý"], ["/dieu-phoi/hoi-dap", "Khách hỏi"], ["/dieu-phoi/cuu-rau", "Cứu rau"]]], ["Hàng và HTX", [["/dieu-phoi/quan-ly/htx", "Hợp tác xã"], ["/dieu-phoi/quan-ly/dang-ky-htx", "HTX đăng ký"], ["/dieu-phoi/quan-ly/rau", "Rau và giá"], ["/dieu-phoi/quan-ly/mon", "Kho món"], ["/dieu-phoi/ban-tin", "Bản tin"]]], ["Báo cáo", [["/dieu-phoi/so-lieu", "Số liệu"], ["/dieu-phoi/so-sanh", "So sánh"], ["/dieu-phoi/thay-doi", "Thay đổi"]]], ["Hệ thống", [["/dieu-phoi/quan-ly/nguoi-dung", "Người dùng"], ["/dieu-phoi/quan-ly/cai-dat", "Cài đặt"], ["/dieu-phoi/quan-ly/tro-ly", "Trợ lý AI"], ["/dieu-phoi/quan-ly/may-chu", "Việc tự động"]]]],
+  coordinator: [["Khách", [["/dieu-phoi/gop-y", "Góp ý"], ["/dieu-phoi/hoi-dap", "Khách hỏi"], ["/dieu-phoi/cuu-rau", "Cứu rau"]]], ["Hàng và HTX", [["/dieu-phoi/quan-ly/htx", "Hợp tác xã"], ["/dieu-phoi/quan-ly/dang-ky-htx", "HTX đăng ký"], ["/dieu-phoi/quan-ly/rau", "Rau và giá"], ["/dieu-phoi/quan-ly/mon", "Kho món"], ["/dieu-phoi/ban-tin", "Bản tin, giá rau"]]], ["Báo cáo", [["/dieu-phoi/so-lieu", "Số liệu"], ["/dieu-phoi/so-sanh", "So sánh cách bán"], ["/dieu-phoi/thay-doi", "Lịch sử thay đổi"]]], ["Hệ thống", [["/dieu-phoi/quan-ly/may-chu", "Việc tự động"], ["/dieu-phoi/quan-ly/tro-ly", "Trợ lý AI"], ["/dieu-phoi/quan-ly/nguoi-dung", "Người dùng"], ["/dieu-phoi/quan-ly/cai-dat", "Cài đặt"]]]],
 };
 const Leave = () => <form action={leave} className="shrink-0"><button className="flex min-h-11 items-center gap-2 rounded-full px-3 text-[15px] font-medium whitespace-nowrap text-mo hover:bg-nen hover:text-muc"><LogOut className="size-4.5" aria-hidden="true" /><span className="max-sm:sr-only">{getDb().mode === "demo" ? "Đổi vai" : "Thoát"}</span></button></form>;
 
@@ -38,13 +38,13 @@ export async function Shell({ user, children }: { user: User; children: ReactNod
           {shop && <TopNav items={items} />}
           <Link href="/thong-bao" aria-label={unread ? `Thông báo, ${unread} tin mới` : "Thông báo"} className="relative ml-auto grid size-11 shrink-0 place-items-center rounded-full text-mo hover:bg-nen hover:text-muc"><Bell className="size-5.5" aria-hidden="true" />{unread > 0 && <span className="absolute top-0.5 right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-ot px-1 text-xs font-bold text-white">{unread > 9 ? "9+" : unread}</span>}</Link>
           {shop && <GioNut hang={hang} canOrder />}
-          <Link href="/tai-khoan" className="flex min-h-11 items-center gap-2 text-[15px] font-medium lien-ten"><CircleUser className="size-5.5 shrink-0 text-mo" aria-hidden="true" /><span className="truncate max-sm:sr-only">{user.name}</span></Link><Leave />
+          <Link href="/tai-khoan" className="flex min-h-11 items-center gap-2 text-[15px] font-medium whitespace-nowrap lien-ten"><CircleUser className="size-5.5 shrink-0 text-mo" aria-hidden="true" /><span className="truncate max-sm:sr-only">{user.name}</span></Link><Leave />
         </div>
       </header>
-      {shop ? <main className="khung pt-6 pb-36 lg:pt-10 lg:pb-20">{children}</main> : (
+      {shop ? <main className="khung pt-6 pb-36 lg:pt-10 lg:pb-20"><DuongVe items={items} more={more} />{children}</main> : (
         <div className="lg:grid lg:grid-cols-[232px_minmax(0,1fr)]">
           <aside className="khong-in hidden border-r border-vien bg-white lg:block"><div className="sticky top-16 max-h-[calc(100dvh-4rem)] min-h-[calc(100dvh-4rem)] overflow-y-auto p-4"><SideNav items={items} more={more} /></div></aside>
-          <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-9 lg:pb-20">{children}</main>
+          <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-9 lg:pb-20"><DuongVe items={items} more={more} />{children}</main>
         </div>
       )}
       <BottomNav items={items} more={more} />

@@ -50,7 +50,7 @@ flowchart LR
 | Khung web | Next.js 16.5 | Trang, xử lý nút bấm, API | Giao diện và máy chủ nằm chung một dự án |
 | Giao diện | React 19.3 | Các thành phần trên trang | Dùng lại được: nút, biểu mẫu, thẻ rau |
 | Kiểu dáng | Tailwind CSS 4.3 | Màu, khoảng cách, bố cục | Ưu tiên điện thoại, dễ giữ đồng nhất |
-| Chuyển động | CSS (theo tay cuộn, khi rê chuột), SVG | Mầm mọc, cảnh bếp, tem đung đưa | Không cần thêm thư viện, nhẹ. Máy tắt hiệu ứng thì mọi thứ đứng yên |
+| Chuyển động | CSS (theo tay cuộn, khi rê chuột), SVG | Khối trượt vào khi cuộn, đường đi của bó rau, tem rau | Không cần thêm thư viện, nhẹ. Máy tắt hiệu ứng thì mọi thứ đứng yên |
 | Chữ | Be Vietnam Pro, Alegreya Sans | Chữ thường và tiêu đề | Đủ dấu tiếng Việt, miễn phí, nằm sẵn trong dự án |
 | Biểu tượng | Lucide | Hình nhỏ trên nút, bảng | Nằm sẵn trong web, không tải từ nơi khác |
 | Cơ sở dữ liệu | PostgreSQL, qua PGlite 0.6 hoặc máy chủ riêng | Lưu mọi dữ liệu | Có giao dịch và phân quyền từng dòng |
@@ -257,9 +257,19 @@ Mỗi loại rau được cộng hoặc trừ điểm theo: đúng tháng, nhi�
 
 Lấy **giá giữa** (trung vị) của 7 ngày gần nhất, để một người ghi nhầm không làm lệch. Mũi tên so với hai tuần trước đó. Không có ai ghi thì không hiện giá.
 
+Máy cũng mở bài báo có chữ "giá", tìm số tiền gắn với tên rau và đơn vị kg. Bài phải có ngày và đường dẫn. Giá thu mua và giá bán lẻ tính riêng, không trộn.
+
 ### 5.13 Chọn tin báo
 
 Giữ tin có chữ về rau, nông dân, đất, mưa bão. Bỏ tin chăn nuôi, thủy sản, rừng. Lọc bằng từ khóa nên có lúc sót hoặc lọt.
+
+### 5.14 Thực đơn cả tuần
+
+Đầu vào: câu trả lời của khách, rau từng đợt còn bán được, kho món đã duyệt. Mỗi bữa, máy bỏ món vi phạm điều kiện, chấm điểm món còn lại, lấy món cao điểm nhất. Đây là cách **tham lam** (mỗi bước chọn món tốt nhất lúc đó), không chắc ra thực đơn tốt nhất tuyệt đối, nhưng nhanh và giải thích được.
+
+Điều kiện cứng: không quá số kg còn bán, không có thứ dị ứng, không quá tiền và thời gian khách chọn, không dùng rau quá số ngày để tủ lạnh. Điểm cộng trừ và số ngày để tủ lạnh là **giả định**.
+
+*Tệp:* `src/domain/menu.ts`, `src/services/menu.ts`, `tests/thuc-don.test.ts`
 
 ## 6. AI
 
@@ -305,10 +315,10 @@ Nguyên tắc: **luật lọc trước, AI viết nháp, luật kiểm lại, ng
 
 | Loại | Thử gì | Kết quả 25/12/2026 |
 | --- | --- | --- |
-| Công thức và nghiệp vụ | Từng công thức; cả vòng từ gieo tới trả tiền; phân quyền | 304 lượt đạt (nhiều ca chạy trên cả hai loại kho dữ liệu) |
-| PostgreSQL cài riêng | Chạy lại phần nghiệp vụ trên PostgreSQL 16 | 91 đạt |
-| Ngẫu nhiên | 500 bộ đơn, chia không bao giờ vượt số kg | Đạt, nằm trong 304 |
-| Nhiều người cùng lúc | 20 người đặt cùng lúc, tổng không vượt | Đạt, nằm trong 304 |
+| Công thức và nghiệp vụ | Từng công thức; cả vòng từ gieo tới trả tiền; phân quyền | 322 lượt đạt (nhiều ca chạy trên cả hai loại kho dữ liệu) |
+| PostgreSQL cài riêng | Chạy lại trên PostgreSQL 16 | 262 đạt |
+| Ngẫu nhiên | 500 bộ đơn, chia không bao giờ vượt số kg | Đạt, nằm trong 322 |
+| Nhiều người cùng lúc | 20 người đặt cùng lúc, tổng không vượt | Đạt, nằm trong 322 |
 | Trình duyệt thật | Máy tự mở web và bấm hết các luồng chính | Đạt |
 | Giao diện | Quét 58 trang bản xem thử: tràn, ảnh hỏng, tương phản | Không còn lỗi |
 

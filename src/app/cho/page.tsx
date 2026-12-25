@@ -1,7 +1,7 @@
-import { CookingPot, Repeat, Sprout } from "lucide-react";
+import { CalendarRange, CookingPot, Sprout } from "lucide-react";
 import Link from "next/link";
 import { getDb } from "@/data";
-import { gioNgay, soKg, thuNgay } from "@/domain/dates";
+import { gioNgay, soKg, ThuNgay } from "@/domain/dates";
 import { ownNotices } from "@/services/notices";
 import { requireUser } from "@/services/session";
 import { loadShelf } from "@/services/shelf";
@@ -24,7 +24,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
     <><Notices list={notices} max={2} />
       {lai && <NapGio items={again} missing={missing} />}
       {first ? <section className="relative isolate mb-7 grid gap-5 overflow-clip rounded-[2rem] bg-rung p-5 text-white sm:p-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-center"><Photo id="vuon" decorative priority className="!absolute inset-0 -z-10 size-full opacity-35" sizes="1200px" />
-        <div><h1 className="text-[clamp(2.2rem,1.6rem+2.6vw,3.6rem)] leading-none font-black">Rau sắp hái</h1><p className="mt-3 text-lg text-white/90">{first.name}: hái {thuNgay(first.harvest_on)}, giao {thuNgay(first.deliver_on)}.</p><div className="mt-4 flex flex-wrap gap-2"><Link href="/cho/mon" className="nut nut-mo"><CookingPot className="size-5" aria-hidden="true" />Chọn theo món</Link><Link href="/cho/goi-tuan" className="nut nut-mo"><Repeat className="size-5" aria-hidden="true" />Gói tuần</Link></div></div>
+        <div><h1 className="text-[clamp(2.2rem,1.6rem+2.6vw,3.6rem)] leading-none font-black">Rau sắp hái</h1><dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2">{([["Đợt", first.name.replace(/^Đợt /, "")], ["Ngày hái", ThuNgay(first.harvest_on)], ["Ngày giao", ThuNgay(first.deliver_on)]] as const).map(([l, v]) => <div key={l}><dt className="text-sm text-white/80">{l}</dt><dd className="text-lg font-semibold">{v}</dd></div>)}</dl><div className="mt-4 flex flex-wrap gap-2"><Link href="/cho/thuc-don" className="nut nut-ma"><CalendarRange className="size-5" aria-hidden="true" />Xếp thực đơn cả tuần</Link><Link href="/cho/mon" className="nut nut-mo"><CookingPot className="size-5" aria-hidden="true" />Món tối nay</Link></div></div>
         <div className="rounded-3xl bg-white/12 p-4 backdrop-blur-sm"><p className="mb-2 text-[15px]">Khóa đơn lúc {gioNgay(first.lock_at)}, còn</p><DemGio until={first.lock_at} now={now.getTime()} /></div></section>
         : <div className="mb-7"><h1 className="mb-3">Rau sắp hái</h1><Empty>Chưa có đợt đặt nào đang mở. Bạn xem rau đang lớn bên dưới nhé.</Empty></div>}
       {often.length > 0 && <MuaLai items={often} />}

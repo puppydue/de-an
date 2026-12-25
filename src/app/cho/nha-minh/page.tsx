@@ -2,6 +2,7 @@ import { DoorOpen, MapPin, MapPinPlus, Phone, Trash2, UserRound } from "lucide-r
 import Link from "next/link";
 import { addAddress, dropAddress, saveGate, saveHousehold } from "@/app/hanh-dong";
 import { getDb } from "@/data";
+import { hoaDau } from "@/domain/dates";
 import { requireUser } from "@/services/session";
 import { DISTRICTS } from "@/services/people";
 import { AddressFields } from "@/ui/dia-chi";
@@ -14,7 +15,7 @@ export const metadata = { title: "Nhà mình" };
 const TASTES = ["canh", "xào", "luộc", "thanh đạm", "đậm đà", "chay", "lẩu", "gỏi", "chua"], AVOID = ["tôm", "cua", "cá", "trứng", "đậu phộng", "đậu nành", "bột mì"];
 export default async function Page() {
   const u = await requireUser("household"), h = (await getDb().read(u, (r) => r.get("households", u.household_id!)))!;
-  const box = (name: string, v: string, on: boolean) => <label key={v} className="kieu flex cursor-pointer items-center has-checked:bg-la has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-la"><input type="checkbox" className="sr-only" name={name} value={v} defaultChecked={on} />{v}</label>;
+  const box = (name: string, v: string, on: boolean) => <label key={v} className="kieu flex cursor-pointer items-center has-checked:bg-la has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-la"><input type="checkbox" className="sr-only" name={name} value={v} defaultChecked={on} />{hoaDau(v)}</label>;
   return (
     <><Title note="Chỉ nhà bạn, người giao rau và chợ thấy.">{h.name}</Title>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">

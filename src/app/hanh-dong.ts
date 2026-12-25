@@ -13,6 +13,7 @@ import * as Farm from "@/services/farm";
 import { JOBS, runDaily } from "@/services/jobs";
 import { resolveIssue, type IssueChoice } from "@/services/issues";
 import * as Market from "@/services/market";
+import * as Menu from "@/services/menu";
 import * as Plan from "@/services/planning";
 import * as Rescue from "@/services/rescue";
 import * as Rounds from "@/services/rounds";
@@ -205,7 +206,8 @@ export async function readPhoto(kind: string, dataUrl: string): Promise<Reading 
   try { return await readPhotoService(getDb(), { user: await currentUser(), ip: (await caller()).ip }, kind as Reading["kind"], String(dataUrl)); }
   catch (e) { if (!(e instanceof AppError)) console.error("[ĐỌC ẢNH]", (e as Error).message); return { error: e instanceof AppError ? e.message : "Máy chưa đọc được ảnh này. Bạn gõ tay giúp nhé." }; }
 }
-export const addPrice = async (_: Result, d: FormData) => run(async (u) => { await Bulletin.addPrice(getDb(), u, { cropId: str(d, "crop"), price: num(d, "price"), place: str(d, "place"), on: str(d, "on") }); return "Đã ghi giá. Cảm ơn bạn đã báo cho mọi người."; });
+export const addPrice = async (_: Result, d: FormData) => run(async (u) => { await Bulletin.addPrice(getDb(), u, { cropId: str(d, "crop"), price: num(d, "price"), place: str(d, "place"), on: str(d, "on"), kind: str(d, "kind") }); return "Đã ghi giá. Cảm ơn bạn đã báo cho mọi người."; });
+export const addPriceSheet = async (_: Result, d: FormData) => run(async (u) => { const r = await Bulletin.addPriceSheet(getDb(), u, { text: String(d.get("sheet") ?? ""), place: str(d, "place"), on: str(d, "on"), kind: str(d, "kind") }); return `Đã ghi ${r.added} giá.${r.skipped.length ? ` Chưa hiểu ${r.skipped.length} dòng: ${r.skipped.slice(0, 3).join("; ")}.` : ""}`; });
 export const refreshNews = async () => run(async (u) => { requireRole(u, "coordinator"); const r = await Bulletin.refreshNews(getDb(), true); return `Thêm ${r.added} tin.${r.bad.length ? ` Chưa mở được: ${r.bad.join("; ")}.` : ""}`; });
 export const saveNews = async (_: Result, d: FormData) => run(async (u) => { await Settings.saveNews(getDb(), u, String(d.get("news") ?? "")); return "Đã lưu nguồn tin."; });
 export const saveAutoDeliver = async (_: Result, d: FormData) => run(async (u) => { const on = d.get("on") === "on"; await Settings.saveAutoDeliver(getDb(), u, on); return on ? "Máy sẽ tự bắt đầu giao khi rau gom đủ." : "Đã tắt."; });
@@ -292,6 +294,9 @@ export const saveFarmer = async (_: Result, d: FormData) => run(async (u) => {
   return r.made && phone && db.mode === "that" ? issued(await Accounts.issuePassword(db, u, r.userId, phone)) : "Đã lưu nông hộ.";
 });
 export const savePlot = async (_: Result, d: FormData) => run(async (u) => { await Admin.savePlot(getDb(), u, { id: str(d, "id"), farmerId: str(d, "farmer"), name: str(d, "name"), areaM2: num(d, "area"), restDays: num(d, "rest"), active: str(d, "active") !== "0" }); return "Đã lưu luống."; });
+export const saveBrand = async (_: Result, d: FormData) => run(async (u) => { await Admin.saveBrand(getDb(), u, { id: str(d, "id"), logo: str(d, "logo"), dropLogo: d.get("dropLogo") === "on", issuer: str(d, "issuer"), number: str(d, "number"), until: str(d, "until"), photo: str(d, "photo"), dropCert: d.get("dropCert") === "on" }); return "Đã lưu."; });
+export const saveMenu = async (_: Result, d: FormData) => run(async (u) => { await Menu.saveMenu(getDb(), u, String(d.get("menu") ?? "")); return "Đã lưu thực đơn."; });
+export const menuLikes = async (wish: string) => { const u = await currentUser(); return u?.role === "household" ? Menu.aiLikes(getDb(), u, String(wish)) : { liked: [], by: "luat" as const }; };
 export const saveCrop = async (_: Result, d: FormData) => run(async (u) => {
   await Admin.saveCrop(getDb(), u, { id: str(d, "id"), name: str(d, "name"), family: str(d, "family"), days_min: num(d, "days_min"), days_max: num(d, "days_max"), base_temp: num(d, "base_temp"), gdd_min: num(d, "gdd_min"), gdd_max: num(d, "gdd_max"), yield_kg_m2: num(d, "yield"), sow_months: d.getAll("month").map(Number), price_per_kg: num(d, "price"), is_assumed: d.get("assumed") === "on", active: d.get("active") === "on", aliases: words(d, "aliases"), photo: str(d, "photo") });
   return "Đã lưu loại rau.";

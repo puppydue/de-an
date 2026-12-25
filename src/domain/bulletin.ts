@@ -53,6 +53,35 @@ export function priceLines(rows: { crop_id: string; price: number; place: string
   });
 }
 
+// ----- Giá trong bài báo và bảng giá dán vào -----
+export interface FoundPrice { cropId: string; low: number; high: number; quote: string }
+const VND = /(\d{1,3}(?:[.,]\d{3})+|\d{2,3}(?=\s*(?:-|–|đến|tới)?\s*[\d.,]*\s*(?:nghìn|ngàn|k\b)))/;
+const toVnd = (s: string) => { const n = Number(s.replace(/[.,]/g, "")); return n < 1000 ? n * 1000 : n; };
+/** Tìm "rau X … 35.000 - 37.000 đồng/kg" trong một câu. Chỉ nhận giá theo kg, bỏ giá theo bó, và chỉ nhận khi tên rau đứng ngay trước giá. */
+export function pricesInText(text: string, crops: { id: string; name: string }[]): FoundPrice[] {
+  const out: FoundPrice[] = [], t = text.normalize("NFC").replace(/\s+/g, " ");
+  const re = new RegExp(`${VND.source}(?:\\s*(?:đồng)?\\s*(?:-|–|đến|tới)\\s*${VND.source})?\\s*(?:nghìn|ngàn|k)?\\s*(?:đồng|đ)?\\s*(?:/|một |mỗi )\\s*(?:kg|ký|kí|kilogam|kilôgam)`, "gi");
+  let from = 0;
+  for (const m of t.matchAll(re)) {
+    // Chỉ nhìn đoạn từ giá trước đó tới giá này, trong cùng câu.
+    const before = t.slice(from, m.index).split(/[.;!?] |:(?= )/).at(-1)!.toLowerCase(), low = toVnd(m[1]), high = m[2] ? toVnd(m[2]) : low;
+    from = m.index + m[0].length;
+    if (low < 2000 || high > 300000 || high < low || before.length > 160) continue;
+    for (const c of crops) { const n = c.name.toLowerCase(), short = n.replace(/^rau /, ""); if (before.includes(n) || (short !== n && before.includes(`rau ${short}`)) || (short !== n && new RegExp(`(^|[ ,])${short}($|[ ,])`).test(before))) if (!out.some((o) => o.cropId === c.id)) out.push({ cropId: c.id, low, high, quote: `${before.trim()} ${m[0]}`.slice(-200) }); }
+  }
+  return out;
+}
+/** Bảng giá dán từ Zalo hoặc Excel: mỗi dòng một loại, "Cải ngọt 22.000" hay "cải ngọt<tab>22". Dòng không hiểu thì trả lại nguyên văn. */
+export function readPriceSheet(text: string, crops: { id: string; name: string; aliases: string[] }[]): { rows: { cropId: string; price: number }[]; skipped: string[] } {
+  const rows: { cropId: string; price: number }[] = [], skipped: string[] = [], names = crops.flatMap((c) => [c.name, ...c.aliases].map((n) => ({ id: c.id, n: n.normalize("NFC").toLowerCase() }))).sort((a, b) => b.n.length - a.n.length);
+  for (const line of text.normalize("NFC").split(/\n+/).map((l) => l.trim()).filter(Boolean).slice(0, 80)) {
+    const low = line.toLowerCase(), crop = names.find((x) => low.includes(x.n)), nums = [...(crop ? low.replace(crop.n, " ") : low).matchAll(/\d{1,3}(?:[.,]\d{3})+|\d+/g)].map((m) => Number(m[0].replace(/[.,]/g, ""))).map((n) => (n >= 1 && n < 500 ? n * 1000 : n)).filter((n) => n >= 1000 && n <= 500000);
+    if (!crop || !nums.length || /\/ ?bó|một bó/.test(low)) { skipped.push(line.slice(0, 60)); continue; }
+    if (!rows.some((r) => r.cropId === crop.id)) rows.push({ cropId: crop.id, price: nums.length > 1 ? (nums[0] + nums[1]) / 2 : nums[0] });
+  }
+  return { rows, skipped };
+}
+
 // ----- Tin báo -----
 const TOPICS: [NewsTopic, RegExp][] = [
   ["thoi-tiet", /mưa|bão|el nino|la nina|áp thấp|lũ|ngập|nắng nóng|không khí lạnh|rét|thời tiết|thiên tai|hạn hán|xâm nhập mặn|sạt lở/i],

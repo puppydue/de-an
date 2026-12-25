@@ -4,7 +4,7 @@ import { cancelOrder, chooseIssue, openComplaint, saveRefundAccount } from "@/ap
 import { GIA_DINH } from "@/config/gia-dinh";
 import { getDb } from "@/data";
 import { bankName, memoOf } from "@/domain/bank";
-import { gioNgay, soKg, thuNgay, tien } from "@/domain/dates";
+import { gioNgay, soKg, thuNgay, ThuNgay, tien } from "@/domain/dates";
 import { canCustomerCancel } from "@/domain/order-status";
 import { vietQr } from "@/domain/vietqr";
 import { COMPLAINT_LABEL } from "@/services/complaints";
@@ -26,10 +26,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const x = await db.read(u, async (r) => { const o = await r.get("preorders", id); return o && { o, items: await r.list("preorder_items", { preorder_id: id }), round: (await r.get("sale_rounds", o.round_id))!, issues: await r.list("order_issues", { preorder_id: id }), review: (await r.list("reviews", { preorder_id: id }))[0], dishes: await r.list("dishes"), crops: await r.list("crops"), home: await r.get("households", u.household_id!), complaints: await r.list("complaints", { preorder_id: id }), names: await nameMaps(r) }; });
   if (!x) notFound();
   const { o, items, round, names } = x, total = orderTotal(items), { bank } = await db.system(getSettings), missing = total - o.paid_amount, memo = memoOf(o.id), mayComplain = o.status === "delivering" || (o.status === "delivered" && !!o.delivered_at && now.getTime() - Date.parse(o.delivered_at) < GIA_DINH.complaintDays * 86400000);
-  const times = await orderTimes(db, u, id), photo = (c: string) => x.crops.find((y) => y.id === c)?.photo_id ?? null, plan = { locked: gioNgay(round.lock_at), harvesting: thuNgay(round.harvest_on), delivered: thuNgay(round.deliver_on) };
+  const times = await orderTimes(db, u, id), photo = (c: string) => x.crops.find((y) => y.id === c)?.photo_id ?? null, plan = { locked: gioNgay(round.lock_at), harvesting: ThuNgay(round.harvest_on), delivered: ThuNgay(round.deliver_on) };
   return (
     <div className="grid gap-5">
-      <div><Link href="/cho/don" className="lien-nho">Tất cả đơn</Link>{moi && <p role="status" className="hien-ra mb-4 rounded-2xl bg-ma px-5 py-3.5 text-lg font-bold text-rung">Đã giữ chỗ cho bạn. Chuyển tiền trước giờ khóa là xong.</p>}<div className="flex flex-wrap items-center gap-2"><h1 className="flex-1">{round.name}, giao {thuNgay(round.deliver_on)}</h1><StatusChip s={o.status} /></div><p className="phu">Mã đơn {o.id}</p></div>
+      <div>{moi && <p role="status" className="hien-ra mb-4 rounded-2xl bg-ma px-5 py-3.5 text-lg font-bold text-rung">Đã giữ chỗ cho bạn. Chuyển tiền trước giờ khóa là xong.</p>}<div className="flex flex-wrap items-center gap-2"><h1 className="flex-1">{round.name}, giao {thuNgay(round.deliver_on)}</h1><StatusChip s={o.status} /></div><p className="phu">Mã đơn {o.id}</p></div>
       {o.status !== "cancelled" ? <section className="the-so"><OrderSteps s={o.status} times={times} plan={plan} /></section> : <p className="the-so">{o.cancel_reason}.</p>}
       {x.issues.filter((i) => i.status === "pending").map((i) => <section key={i.id} className="rounded-2xl border border-ot bg-white p-4"><h2>{i.cause === "shortage" ? `Thiếu ${soKg(i.kg)} ${names.crop(i.crop_id).toLowerCase()}` : `${names.crop(i.crop_id)} không đủ cho đợt này`}</h2><p className="my-2">{i.cause === "shortage" ? "Các HTX không đủ rau cho phần này." : `${soKg(i.kg)} chưa chắc có: HTX vừa đổi dự báo, hoặc rau chậm lớn, còn cách ly thuốc.`} Bạn muốn xử lý sao? Chưa chọn mà tới lúc giao thì được hoàn tiền.</p>
         <ActionForm action={chooseIssue} hidden={{ id: i.id }} className="grid gap-2 sm:grid-cols-3">{i.suggest_crop_id && <Submit name="choice" value="replace">Đổi sang {names.crop(i.suggest_crop_id).toLowerCase()}</Submit>}{i.cause === "forecast" && <Submit name="choice" value="move" className="nut nut-vien w-full">Dời sang đợt sau</Submit>}<Submit name="choice" value="refund" className="nut nut-vien w-full">{o.paid_at ? "Hoàn tiền phần này" : "Bỏ phần này"}</Submit></ActionForm></section>)}

@@ -31,17 +31,5 @@ export function genericRecipe(tags: string[], crop: string, selfPrep: string[]):
   return { ...base, minutes: 15, tip: "Chảo thật nóng rồi mới cho rau.", steps: [wash, ...prep, { act: "xao", title: `Xào ${rau}`, text: "Xào phần thịt cá cho chín trước nếu có. Để lửa lớn, cho rau vào đảo nhanh tay.", minutes: 3 }, end] };
 }
 
-/** Thứ đang nằm trong nồi, trên thớt ở một bước, để vẽ đúng cảnh. "nuoc" = chỉ có nước hoặc nước chấm. */
-export type Thing = "rau" | "thit" | "tom" | "ca" | "trung" | "dauhu" | "nam" | "mi" | "toi" | "cachua" | "carot" | "muop" | "nuoc";
-export interface Scene { act: Act; thing: Thing; /** Món nước: dọn bằng tô. */ bowl: boolean }
-const THINGS: [Thing, string[]][] = [["nuoc", ["mắm tôm"]], ["rau", ["rau", "cải", "mồng tơi", "gỏi", "nhúng", "canh"]], ["cachua", ["cà chua"]], ["carot", ["cà rốt"]], ["ca", ["cá"]], ["thit", ["thịt", "xương", "tóp mỡ"]], ["tom", ["tôm"]], ["trung", ["trứng"]], ["dauhu", ["đậu hũ"]], ["nam", ["nấm"]], ["mi", ["mì"]], ["muop", ["mướp"]], ["toi", ["tỏi"]], ["nuoc", ["nước", "chao", "me", "cua", "riêu", "mắm", "sôi", "gừng"]]];
-const words = (t: string) => ` ${t.toLowerCase().replace(/[^\p{L}\s]/gu, " ").replace(/\s+/g, " ")} `;
-/** Tên bước nói rõ thì theo tên; không thì theo thứ được nhắc trước tiên trong lời dẫn. Nêm và dọn thì món đã có rau. */
-export function sceneOf(s: Pick<Step, "act" | "title" | "text">): Scene {
-  const title = words(s.title), text = words(s.text), bowl = title.includes(" tô ") || text.includes(" múc rau và nước ");
-  if (s.act === "nem" || s.act === "bay") return { act: s.act, thing: "rau", bowl };
-  const named = THINGS.find(([, ws]) => ws.some((w) => title.includes(` ${w} `)))?.[0];
-  const first = () => THINGS.map(([k, ws]) => [k, Math.min(...ws.map((w) => { const i = text.indexOf(` ${w} `); return i < 0 ? 1e9 : i; }))] as const).sort((a, b) => a[1] - b[1])[0];
-  const f = first();
-  return { act: s.act, thing: named ?? (f[1] < 1e9 ? f[0] : "rau"), bowl };
-}
+/** Bước rửa, cắt thì hiện ảnh rau tươi; các bước sau hiện ảnh món. */
+export const isRawStep = (s: Pick<Step, "act">) => s.act === "rua" || s.act === "cat";

@@ -13,7 +13,7 @@ export async function getSite() {
     crops: x.crops.map((c) => ({ id: c.id, name: c.name, photo: c.photo_id, price: c.price_per_kg, sowMonths: c.sow_months, now: m.rounds[0]?.offers.find((o) => o.cropId === c.id) ?? null, later: (m.rounds.slice(1).flatMap((r) => r.offers).concat(m.growing)).find((o: Offer) => o.cropId === c.id) ?? null })),
     now: (await db.now()).getTime(),
     dishes: x.dishes.filter((d) => x.crops.some((c) => c.id === main(d.id)?.crop_id)).map((d) => ({ id: d.id, name: d.name, photo: d.photo_id, intro: d.intro, tags: d.tags, selfPrep: d.self_prep, cropId: main(d.id).crop_id, grams: main(d.id).grams_per_person, allergens: d.allergens, recipe: RECIPES[d.id] ?? genericRecipe(d.tags, x.crops.find((c) => c.id === main(d.id).crop_id)!.name, d.self_prep) })),
-    coops: x.coops.map((c) => ({ id: c.id, name: c.name, address: c.address, gather: c.gather_point, certificate: c.certificate })),
+    coops: x.coops.map((c) => ({ id: c.id, name: c.name, address: c.address, gather: c.gather_point, certificate: c.certificate, logo: c.logo_id, cert: c.cert, photo: c.photo_id })),
   };
 }
 export type SiteDish = Awaited<ReturnType<typeof getSite>>["dishes"][number];

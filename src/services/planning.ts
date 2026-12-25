@@ -40,7 +40,7 @@ export async function proposeSowing(w: Writer, now: Date, actor: Actor, coopId: 
   });
   for (const old of await w.list("sowing_plans", { cooperative_id: coopId, status: "proposed" })) await w.update("sowing_plans", old.id, { status: "rejected", reason: `Đã thay bằng đề xuất mới. ${old.reason}` });
   const runId = newId("KH");
-  for (const l of lines) await w.insert("sowing_plans", { id: newId("KG"), run_id: runId, cooperative_id: coopId, crop_id: l.cropId, plot_id: l.plotId, farmer_id: l.farmerId, sow_on: l.sowOn, harvest_week: l.harvestWeek, area_m2: l.areaM2, need_kg: l.needKg, status: l.status, reason: l.reason, batch_id: null, created_at: now.toISOString(), verdict: null, verdict_note: null });
+  for (const l of lines) await w.insert("sowing_plans", { id: newId("KG"), run_id: runId, cooperative_id: coopId, crop_id: l.cropId, plot_id: l.plotId, farmer_id: l.farmerId, sow_on: l.sowOn, harvest_week: l.harvestWeek, area_m2: l.areaM2, need_kg: l.needKg, status: l.status, reason: l.reason, batch_id: null, created_at: now.toISOString(), verdict: null, verdict_note: null, parts: l.parts });
   const proposed = lines.filter((l) => l.status === "proposed").length;
   await audit(w, now, actor, { entity: "sowing_plan", entity_id: runId, cooperative_id: coopId, action: "Tính kế hoạch gieo", reason: `${proposed} dòng đề xuất, chờ HTX duyệt` });
   return { runId, proposed };

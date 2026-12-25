@@ -5,9 +5,9 @@ import { fail, newId } from "./core";
 
 const SIGN: Record<string, (b: Buffer) => boolean> = { "image/jpeg": (b) => b[0] === 0xff && b[1] === 0xd8, "image/png": (b) => b.subarray(1, 4).toString("latin1") === "PNG", "image/webp": (b) => b.subarray(8, 12).toString("latin1") === "WEBP" };
 /** Mỗi thứ chỉ giữ một ảnh, ảnh mới thay ảnh cũ. */
-const ONE = new Set<Photo["kind"]>(["crop", "dish", "coop", "gate"]);
-/** Ai cũng xem được: ảnh rau, món, vườn HTX tự đưa lên, ảnh khách kèm đánh giá. */
-export const PUBLIC = new Set<Photo["kind"]>(["crop", "dish", "coop", "review"]);
+const ONE = new Set<Photo["kind"]>(["crop", "dish", "coop", "gate", "logo", "cert"]);
+/** Ai cũng xem được: ảnh rau, món, vườn, logo và giấy chứng nhận HTX tự đưa lên, ảnh khách kèm đánh giá. */
+export const PUBLIC = new Set<Photo["kind"]>(["crop", "dish", "coop", "review", "logo", "cert"]);
 export function openDataUrl(dataUrl: string) {
   const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl) ?? fail("Ảnh không đúng định dạng.");
   if (m[2].length > 800_000) fail("Ảnh quá lớn.");

@@ -22,7 +22,7 @@ export default async function Page({ params, searchParams }: P) {
         <ul className="mt-6 flex flex-wrap gap-x-7 gap-y-2 text-lg"><li className="flex items-center gap-2"><Clock className="size-5 text-ma" aria-hidden="true" />{d.recipe.minutes} phút</li><li className="flex items-center gap-2"><Gauge className="size-5 text-ma" aria-hidden="true" />{d.recipe.level}</li></ul>
         {d.allergens.length > 0 && <p className="mt-4">Có thể gây dị ứng: {d.allergens.join(", ")}.</p>}
         <Link href={u?.role === "household" ? "/cho/mon" : `/rau/${c.id}`} className="nut nut-mo mt-7">{c.now && c.now.leftKg > 0 ? `Đặt ${c.name.toLowerCase()} cho món này` : `Xem ${c.name.toLowerCase()} trên chợ`}</Link></div></div></section>
-      <div className="khung py-12 lg:py-20"><HuongDanNau dish={{ name: d.name, crop: d.cropId, cropName: c.name, grams: d.grams, selfPrep: d.selfPrep, cold: d.tags.includes("gỏi") }} recipe={d.recipe} people={people} />
+      <div className="khung py-12 lg:py-20"><HuongDanNau dish={{ id: d.id, photo: d.photo, cropPhoto: c.photo, name: d.name, crop: d.cropId, cropName: c.name, grams: d.grams, selfPrep: d.selfPrep }} recipe={d.recipe} people={people} />
         <p className="phu mt-10 max-w-prose">{d.recipe.generic ? "Món này chưa có công thức riêng, đây là cách nấu chung theo kiểu món." : "Công thức gợi ý, chưa nấu thử."} Lượng và số phút là giả định, bạn chỉnh theo bếp và khẩu vị nhà mình.</p>
         {more.length > 0 && <section className="mt-16"><h2 className="tieu-de mb-7">Nấu món khác với {c.name.toLowerCase()}</h2><div className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">{more.map((x) => <DishTile key={x.id} d={x} crop={c.name} />)}</div></section>}</div></Site>
   );

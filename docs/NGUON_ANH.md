@@ -4,8 +4,8 @@
 
 ## Nên thay bằng ảnh tự chụp
 
-- Ảnh chỉ gần giống, chưa đúng hẳn: `cai-ngot`, `mong-toi`, `canh-cai-thit`, `cai-luoc-kho-quet`, `goi-muong-tom`, `muong-xao-bo`, `canh-chua-muong`, `mongtoi-xao-toi`.
-- Chín món chưa có ảnh riêng, đang hiện ảnh loại rau chính: `muong-luoc-chanh`, `muong-xao-chao`, `canh-mongtoi-tom`, `canh-cua-mongtoi`, `mongtoi-luoc`, `canh-den-tom`, `canh-den-thit`, `den-luoc-trung`, `den-xao-toi`.
+- Ảnh chỉ gần giống, chưa đúng hẳn: `cai-ngot`, `mong-toi`, `cai-luoc-kho-quet`, `goi-muong-tom`, `canh-chua-muong`, `mongtoi-xao-toi`, `cai-xao-bo`, `canh-cai-dau-hu`, `canh-mongtoi-tom`.
+- Món nào không có trong danh sách dưới đây thì web hiện ảnh loại rau chính, kèm chữ "Ảnh rau, món chưa có ảnh".
 
 Cách thay: chép ảnh ngang, rộng chừng 1000 điểm vào `public/anh/`, đặt tên theo mã, ví dụ `mong-toi.jpg`. Mở `src/config/anh.json`, sửa phần của mã đó và bỏ dòng `near`. Món chưa có thì thêm một phần mới cùng kiểu.
 
@@ -22,7 +22,6 @@ Cách thay: chép ảnh ngang, rộng chừng 1000 điểm vào `public/anh/`, �
 | `rau-den` | Cây rau dền đỏ | <https://www.pexels.com/photo/close-up-of-red-chinese-spinach-plant-8243930/> |
 | `cai-ngot` | Rau cải xanh bó ở chợ | <https://www.pexels.com/photo/green-leafy-vegetables-2095569/> |
 | `mong-toi` | Lá rau xanh dày, bóng, gần giống mồng tơi | <https://www.pexels.com/photo/fresh-spinach-leaves-close-up-30801724/> |
-| `canh-cai-thit` | Tô canh rau xanh | <https://www.pexels.com/photo/miso-soup-on-ceramic-bowl-8982387/> |
 | `cai-xao-toi` | Tô cải xào | <https://www.pexels.com/photo/delicious-stir-fried-bok-choy-with-sesame-35648028/> |
 | `cai-luoc-kho-quet` | Đĩa cải luộc chan nước chấm | <https://www.pexels.com/photo/crop-person-with-delicious-bok-choy-in-soy-sauce-7363762/> |
 | `cai-xao-nam` | Đĩa cải xào nấm | <https://www.pexels.com/photo/stir-fried-bok-choy-with-mushrooms-on-red-tablecloth-36676224/> |
@@ -30,6 +29,24 @@ Cách thay: chép ảnh ngang, rộng chừng 1000 điểm vào `public/anh/`, �
 | `lau-rau` | Nồi lẩu rau đang sôi | <https://www.pexels.com/photo/vegetables-in-boiling-water-11089809/> |
 | `muong-xao-toi` | Đĩa rau muống xào | <https://www.pexels.com/photo/cooked-vegetables-in-a-plate-7361029/> |
 | `goi-muong-tom` | Tô tôm trộn và rau sống | <https://www.pexels.com/photo/two-brown-ceramic-bowls-953710/> |
-| `muong-xao-bo` | Rau xào thịt bò ăn với cơm | <https://www.pexels.com/photo/white-rice-and-boiled-egg-in-a-bowl-and-a-sauteed-vegetables-in-a-bowl-8467686/> |
 | `canh-chua-muong` | Tô canh chua cá | <https://www.pexels.com/photo/delicious-fish-soup-17130431/> |
 | `mongtoi-xao-toi` | Đĩa rau xanh xào | <https://www.pexels.com/photo/fresh-spinach-salad-with-bean-sprouts-on-white-plate-36694550/> |
+| `nay-mam` | Mầm rau vừa nhú khỏi đất | <https://www.pexels.com/photo/30545487/> |
+| `cay-con` | Khay cây rau non | <https://www.pexels.com/photo/7728008/> |
+| `cay-non` | Rau non đang ra lá | <https://www.pexels.com/photo/7392772/> |
+| `luong` | Các luống rau mới lên | <https://www.pexels.com/photo/10326932/> |
+| `bo-rau` | Những bó rau muống mới hái | <https://www.pexels.com/photo/13768938/> |
+| `chup-vuon` | Tay cầm điện thoại giữa cánh đồng | <https://www.pexels.com/photo/8316300/> |
+| `cai-xao-bo` | Cơm trắng, trứng luộc và tô rau xào thịt bò | <https://www.pexels.com/photo/8467686/> |
+| `canh-cai-dau-hu` | Tô canh đậu hũ với rau xanh | <https://www.pexels.com/photo/15881377/> |
+| `canh-mongtoi-tom` | Tô canh tôm nấu rau xanh | <https://www.pexels.com/photo/8982387/> |
+
+## Ảnh chụp màn hình trong khung điện thoại
+
+Nằm ở `public/anh-app/`. Đây là ảnh chụp chính web này, dữ liệu mẫu giả định. Sửa giao diện xong thì chụp lại: mở bản xem thử vừa bấm **Đặt lại**, rồi chạy `node tests/trinh-duyet/chup-man-hinh.cjs` (cần có Playwright).
+
+## Tem rau và logo chứng nhận
+
+- Tem ở trang chủ là tem **ví dụ**, dựng bằng code, đặt lên ảnh bó rau muống thật.
+- Web không dùng logo VietGAP, OCOP hay hữu cơ. Trồng trọt theo VietGAP chưa có một logo chung; dấu OCOP chỉ sản phẩm được cấp mới có quyền in. Logo HTX do HTX tự tải lên ở **Trang HTX, giấy tờ**.
+- Ảnh bao bì thật của rau Túy Loan không chép về, vì chưa rõ bản quyền và trong ảnh có số điện thoại. Web chỉ dẫn đường tới trang gốc.

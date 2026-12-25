@@ -22,7 +22,7 @@ export function TheRauBan({ r, guest }: { r: Rau; guest?: boolean }) {
     <li data-hang className="the-ban hien-ra h-full">
       <div className="relative"><Link href={`/rau/${r.id}`} className="khung-anh" aria-label={`Xem ${r.name.toLowerCase()}`}><Photo id={r.id} photo={r.photo} decorative loai className="aspect-square w-full" sizes="(min-width: 1024px) 290px, 50vw" />{tag && <span className={`chip ${tag[1]} absolute bottom-2 left-2 shadow-sm`}>{tag[0]}</span>}</Link><TimRau cropId={r.id} name={r.name} on={r.fav} guest={guest} className="absolute top-2 right-2" /></div>
       <div className="flex flex-1 flex-col px-1.5 pt-3 pb-1">
-        <div className="flex flex-wrap items-start justify-between gap-x-2"><h3 className="text-lg"><Link href={`/rau/${r.id}`} className="lien-ten">{r.name}</Link></h3>{r.rating && <Sao {...r.rating} />}</div>
+        <div className="flex items-start justify-between gap-x-2 max-sm:min-h-13 max-sm:flex-col"><h3 className="text-lg"><Link href={`/rau/${r.id}`} className="lien-ten">{r.name}</Link></h3>{r.rating && <Sao {...r.rating} />}</div>
         <p className="mt-0.5"><b className="text-lg font-bold">{tien(r.price)}</b><span className="phu">/kg</span></p>
         <p className="phu mt-1 text-sm leading-snug">{r.hang ? <span className="flex items-center gap-1.5"><Truck className="size-4 shrink-0" aria-hidden="true" />Giao {thuNgay(r.hang.deliverOn)}</span> : r.from ? `Dự kiến hái ${ngay(r.from)}` : "Chưa có lứa nào"}{r.coops.length > 0 && <span className="mt-0.5 line-clamp-1">{r.coops.join(", ")}</span>}</p>
         <div className="mt-auto pt-3">{r.hang ? <ThemGio h={r.hang} /> : <Link href={`/rau/${r.id}`} className="nut nut-vien w-full rounded-full text-[15px]" style={{ minHeight: 48 }}>Xem trước</Link>}</div>

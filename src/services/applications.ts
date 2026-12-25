@@ -41,7 +41,7 @@ export async function decideCoop(db: Database, user: User, i: { id: string; ok: 
     }
     if ((await w.list("accounts", { phone: a.phone })).length) fail("Số điện thoại này đã có tài khoản. Hãy tạo HTX trong mục HTX rồi cấp tài khoản bằng số khác.");
     const coop = newId("HTX");
-    await w.insert("cooperatives", { id: coop, name: a.name, address: a.area, gather_point: "Chưa khai", reserve_rate: GIA_DINH.reserveRate, loss_rate: GIA_DINH.lossRate, phone: a.phone, active: true, certificate: a.certificate, photo_id: null, auto: { ...NO_AUTO } });
+    await w.insert("cooperatives", { id: coop, name: a.name, address: a.area, gather_point: "Chưa khai", reserve_rate: GIA_DINH.reserveRate, loss_rate: GIA_DINH.lossRate, phone: a.phone, active: true, certificate: a.certificate, photo_id: null, auto: { ...NO_AUTO }, logo_id: null, cert: null });
     const u = await insertUser(w, now, { name: a.contact, role: "manager", cooperative_id: coop });
     await w.update("coop_applications", a.id, { status: "approved", answer: i.answer.trim().slice(0, 300) || null, cooperative_id: coop, decided_at: now.toISOString() });
     await audit(w, now, user, { entity: "cooperative", entity_id: coop, cooperative_id: coop, action: "Nhận HTX mới", reason: `${a.name}, từ đơn ${a.id}` });

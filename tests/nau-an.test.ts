@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { RECIPES } from "@/data/recipes";
 import { DISHES } from "@/data/seed-dishes";
-import { ACTS, amountFor, clock, genericRecipe, sceneOf, soDep } from "@/domain/recipe";
+import { ACTS, amountFor, clock, genericRecipe, isRawStep, soDep } from "@/domain/recipe";
 
 const words = (r: { needs: { name: string }[]; season: string[]; steps: { title: string; text: string }[]; tip: string }) => [...r.needs.map((n) => n.name), ...r.season, ...r.steps.flatMap((s) => [s.title, s.text]), r.tip].join(" ").toLowerCase();
 describe("công thức nấu", () => {
@@ -25,8 +25,6 @@ describe("tính lượng", () => {
 describe("món mới chưa có công thức riêng", () => {
   it.each([["canh", "dun"], ["gỏi", "tron"], ["luộc", "luoc"], ["xào", "xao"]])("kiểu %s có bước %s", (tag, act) => { const r = genericRecipe([tag], "Rau dền", ["tôm"]); expect(r.generic).toBe(true); expect(r.steps.map((s) => s.act)).toContain(act); expect(words(r)).toContain("tôm"); });
 });
-describe("vẽ đúng thứ đang nấu", () => {
-  const at = (id: string, i: number) => sceneOf(RECIPES[id].steps[i]).thing;
-  it("bước nói về gì thì vẽ thứ đó", () => { expect(at("goi-muong-tom", 1)).toBe("thit"); expect(at("goi-muong-tom", 2)).toBe("tom"); expect(at("goi-muong-tom", 4)).toBe("nuoc"); expect(at("canh-cai-ca", 0)).toBe("ca"); expect(at("den-luoc-trung", 1)).toBe("trung"); expect(at("mi-xao-cai", 1)).toBe("mi"); expect(at("muong-xao-toi", 3)).toBe("rau"); expect(at("canh-chua-muong", 4)).toBe("cachua"); });
-  it("canh dọn bằng tô, món xào dọn bằng đĩa", () => { expect(sceneOf(RECIPES["canh-cai-thit"].steps.at(-1)!).bowl).toBe(true); expect(sceneOf(RECIPES["muong-xao-toi"].steps.at(-1)!).bowl).toBe(false); });
+describe("ảnh ở từng bước", () => {
+  it("rửa, cắt thì hiện rau tươi; nấu, dọn thì hiện món", () => { expect(isRawStep({ act: "rua" })).toBe(true); expect(isRawStep({ act: "cat" })).toBe(true); expect(isRawStep({ act: "xao" })).toBe(false); expect(isRawStep({ act: "bay" })).toBe(false); });
 });

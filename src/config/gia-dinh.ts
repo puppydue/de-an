@@ -61,6 +61,9 @@ export const GIA_DINH = {
   // ----- Rau dễ hỏng (HTX khai lại cho đúng) -----
   keepDays: 3, deliverHours: 24,
 
+  /** Rau để ngăn mát ngon được mấy ngày kể từ ngày giao, dùng khi xếp thực đơn tuần. Loại chưa ghi thì lấy số mặc định. */
+  fridgeDays: { "cai-ngot": 6, "rau-muong": 3, "mong-toi": 3, "rau-den": 3 } as Record<string, number>, fridgeDefault: 4,
+
   // ----- Thời tiết: ngưỡng cảnh báo -----
   heavyRainMm: 50, coldTmin: 17, hotTmax: 36,
   /** Nhắc ra vườn: ẩm từ 85%, nắng từ 33 độ mà mưa dưới 5 mm, gió từ 40 km/giờ. */

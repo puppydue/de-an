@@ -2,7 +2,7 @@ import { ArrowRight, Banknote, ClipboardList, Cog, Star, UsersRound, Weight } fr
 import Link from "next/link";
 import { getDb } from "@/data";
 import { doc } from "@/domain/chart";
-import { ngay, soKg, thuNgay, tien } from "@/domain/dates";
+import { ngay, soKg, thuNgay, ThuNgay, tien } from "@/domain/dates";
 import { marketHome } from "@/services/dashboard";
 import { ownNotices } from "@/services/notices";
 import { requireUser } from "@/services/session";
@@ -16,7 +16,7 @@ export default async function Page() {
   const u = await requireUser("coordinator"), db = getDb(), [h, news] = await Promise.all([marketHome(db, u), db.read(u, (r) => ownNotices(r, u, true))]), c = h.current, list = h.perRound.slice(-8), at = Math.max(0, c ? list.findIndex((r) => r.id === c.id) : list.length - 1), last = list[at], before = list[at - 1], back = h.homes ? h.perRound.reduce((s, r) => s + r.back, 0) : 0, short = (n: string) => n.replace(/^Đợt /, "");
   const STEP: [string, string][] = [["placed", "Chờ tiền"], ["paid", "Đã trả tiền"], ["matched", "Đã khớp"], ["harvesting", "Đang hái"], ["delivering", "Đang giao"], ["delivered", "Đã giao"]], TICKET = { new: ["Chưa hái", "chip-xam"], harvesting: ["Đang hái", "chip-nghe"], gathered: ["Đã gom", ""] } as const;
   return (
-    <><div className="mb-6"><p className="phu">{thuNgay(h.today)}</p><h1>Hôm nay ở chợ</h1></div>
+    <><div className="mb-6"><p className="phu">{ThuNgay(h.today)}</p><h1>Hôm nay ở chợ</h1></div>
       <Notices list={news} max={2} />
       <HangSo><OSo Icon={ClipboardList} label={last ? `Đơn của ${last.name.toLowerCase()}` : "Đơn"} value={last?.orders ?? 0} note={before ? `Đợt trước ${before.orders} đơn` : undefined} href="/dieu-phoi/dot" /><OSo Icon={Weight} label="Rau khách đặt đợt này" value={soKg(last?.kg ?? 0)} note={before ? `Đợt trước ${soKg(before.kg)}` : undefined} href="/dieu-phoi/dot" /><OSo Icon={Banknote} label="Tiền rau đợt này" value={tien(last?.money ?? 0)} note={before ? `Đợt trước ${tien(before.money)}` : undefined} href="/dieu-phoi/tien" /><OSo Icon={h.rating ? Star : UsersRound} label={h.rating ? "Khách chấm" : "Nhà đã đặt"} value={h.rating ? `${h.rating.mean.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}/5` : h.homes} note={`${h.homes} trên ${h.allHomes} nhà đã từng đặt`} href="/dieu-phoi/gop-y" /></HangSo>
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start"><div className="grid gap-5"><ViecCanLam tasks={h.tasks} max={7} empty="Không còn việc nào chờ. Máy vẫn đang trông đợt đặt." />

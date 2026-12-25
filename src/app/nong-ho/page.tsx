@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getAi } from "@/ai";
 import { getDb } from "@/data";
 import { doc } from "@/domain/chart";
-import { soKg, thuNgay } from "@/domain/dates";
+import { soKg, thuNgay, ThuNgay } from "@/domain/dates";
 import { getBulletin } from "@/services/bulletin";
 import { farmerHome } from "@/services/dashboard";
 import { ownNotices } from "@/services/notices";
@@ -17,7 +17,7 @@ export default async function Page() {
   const u = await requireUser("farmer"), db = getDb(), [h, b, news] = await Promise.all([farmerHome(db, u), getBulletin(db, u, false), db.read(u, (r) => ownNotices(r, u, true))]), next = [...h.beds].filter((x) => x.from >= h.today).sort((x, y) => x.from.localeCompare(y.from))[0], money = h.money.some((m) => m.income || m.expense);
   const MAY = [["/nong-ho/noi", Mic, "Nói để ghi sổ", getAi() ? "AI nghe câu nói, điền nháp" : "Máy nghe câu nói, điền nháp"], ["/nong-ho/mua-vu", Camera, "Chụp nhãn thuốc", "Tự lấy số ngày cách ly"], ["/nong-ho/gieo", Sprout, "Chụp gói hạt", "Tự chọn loại rau, tên giống"], ["/nong-ho/ban-tin", Newspaper, "Bản tin nhà nông", "Thời tiết, giá, đất, nên gieo gì"]] as const;
   return (
-    <><div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p className="phu">{thuNgay(h.today)}</p><h1>Chào {u.name}</h1></div><Link href="/nong-ho/noi" className="nut rounded-full"><Mic className="size-5" aria-hidden="true" />Nói để ghi</Link></div>
+    <><div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p className="phu">{ThuNgay(h.today)}</p><h1>Chào {u.name}</h1></div><Link href="/nong-ho/noi" className="nut rounded-full"><Mic className="size-5" aria-hidden="true" />Nói để ghi</Link></div>
       <Notices list={news} max={2} />
       <HangSo><OSo Icon={Sprout} label="Lứa đang trồng" value={h.beds.length} note={h.freePlots ? `${h.freePlots} luống đang trống` : "Luống nào cũng có rau"} href="/nong-ho/mua-vu" /><OSo Icon={CalendarClock} label="Hái trong 14 ngày" value={soKg(h.soonKg)} note={next ? `Gần nhất ${next.crop.toLowerCase()}, ${thuNgay(next.from)}` : undefined} href="/nong-ho/mua-vu" /><OSo Icon={Store} label="Khách đã đặt, chờ hái" value={soKg(h.harvest.reduce((s, x) => s + x.kg, 0))} note={h.openKg > 0 ? `Còn ${soKg(h.openKg)} chưa ai đặt` : undefined} href="/nong-ho/ban-hang" /><OSo Icon={NotebookPen} label="Dòng sổ tuần này" value={h.notes} note={h.voice ? `${h.voice} dòng ghi bằng giọng nói` : "Chưa ghi bằng giọng nói lần nào"} href="/nong-ho/nhat-ky" tone={h.notes ? undefined : "nghe"} /></HangSo>
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_370px] lg:items-start">

@@ -56,7 +56,7 @@ Mọi số liệu đang có là **giả định**. "Có" nghĩa là chức năng
 | Không hái trước khi hết cách ly | Có, chặn ở mọi đường |
 | Khai một lần: mấy người, khẩu vị, món không ăn, mấy bữa | Có, `/cho/nha-minh` |
 | Gợi ý 3–5 món, cộng ra số rau, sửa rồi đặt | Có |
-| Đặt lẻ và gói tuần | Có |
+| Đặt lẻ và gói tuần | Có. Thêm thực đơn cả tuần xếp theo khẩu vị và rau đang bán |
 | Năm luật khớp đơn | Có, mỗi lần chia có ghi lý do |
 | Công thức lượng cần gieo, ví dụ 60 kg ra 30 m² | Có, kiểm thử ra đúng 30 m² |
 
@@ -83,7 +83,7 @@ HTX mới gửi đăng ký ở `/hop-tac-xa/dang-ky`: vùng trồng, chứng nh�
 | Thống nhất tên rau, đơn vị | Có. "Mùng tơi", "mong toi" vào cùng một loại; tạ, yến đổi ra kg |
 | Bỏ lứa thiếu ngày gieo, ngày hái | Có, nói rõ bỏ dòng nào, vì sao |
 | Giữ một phần để kiểm tra dự báo | Có. Tính trên lứa cũ, thử trên khoảng 30% lứa mới nhất |
-| Kho 30–40 món | Có 34 món (giả định). Mười bốn món mới chưa có ảnh riêng, đang dùng ảnh loại rau |
+| Kho 30–40 món | Có 34 món (giả định). Món chưa có ảnh riêng thì hiện ảnh loại rau, có ghi rõ |
 | Ẩn danh | Tệp CSV dùng mã, không có tên khách. Bản sao lưu thì **có** tên và số điện thoại |
 | Next.js | Có |
 | Python cho dự báo, chia đơn | **Khác bản chốt.** Viết bằng TypeScript, cùng ngôn ngữ với web. Lý do: chỉ chạy một chương trình, và chia đơn phải nằm chung một lần ghi dữ liệu với đơn hàng |

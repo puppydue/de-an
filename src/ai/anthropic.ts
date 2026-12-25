@@ -2,8 +2,9 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { AiProvider } from "./provider";
 
+/** Không tự gọi lại: người dùng đang chờ, hỏng thì dùng luật ngay. */
 export function anthropicProvider(apiKey: string, model: string): AiProvider {
-  const client = new Anthropic({ apiKey, timeout: 20_000, maxRetries: 1 });
+  const client = new Anthropic({ apiKey, timeout: Number(process.env.AI_CHO_GIAY) * 1000 || 15_000, maxRetries: 0 });
   return {
     name: `Claude (${model})`,
     async json({ system, user, schema }) {

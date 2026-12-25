@@ -25,7 +25,7 @@ describe.each(BENCHES)("nghiệp vụ trên bản %s", (_n, make) => {
 
   it("dữ liệu mẫu đủ số lượng theo mục 8 và tổng kg khớp", async () => {
     const s = b.seed;
-    expect([s.cooperatives.length, s.farmers.length, s.crops.length, s.crop_batches.length, s.dishes.length, s.households.length, s.sale_rounds.filter((r) => r.status === "done").length]).toEqual([2, 6, 4, 12, 20, 25, 4]);
+    expect([s.cooperatives.length, s.farmers.length, s.crops.length, s.crop_batches.length, s.dishes.length, s.households.length, s.sale_rounds.filter((r) => r.status === "done").length]).toEqual([2, 6, 4, 12, 34, 25, 4]);
     // 35 + 30 kg cải ngọt mở bán, đã đặt 20,5 kg
     expect(await pool("DOT-05", "cai-ngot")).toBe(44.5);
   });

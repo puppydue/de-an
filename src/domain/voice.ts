@@ -1,38 +1,65 @@
 /** Hiểu câu nói của nông hộ theo luật (khi không có AI) và kiểm lại kết quả AI. Chỉ tạo BẢN NHÁP. */
-import { addDays, isDate, monthOf } from "./dates";
+import { CROPS } from "@/config/gia-dinh";
+import { addDays, isDate, monthOf, toUtc } from "./dates";
+import type { NamedCrop } from "./old-book";
 
 export type DraftKind = "sow" | "water" | "fertilize" | "spray" | "harvest" | "note";
 export interface VoiceDraft { kind: DraftKind; crop_id: string | null; plot_number: number | null; area_m2: number | null; kg: number | null; pesticide: string | null; quarantine_days: number | null; on: string; note: string | null }
 
 const NUM: Record<string, number> = { một: 1, mốt: 1, hai: 2, ba: 3, bốn: 4, tư: 4, năm: 5, lăm: 5, sáu: 6, bảy: 7, bẩy: 7, tám: 8, chín: 9 };
-/** "hai mươi lăm" -> "25", "mười" -> "10", "luống ba" -> "luống 3". */
+/** "hai mươi lăm" -> "25", "mười" -> "10", "một trăm hai mươi" -> "120", "luống ba" -> "luống 3". */
 export function digits(input: string): string {
-  const w = input.normalize("NFC").toLowerCase().replace(/m²/g, "m2").split(/\s+/), out: string[] = [];
+  const w = input.normalize("NFC").toLowerCase().replace(/m²/g, "m2").split(/\s+/), out: string[] = [], bare = (i: number) => (w[i] ?? "").replace(/[.,;!?]+$/, ""), stop = (i: number) => /[.,;!?]$/.test(w[i] ?? "");
+  /** Đọc số từ 1 tới 99 bắt đầu ở từ thứ i. Trả về [số, số từ đã dùng]. */
+  const small = (i: number): [number, number] => {
+    const n = NUM[bare(i)];
+    if (bare(i) === "mười") { const u = stop(i) ? 0 : NUM[bare(i + 1)] ?? 0; return [10 + u, u ? 2 : 1]; }
+    if (!n) return [0, 0];
+    if (!stop(i) && (bare(i + 1) === "mươi" || bare(i + 1) === "chục")) { const u = bare(i + 1) === "mươi" && !stop(i + 1) ? NUM[bare(i + 2)] ?? 0 : 0; return [n * 10 + u, u ? 3 : 2]; }
+    if (!stop(i) && /^(hai|ba|bốn|năm|sáu|bảy|tám|chín)$/.test(bare(i)) && bare(i + 1) === "lăm") return [n * 10 + 5, 2];
+    return [n, 1];
+  };
   for (let i = 0; i < w.length; i++) {
-    const [, core, tail] = /^(.*?)([.,;!?]*)$/.exec(w[i])!;
-    const next = w[i + 1]?.replace(/[.,;!?]+$/, ""), n2 = w[i + 2]?.replace(/[.,;!?]+$/, "");
-    if (NUM[core] && !tail && (next === "mươi" || next === "chục")) { const u = next === "mươi" ? NUM[n2] ?? 0 : 0; out.push(String(NUM[core] * 10 + u)); i += u ? 2 : 1; }
-    else if (core === "mười" && !tail) { const u = NUM[next] ?? 0; out.push(String(10 + u)); if (u) i++; }
-    else if (NUM[core] && !(core === "năm" && /^(nay|ngoái|sau)$/.test(next ?? "")) && !(core === "ba" && /^(chỉ)$/.test(next ?? ""))) out.push(NUM[core] + tail);
-    else out.push(w[i]);
+    const tail = /[.,;!?]*$/.exec(w[i])![0], word = bare(i), next = bare(i + 1);
+    if ((word === "năm" && /^(nay|ngoái|sau)$/.test(next)) || (word === "ba" && next === "chỉ")) { out.push(w[i]); continue; }
+    let [n, used] = small(i);
+    if (n && used === 1 && !tail && next === "trăm") {
+      used = 2; n *= 100;
+      if (!stop(i + 1)) { const skip = /^(linh|lẻ)$/.test(bare(i + 2)) ? 1 : 0, [m, k] = small(i + 2 + skip); n += m; used += k ? k + skip : 0; }
+    }
+    if (!n) { out.push(w[i]); continue; }
+    out.push(String(n) + /[.,;!?]*$/.exec(w[i + used - 1])![0]); i += used - 1;
   }
   return out.join(" ");
 }
+/** Các loại cải khác, để "cải thìa" không bị ghi nhầm thành cải ngọt. */
+const OTHER = /(?:bắp|su|củ) cải|cải (?:thìa|bẹ|xanh|cúc|thảo|xoong|làn|rổ|mầm|kale|đông dư|bó xôi)/;
+/** Tìm loại rau trong câu. Tên dài được xét trước; tên trùng nhiều loại thì để người chọn. */
+export function cropIn(text: string, crops: NamedCrop[]): string | null {
+  const s = ` ${text.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `, names = crops.flatMap((c) => [c.name, ...c.aliases].map((n) => ({ id: c.id, n: n.normalize("NFC").toLowerCase() }))).sort((a, b) => b.n.length - a.n.length);
+  const hit = names.find((x) => s.includes(` ${x.n} `) && !(x.n === "cải" && OTHER.test(s)));
+  return hit ? (names.some((x) => x.n === hit.n && x.id !== hit.id) ? null : hit.id) : null;
+}
 const num = (s: string) => (s === "nửa" ? 0.5 : Number(s.replace(",", ".")));
 
-export function parseVoice(input: string, today: string): VoiceDraft {
+export function parseVoice(input: string, today: string, crops: NamedCrop[] = CROPS): VoiceDraft {
   const s = ` ${digits(input)} `, has = (r: RegExp) => r.test(s);
-  const crop_id = has(/m[ồùô]ng tơi/) ? "mong-toi" : has(/muống/) ? "rau-muong" : has(/dền/) ? "rau-den" : has(/cải/) ? "cai-ngot" : null;
-  const kind: DraftKind = has(/\s(phun|xịt)\s/) ? "spray" : has(/\s(bón|rải phân|vãi phân)/) ? "fertilize" : has(/\s(hái|thu hoạch|cắt|thu được)\s/) ? "harvest" : has(/\s(gieo|xuống giống|trồng|sạ)\s/) ? "sow" : has(/\stưới\s/) ? "water" : "note";
-  const area = /(\d+(?:[.,]\d+)?)\s*(m2|mét vuông|mét)/.exec(s), weight = /(\d+(?:[.,]\d+)?|nửa)\s*(kg|ký|kí|ki-lô|ki lô|cân|yến|tạ)/.exec(s);
+  const crop_id = cropIn(input, crops);
+  // Việc chưa làm, sắp làm, hay việc nghe giống mà khác (cắt cỏ, trồng dặm) thì chỉ là ghi chú.
+  const notYet = has(/\s(chưa|khoan|đừng|không|khỏi|quên)\s+(?:kịp\s+|có\s+|cần\s+)?(phun|xịt|tưới|bón|hái|cắt|gieo|thu hoạch)/) || has(/\s(mai|ngày mốt|tuần sau|sắp|dự định|định|tính|chuẩn bị)\s+(?:sẽ\s+|là\s+)?(phun|xịt|tưới|bón|hái|cắt|gieo|trồng|thu hoạch|mai)/), other = has(/\s(cắt cỏ|cắt tỉa|cắt lá|tỉa cành|trồng dặm|gieo dặm|hái lá)\s/);
+  const kind: DraftKind = notYet || other ? "note" : has(/\s(phun|xịt) (nước|sương)/) ? "water" : has(/\s(phun|xịt)\s/) ? "spray" : has(/\s(bón|rải phân|vãi phân|rắc phân)/) ? "fertilize" : has(/\s(hái|thu hoạch|cắt|thu được|nhổ bán)\s/) ? "harvest" : has(/\s(gieo|xuống giống|trồng|sạ|vãi hạt)\s/) ? "sow" : has(/\stưới[\s,.]/) ? "water" : "note";
+  const area = /(\d+(?:[.,]\d+)?)\s*(m2|mét vuông|mét)/.exec(s), weight = /(\d+(?:[.,]\d+)?|nửa)\s*(kg|ký|kí|ki-lô|ki lô|cân|yến|tạ)(?:\s+(rưỡi|\d)(?=\s*(?:$|[.,;!?]|rau|cải|dền|muống|mồng|mùng)))?/.exec(s);
   const unit = weight && (weight[2] === "tạ" ? 100 : weight[2] === "yến" ? 10 : 1);
-  const plot = /luống\s*(?:số\s*)?(\d+)/.exec(s), quarantine = /cách ly\s*(?:là\s*|trong\s*)?(\d+)\s*ngày/.exec(s);
+  const plot = /luống\s*(?:số\s*)?(\d+)/.exec(s), quarantine = /cách ly\s*(?:là\s*|trong\s*)?(\d+)\s*(ngày|tuần)/.exec(s);
   const med = kind === "spray" ? /\s(?:phun|xịt)\s+(?:thuốc\s+)?(.+?)(?=\s+(?:cho|luống|ở|lên|trên|cách ly|hôm|sáng|chiều|ngày|rau|cải)\s|[,.;]|\s*$)/.exec(s)?.[1]?.trim() ?? null : null;
   let on = today;
+  // "thứ hai vừa rồi", "chủ nhật tuần trước": lấy ngày đó gần nhất đã qua.
+  const weekday = /(?:thứ\s*([2-7])|chủ nhật)(?=\s*(?:vừa rồi|vừa qua|tuần trước|hôm trước))/.exec(s);
   const dm = /ngày\s*(\d{1,2})\s*(?:\/|tháng\s*)(\d{1,2})/.exec(s);
   if (dm) { const year = Number(today.slice(0, 4)) - (Number(dm[2]) > monthOf(today) ? 1 : 0), d = `${year}-${dm[2].padStart(2, "0")}-${dm[1].padStart(2, "0")}`; if (isDate(d)) on = d; }
+  else if (weekday) { const want = weekday[1] ? Number(weekday[1]) - 1 : 0, back = (new Date(toUtc(today)).getUTCDay() - want + 7) % 7; on = addDays(today, -(back || 7)); }
   else if (has(/hôm kia/)) on = addDays(today, -2); else if (has(/(hôm qua|chiều qua|sáng qua|tối qua)/)) on = addDays(today, -1);
-  return { kind, crop_id, plot_number: plot ? Number(plot[1]) : null, area_m2: area ? num(area[1]) : null, kg: weight ? num(weight[1]) * unit! : null, pesticide: med && !/^(sâu|bệnh|rầy|\d)/.test(med) ? med : null, quarantine_days: quarantine ? Number(quarantine[1]) : null, on, note: kind === "note" || kind === "fertilize" ? input.trim() : null };
+  return { kind, crop_id, plot_number: plot ? Number(plot[1]) : null, area_m2: area ? num(area[1]) : null, kg: weight ? Math.round((num(weight[1]) + (weight[3] === "rưỡi" ? 0.5 : Number(weight[3] ?? 0) / 10)) * unit! * 10) / 10 : null, pesticide: med && !/^(sâu|bệnh|rầy|\d)/.test(med) ? med : null, quarantine_days: quarantine ? Number(quarantine[1]) * (quarantine[2] === "tuần" ? 7 : 1) : null, on, note: kind === "note" || kind === "fertilize" ? input.trim() : null };
 }
 
 /** Kết quả AI cũng phải qua cửa này: sai loại rau, ngày tương lai, số âm đều bị bỏ trống để người điền. */

@@ -22,7 +22,7 @@ export function QuickLog({ batchId, today }: { batchId: string; today: string })
             {kind === "harvest" && <label><span className="nhan">Số kg hái được</span><input className="o" name="kg" type="number" inputMode="decimal" min={0.1} step={0.1} required /></label>}
             {(kind === "note" || kind === "fertilize") && <label><span className="nhan">{kind === "note" ? "Tình trạng rau" : "Loại phân (không bắt buộc)"}</span><input className="o" name="note" maxLength={300} /></label>}
             {kind === "note" && <PhotoInput />}
-            <details><summary className="min-h-8 font-semibold">Ngày: hôm nay. Bấm để đổi</summary><input className="o mt-2" type="date" name="on" aria-label="Ngày làm" defaultValue={today} max={today} /></details>
+            <details><summary className="flex min-h-11 items-center font-semibold">Ngày: hôm nay. Bấm để đổi</summary><input className="o mt-2" type="date" name="on" aria-label="Ngày làm" defaultValue={today} max={today} /></details>
             <Submit>Lưu</Submit>
           </ActionForm>
         </div>

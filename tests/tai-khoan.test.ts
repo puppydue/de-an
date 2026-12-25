@@ -63,7 +63,7 @@ describe.each(REAL)("tài khoản và máy chủ trên %s", (_n, make) => {
   it("người gác giờ: làm đúng giờ, một lần, làm bù, thử lại khi hỏng", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cl-")); vi.stubGlobal("fetch", async () => { throw new Error("mất mạng"); }); vi.spyOn(console, "error").mockImplementation(() => undefined);
     try {
-      expect(await tick(b.db, dir)).toEqual(["sao-luu", "don-dep", "du-bao", "mo-dot", "nhac-khach", "gui-thong-bao"]); expect(await tick(b.db, dir)).toEqual(["gui-thong-bao"]);
+      expect(await tick(b.db, dir)).toEqual(["sao-luu", "don-dep", "du-bao", "mo-dot", "nhac-khach", "cham-soc", "gui-thong-bao", "gui-email"]); expect(await tick(b.db, dir)).toEqual(["gui-thong-bao", "gui-email"]);
       const runs = await b.db.system((r) => r.list("job_runs")); expect(runs.every((r) => r.ok)).toBe(true); expect(runs.find((r) => r.job === "du-bao")!.detail).toContain("mất mạng"); expect(fs.readdirSync(path.join(dir, "sao-luu"))).toHaveLength(1);
       b.setDays(4); expect(await tick(b.db, dir)).toContain("khoa-don"); expect((await b.db.system((r) => r.get("sale_rounds", "DOT-05")))!.status).not.toBe("open"); // chủ nhật: có thêm kế hoạch gieo
       expect((await b.db.system((r) => r.get("job_runs", `ke-hoach-gieo:${addDays(today, 4)}`)))!.ok).toBe(true);
@@ -89,7 +89,7 @@ describe("lần đầu chạy", () => {
       try {
         expect(await Acc.needsSetup(db)).toBe(true); const code = (await getSecrets(db)).setupCode, i = { code, name: "Chị Điều Phối", phone: "0905123123", password: GOOD, sample, device: "" };
         await expect(Acc.setup(db, { ...i, code: "000000" })).rejects.toThrow("Mã thiết lập"); await Acc.setup(db, i); await expect(Acc.setup(db, i)).rejects.toThrow("đã được thiết lập"); expect(await Acc.needsSetup(db)).toBe(false);
-        const n = await db.system(async (r) => [(await r.list("crops")).length, (await r.list("dishes")).length, (await r.list("households")).length, (await r.list("users")).length]); expect(n).toEqual(sample ? [4, 20, 25, 34] : [4, 20, 0, 1]);
+        const n = await db.system(async (r) => [(await r.list("crops")).length, (await r.list("dishes")).length, (await r.list("households")).length, (await r.list("users")).length]); expect(n).toEqual(sample ? [4, 34, 25, 34] : [4, 34, 0, 1]);
       } finally { await db.end(); }
     }
   });

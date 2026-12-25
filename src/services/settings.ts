@@ -7,12 +7,23 @@ import { tien } from "@/domain/dates";
 import { audit, fail, requireRole } from "./core";
 
 export interface AutoRound { on: boolean; /** 0 = chủ nhật */ harvestWeekday: number; deliverAfterDays: number; openDaysBefore: number; lockHour: number }
-export interface Settings { bank: { bin: string; account: string; name: string } | null; hotline: string; deliveryHours: string; maxUnpaidKg: number; feePercent: number; autoRound: AutoRound }
-interface Secrets { bankKey: string; vapid: { publicKey: string; privateKey: string } | null; setupCode: string }
+/** off = không làm; draft = máy soạn, người bấm gửi; auto = máy tự gửi. */
+export type FlowMode = "off" | "draft" | "auto";
+export type FlowId = "welcome" | "dishes" | "rescue" | "winback" | "plan" | "after";
+export interface Marketing { flows: Record<FlowId, FlowMode>; perDay: number; perWeek: number; emailsPerDay: number }
+/** Thông tin người gửi, bắt buộc phải có trong email quảng cáo. */
+export interface MailInfo { senderName: string; address: string; replyTo: string; site: string }
+export interface Smtp { host: string; port: number; user: string; pass: string; from: string }
+export interface Settings { bank: { bin: string; account: string; name: string } | null; hotline: string; deliveryHours: string; maxUnpaidKg: number; feePercent: number; autoRound: AutoRound; marketing: Marketing; mail: MailInfo }
+export interface Secrets { smtp?: Smtp | null; /** Khóa ký các đường dẫn trong email. */ linkKey?: string; bankKey: string; vapid: { publicKey: string; privateKey: string } | null; setupCode: string }
 
-const DEFAULTS: Settings = { bank: null, hotline: "", deliveryHours: "", maxUnpaidKg: GIA_DINH.maxUnpaidKg, feePercent: GIA_DINH.platformFeePercent, autoRound: { on: false, harvestWeekday: 6, deliverAfterDays: 0, openDaysBefore: 6, lockHour: 18 } };
+const DEFAULTS: Settings = { bank: null, hotline: "", deliveryHours: "", maxUnpaidKg: GIA_DINH.maxUnpaidKg, feePercent: GIA_DINH.platformFeePercent, autoRound: { on: false, harvestWeekday: 6, deliverAfterDays: 0, openDaysBefore: 6, lockHour: 18 },
+  marketing: { flows: { welcome: "auto", dishes: "auto", rescue: "draft", winback: "draft", plan: "auto", after: "auto" }, perDay: GIA_DINH.marketingPerDay, perWeek: GIA_DINH.marketingPerWeek, emailsPerDay: GIA_DINH.emailsPerDay }, mail: { senderName: "Chợ Luống", address: "", replyTo: "", site: "" } };
 export async function getSettings(r: Reader): Promise<Settings> {
-  const s = { ...DEFAULTS, ...((await r.get("settings", "chung"))?.value as Partial<Settings> | undefined) }, e = process.env;
+  const v = (await r.get("settings", "chung"))?.value as Partial<Settings> | undefined, s = { ...DEFAULTS, ...v }, e = process.env;
+  s.marketing = { ...DEFAULTS.marketing, ...v?.marketing, flows: { ...DEFAULTS.marketing.flows, ...v?.marketing?.flows } };
+  s.mail = { ...DEFAULTS.mail, ...v?.mail };
+  s.mail.site = (s.mail.site || e.DIA_CHI_WEB || "").replace(/\/+$/, "");
   if (!s.bank && e.NGAN_HANG_BIN && e.NGAN_HANG_SO_TK) s.bank = { bin: e.NGAN_HANG_BIN, account: e.NGAN_HANG_SO_TK, name: e.NGAN_HANG_TEN_TK ?? "" };
   return s;
 }
@@ -35,7 +46,7 @@ export async function saveSecrets(db: Database, patch: (now: Secrets) => Partial
   return db.write(async (w) => { const old = (await w.get("settings", "bi-mat"))!.value as Secrets, next = { ...old, ...patch(old) }; await put(w, "bi-mat", next); return next; });
 }
 
-async function patchSettings(db: Database, user: User, patch: Partial<Settings>, reason: string) {
+export async function patchSettings(db: Database, user: User, patch: Partial<Settings>, reason: string) {
   requireRole(user, "coordinator");
   const now = await db.now();
   await db.write(async (w) => { await put(w, "chung", { ...(await getSettings(w)), ...patch }); await audit(w, now, user, { entity: "settings", entity_id: "chung", action: "Sửa cài đặt", reason }); });
@@ -57,5 +68,12 @@ export async function saveAutoRound(db: Database, user: User, i: AutoRound) {
   const whole = (n: number, a: number, b: number) => Number.isInteger(n) && n >= a && n <= b;
   if (!whole(i.harvestWeekday, 0, 6) || !whole(i.deliverAfterDays, 0, 3) || !whole(i.openDaysBefore, 2, 14) || !whole(i.lockHour, 0, 23)) fail("Lịch mở đợt chưa đúng.");
   return patchSettings(db, user, { autoRound: i }, i.on ? "Bật tự mở đợt mỗi tuần" : "Tắt tự mở đợt mỗi tuần");
+}
+export async function saveMarketing(db: Database, user: User, i: Marketing) {
+  const whole = (n: number, a: number, b: number) => Number.isInteger(n) && n >= a && n <= b;
+  if (Object.values(i.flows).some((m) => !["off", "draft", "auto"].includes(m))) fail("Cách gửi chưa đúng.");
+  if (!whole(i.perDay, 1, 3) || !whole(i.perWeek, 1, 7)) fail("Mỗi nhà nhận 1 tới 3 tin mời mua một ngày, 1 tới 7 tin một tuần.");
+  if (!whole(i.emailsPerDay, 0, 5000)) fail("Số email mỗi ngày từ 0 tới 5000.");
+  return patchSettings(db, user, { marketing: i }, `Tin tự động: ${Object.entries(i.flows).map(([k, m]) => `${k}=${m}`).join(", ")}; mỗi nhà ${i.perDay} tin một ngày, ${i.perWeek} tin một tuần`);
 }
 export const money = tien;

@@ -3,14 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { draftFromVoice, getAi } from "@/ai";
+import { draftFromVoice } from "@/ai";
 import { demoDb, getDb } from "@/data";
 import type { Contact, LogKind, User } from "@/data/types";
 import { vnDate } from "@/domain/dates";
 import { guessBatch } from "@/domain/voice";
 import { AppError, fail, requireRole } from "@/services/core";
 import * as Farm from "@/services/farm";
-import { runDaily } from "@/services/jobs";
+import { JOBS, runDaily } from "@/services/jobs";
 import { resolveIssue, type IssueChoice } from "@/services/issues";
 import * as Market from "@/services/market";
 import * as Plan from "@/services/planning";
@@ -19,7 +19,12 @@ import * as Rounds from "@/services/rounds";
 import * as Accounts from "@/services/accounts";
 import * as Admin from "@/services/admin";
 import { spendAi } from "@/services/ai-limit";
+import { trackedAi, wakeAi } from "@/services/ai-log";
+import { applyCoop, decideCoop } from "@/services/applications";
 import { answerComplaint as answerC, openComplaint as openC } from "@/services/complaints";
+import * as Shelf from "@/services/coop-crops";
+import * as Mail from "@/services/email";
+import * as Mkt from "@/services/marketing";
 import * as Notices from "@/services/notices";
 import * as Pay from "@/services/payments";
 import { eraseMine } from "@/services/privacy";
@@ -78,7 +83,7 @@ const same = (d: FormData) => { if (secret(d, "password") !== secret(d, "again")
 export const signIn = async (_: Result, d: FormData) => enter(async () => { const c = await caller(); Accounts.throttle(`vao:${c.ip}`, 30, 15); return Accounts.signIn(getDb(), { phone: str(d, "phone"), password: secret(d, "password"), device: c.device }); });
 export const signUp = async (_: Result, d: FormData) => enter(async () => {
   const c = await caller(); Accounts.throttle(`dang-ky:${c.ip}`, 10, 60); same(d);
-  return Accounts.registerHousehold(getDb(), { phone: str(d, "phone"), password: secret(d, "password"), name: str(d, "name"), size: num(d, "size"), district: str(d, "district"), address: str(d, "address"), consent: d.get("consent") === "on", device: c.device });
+  return Accounts.registerHousehold(getDb(), { phone: str(d, "phone"), password: secret(d, "password"), name: str(d, "name"), size: num(d, "size"), district: str(d, "district"), address: str(d, "address"), consent: d.get("consent") === "on", messages: d.get("messages") === "on", device: c.device });
 });
 export const firstSetup = async (_: Result, d: FormData) => enter(async () => {
   const c = await caller(); Accounts.throttle("thiet-lap", 10, 15); same(d);
@@ -138,7 +143,18 @@ export const finishHarvest = async (_: Result, d: FormData) => run(async (u) => 
 export const decideLeftover = async (_: Result, d: FormData) => run(async (u) => { await Rescue.decideLeftover(getDb(), u, { batchId: str(d, "batch"), decision: str(d, "decision") as "keep", kg: num(d, "kg"), buyer: str(d, "buyer") }); return "Đã ghi quyết định."; });
 export const runSowing = async () => run(async (u) => { const r = await Plan.runSowing(getDb(), u); return `Đã tính lại: ${r.proposed} luống đề xuất.`; });
 export const approveSowing = async (_: Result, d: FormData) => run(async (u) => { await Plan.approveSowing(getDb(), u, { id: str(d, "id"), areaM2: num(d, "area"), sowOn: str(d, "sow"), plotId: str(d, "plot") }); return "Đã duyệt, lứa mới đã vào sổ tay của hộ."; });
+export const judgeSowing = async (_: Result, d: FormData) => run(async (u) => { await Plan.judgeSowing(getDb(), u, str(d, "id"), str(d, "verdict"), str(d, "note")); return "Đã ghi điểm chấm."; });
 export const rejectSowing = async (_: Result, d: FormData) => run(async (u) => { await Plan.rejectSowing(getDb(), u, str(d, "id"), str(d, "reason")); return "Đã từ chối."; });
+
+export const saveShelf = async (_: Result, d: FormData) => run(async (u) => { await Shelf.saveShelf(getDb(), u, { cropId: str(d, "crop"), keepDays: num(d, "keep"), deliverHours: num(d, "hours") }); return "Đã lưu."; });
+export const importOldBook = async (_: Result, d: FormData) => run(async (u) => {
+  const f = d.get("file"), text = f instanceof File && f.size > 0 ? (f.size > 400_000 ? fail("Tệp quá lớn. Hãy chia ra từng năm.") : await f.text()) : String(d.get("text") ?? "");
+  if (!text.trim()) fail("Hãy chọn tệp CSV hoặc dán bảng vào ô.");
+  const r = await Shelf.importOldBook(getDb(), u, text), lost = r.dropped.slice(0, 8).map((x) => `dòng ${x.line}: ${x.why}`).join("; ");
+  if (!r.added && !r.known) fail(`Chưa lấy được lứa nào. ${lost}`);
+  return `Đã thêm ${r.added} lứa.${r.known ? ` ${r.known} lứa đã có từ trước.` : ""}${r.dropped.length ? ` Bỏ ${r.dropped.length} dòng: ${lost}${r.dropped.length > 8 ? "…" : ""}.` : ""}`;
+});
+export const setDays = async (_: Result, d: FormData) => run(async (u) => { const use = str(d, "use") === "1"; await Shelf.setDays(getDb(), u, { cropId: str(d, "crop"), use }); return use ? "Đã dùng số ngày của HTX. Các lứa đang trồng đã tính lại." : "Đã quay về số ngày chung."; });
 
 /** Giọng nói: chỉ trả bản nháp về màn hình, KHÔNG lưu. */
 export async function draftVoice(text: string) {
@@ -147,8 +163,8 @@ export async function draftVoice(text: string) {
   try {
     requireRole(u, "farmer");
     if (!text.trim()) fail("Chưa nghe được câu nào.");
-    const db = getDb(), today = vnDate(await db.now()), book = await db.read(u, Farm.farmBook);
-    const { draft, by } = await draftFromVoice(getAi() && (await spendAi(db, u)) ? getAi() : null, text, today, book.crops);
+    const db = getDb(), ai = trackedAi(db, "Ghi bằng giọng nói"), today = vnDate(await db.now()), book = await db.read(u, Farm.farmBook);
+    const { draft, by } = await draftFromVoice(ai && (await spendAi(db, u)) ? ai : null, text, today, book.crops);
     const plotNo = (id: string) => Number(/(\d+)/.exec(book.plotName(id))?.[1] ?? 0);
     return { draft, by, batchId: guessBatch(draft, book.batches.filter((b) => b.status === "growing").map((b) => ({ id: b.id, crop_id: b.crop_id, plot_number: plotNo(b.plot_id) }))), plotId: book.plots.find((p) => plotNo(p.id) === draft.plot_number)?.id ?? null } as const;
   } catch (e) { return { error: e instanceof AppError ? e.message : "Chưa hiểu được câu này, bạn thử lại nhé." } as const; }
@@ -171,6 +187,7 @@ export const stopPlan = async (_: Result, d: FormData) => run(async (u) => { awa
 export const saveHousehold = async (_: Result, d: FormData) => run(async (u) => {
   await Market.saveHousehold(getDb(), u, { name: str(d, "name"), phone: str(d, "phone"), address: str(d, "address"), district: str(d, "district"), delivery_note: str(d, "note"), size: num(d, "size"), meals_per_week: num(d, "meals"), tastes: d.getAll("taste").map(String), avoid: [...d.getAll("avoid").map(String), ...str(d, "avoidMore").split(/[,;\n]/)], accepts_messages: d.get("messages") === "on" }); return "Đã lưu.";
 });
+export const saveEmail = async (_: Result, d: FormData) => run(async (u) => { Accounts.throttle(`email:${u.id}`, 10, 60); return Mail.saveEmail(getDb(), u, { email: str(d, "email"), marketing: d.get("marketing") === "on" }); });
 export const addReview = async (_: Result, d: FormData) => run(async (u) => { await Market.addReview(getDb(), u, { orderId: str(d, "id"), rating: num(d, "rating"), comment: str(d, "comment") }); return "Cảm ơn bạn đã đánh giá."; });
 export const receiveOrder = async (_: Result, d: FormData) => run(async (u) => { await Rounds.receiveOrder(getDb(), u, str(d, "id")); return "Đã xác nhận nhận rau."; });
 
@@ -183,6 +200,43 @@ export const startDelivery = async (_: Result, d: FormData) => run(async (u) => 
 export const draftRescue = async () => run(async (u) => { const r = await Rescue.draftNow(getDb(), u); return `Soạn thêm ${r.drafts} tin nháp, nhắc HTX ${r.calls} việc.`; });
 export const sendRescue = async (_: Result, d: FormData) => run(async (u) => `Đã gửi ${await Rescue.sendDrafts(getDb(), u, str(d, "ref"))} tin trong ứng dụng.`);
 
+/** AI hoặc mẫu câu viết nháp, trả về màn hình để người sửa. Chưa gửi gì. */
+export async function writeInvite(cropId: string): Promise<{ title: string; body: string; by: string; note?: string } | { error: string }> {
+  const u = await currentUser();
+  if (!u) return { error: "Bạn cần đăng nhập lại." };
+  try { requireRole(u, "coordinator"); const db = getDb(), ai = trackedAi(db, "Viết lời mời"); return await Mkt.writeInvite(db, u, String(cropId), ai && (await spendAi(db, u)) ? ai : null); }
+  catch (e) { if (!(e instanceof AppError)) console.error(e); return { error: e instanceof AppError ? e.message : "Chưa viết được, bạn thử lại nhé." }; }
+}
+export const sendInvite = async (_: Result, d: FormData) => run(async (u) => `Đã gửi cho ${await Mkt.sendInvite(getDb(), u, { cropId: str(d, "crop"), title: str(d, "title"), body: str(d, "body"), by: str(d, "by"), homes: d.getAll("home").map(String) })} nhà.`);
+export const sendGroup = async (_: Result, d: FormData) => run(async (u) => { const r = await Mkt.sendGroup(getDb(), u, str(d, "kind"), str(d, "ref")); return r.sent || r.waiting ? `Đã gửi ${r.sent} nhà.${r.waiting ? ` ${r.waiting} nhà để lại vì đã nhận đủ tin.` : ""}` : "Tin này không còn đúng nữa nên đã bỏ."; });
+export const dropGroup = async (_: Result, d: FormData) => run(async (u) => `Đã bỏ ${await Mkt.dropGroup(getDb(), u, str(d, "kind"), str(d, "ref"))} tin nháp.`);
+export const runCare = async () => run(async (u) => { requireRole(u, "coordinator"); const r = await JOBS["cham-soc"](getDb()); return `Hỏi thăm ${r.after}, chào nhà mới ${r.welcome}, lâu chưa gặp ${r.winback}, mời gói tuần ${r.plan}.`; });
+export const saveMarketing = async (_: Result, d: FormData) => run(async (u) => { const mode = (k: string) => str(d, `flow:${k}`) as Settings.FlowMode; await Settings.saveMarketing(getDb(), u, { flows: { welcome: mode("welcome"), dishes: mode("dishes"), rescue: mode("rescue"), winback: mode("winback"), plan: mode("plan"), after: mode("after") }, perDay: num(d, "day"), perWeek: num(d, "week"), emailsPerDay: num(d, "emails") }); return "Đã lưu cách gửi tin."; });
+export const optOutFor = async (_: Result, d: FormData) => run(async (u) => `Đã ngừng gửi tin mời mua cho ${await Mail.optOutFor(getDb(), u, str(d, "contact"))}.`);
+export const saveMail = async (_: Result, d: FormData) => run(async (u) => { await Mail.saveMail(getDb(), u, { senderName: str(d, "sender"), address: str(d, "address"), replyTo: str(d, "reply"), site: str(d, "site"), host: str(d, "host"), port: num(d, "port"), user: str(d, "user"), pass: secret(d, "pass"), from: str(d, "from") }); return "Đã lưu cài đặt email."; });
+export const testMail = async (_: Result, d: FormData) => run(async (u) => { Accounts.throttle(`thu:${u.id}`, 10, 60); await Mail.testMail(getDb(), u, str(d, "to")); return "Đã gửi. Hãy mở hộp thư xem, cả mục Thư rác."; });
+export const testAi = async () => run(async (u) => {
+  requireRole(u, "coordinator"); Accounts.throttle(`ai:${u.id}`, 20, 60); wakeAi();
+  const db = getDb(), ai = trackedAi(db, "Thử AI") ?? fail("Chưa có khóa AI. Web đang chạy theo luật, vẫn đủ chức năng."), r = await draftFromVoice(ai, "Hôm nay hái hai mươi ký rau muống luống 2", vnDate(await db.now()), await db.system((x) => x.list("crops")));
+  return r.by === "ai" ? "AI trả lời được. Các chức năng AI đang chạy." : fail("AI chưa trả lời được. Xem dòng lỗi mới nhất bên dưới.");
+});
+
+// ----- HTX đăng ký -----
+export async function sendApplication(_: Result, d: FormData): Promise<Result> {
+  try {
+    const c = await caller(); Accounts.throttle(`htx:${c.ip}`, 5, 60);
+    await applyCoop(getDb(), { name: str(d, "name"), area: str(d, "area"), certificate: str(d, "certificate"), contact: str(d, "contact"), phone: str(d, "phone"), farmers: num(d, "farmers"), crops: str(d, "crops"), note: str(d, "note"), consent: d.get("consent") === "on" });
+    revalidatePath("/", "layout"); return { ok: "Chợ đã nhận đăng ký. Điều phối sẽ gọi lại cho bạn." };
+  } catch (e) { if (e instanceof AppError) return { error: e.message }; console.error(e); return { error: "Có lỗi, bạn thử lại giúp nhé." }; }
+}
+export const decideCoopApplication = async (_: Result, d: FormData) => run(async (u) => { const ok = str(d, "ok") === "1", r = await decideCoop(getDb(), u, { id: str(d, "id"), ok, answer: str(d, "answer") }); return r ? issued(r) : ok ? "Đã nhận HTX." : "Đã ghi là chưa nhận."; });
+export async function confirmEmail(_: Result, d: FormData): Promise<Result> {
+  try { await Mail.confirmEmail(getDb(), str(d, "ticket")); revalidatePath("/", "layout"); return { ok: "Đã xác nhận. Từ giờ chợ gửi tin vào email này." }; } catch (e) { if (e instanceof AppError) return { error: e.message }; console.error(e); return { error: "Có lỗi, bạn thử lại giúp nhé." }; }
+}
+export async function stopMail(_: Result, d: FormData): Promise<Result> {
+  try { const what = str(d, "what") === "all" ? "all" : "email"; await Mail.optOut(getDb(), str(d, "ticket"), what); revalidatePath("/", "layout"); return { ok: what === "all" ? "Đã ngừng mọi tin mời mua, từ lúc này." : "Đã ngừng gửi email mời mua, từ lúc này." }; } catch (e) { if (e instanceof AppError) return { error: e.message }; console.error(e); return { error: "Có lỗi, bạn thử lại giúp nhé." }; }
+}
+
 // ----- Tiền, góp ý -----
 export const assignPayment = async (_: Result, d: FormData) => run(async (u) => { await Pay.assignPayment(getDb(), u, str(d, "id"), str(d, "order")); return "Đã gắn vào đơn."; });
 export const ignorePayment = async (_: Result, d: FormData) => run(async (u) => { await Pay.ignorePayment(getDb(), u, str(d, "id"), str(d, "reason")); return "Đã gác khoản này."; });
@@ -194,7 +248,7 @@ export const answerComplaint = async (_: Result, d: FormData) => run(async (u) =
 // ----- Quản lý danh mục, người dùng, cài đặt -----
 const words = (d: FormData, k: string) => str(d, k).split(/[,;\n]/);
 const issued = (x: { phone: string; password: string; name: string }) => `Đã cấp cho ${x.name}. Số điện thoại ${x.phone}, mật khẩu tạm: ${x.password}. Chỉ hiện một lần, hãy đọc cho họ ngay. Lần vào đầu họ phải đổi.`;
-export const saveCoop = async (_: Result, d: FormData) => run(async (u) => { await Admin.saveCoop(getDb(), u, { id: str(d, "id"), name: str(d, "name"), address: str(d, "address"), gather: str(d, "gather"), phone: str(d, "phone"), reservePercent: num(d, "reserve"), lossPercent: num(d, "loss") }); return "Đã lưu HTX."; });
+export const saveCoop = async (_: Result, d: FormData) => run(async (u) => { await Admin.saveCoop(getDb(), u, { id: str(d, "id"), name: str(d, "name"), address: str(d, "address"), gather: str(d, "gather"), phone: str(d, "phone"), reservePercent: num(d, "reserve"), lossPercent: num(d, "loss"), certificate: str(d, "certificate") }); return "Đã lưu HTX."; });
 export const setCoopActive = async (_: Result, d: FormData) => run(async (u) => { await Admin.setCoopActive(getDb(), u, str(d, "id"), str(d, "active") === "1"); return "Đã lưu."; });
 export const saveFarmer = async (_: Result, d: FormData) => run(async (u) => {
   const db = getDb(), phone = str(d, "phone"), r = await Admin.saveFarmer(db, u, { id: str(d, "id"), coopId: str(d, "coop"), name: str(d, "name"), phone });
@@ -202,7 +256,7 @@ export const saveFarmer = async (_: Result, d: FormData) => run(async (u) => {
 });
 export const savePlot = async (_: Result, d: FormData) => run(async (u) => { await Admin.savePlot(getDb(), u, { id: str(d, "id"), farmerId: str(d, "farmer"), name: str(d, "name"), areaM2: num(d, "area"), restDays: num(d, "rest"), active: str(d, "active") !== "0" }); return "Đã lưu luống."; });
 export const saveCrop = async (_: Result, d: FormData) => run(async (u) => {
-  await Admin.saveCrop(getDb(), u, { id: str(d, "id"), name: str(d, "name"), family: str(d, "family"), days_min: num(d, "days_min"), days_max: num(d, "days_max"), base_temp: num(d, "base_temp"), gdd_min: num(d, "gdd_min"), gdd_max: num(d, "gdd_max"), yield_kg_m2: num(d, "yield"), sow_months: d.getAll("month").map(Number), price_per_kg: num(d, "price"), is_assumed: d.get("assumed") === "on", active: d.get("active") === "on", photo: str(d, "photo") });
+  await Admin.saveCrop(getDb(), u, { id: str(d, "id"), name: str(d, "name"), family: str(d, "family"), days_min: num(d, "days_min"), days_max: num(d, "days_max"), base_temp: num(d, "base_temp"), gdd_min: num(d, "gdd_min"), gdd_max: num(d, "gdd_max"), yield_kg_m2: num(d, "yield"), sow_months: d.getAll("month").map(Number), price_per_kg: num(d, "price"), is_assumed: d.get("assumed") === "on", active: d.get("active") === "on", aliases: words(d, "aliases"), photo: str(d, "photo") });
   return "Đã lưu loại rau.";
 });
 export const saveDish = async (_: Result, d: FormData) => run(async (u) => {

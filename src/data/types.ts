@@ -4,13 +4,14 @@ export type DateStr = string; // YYYY-MM-DD
 export type TimeStr = string; // ISO 8601
 
 export interface User { id: string; name: string; role: Role; cooperative_id: string | null; farmer_id: string | null; household_id: string | null; auth_user_id: string | null; active: boolean; created_at: TimeStr }
-export interface Cooperative { id: string; name: string; address: string; gather_point: string; reserve_rate: number; loss_rate: number; phone: string | null; active: boolean }
+export interface Cooperative { id: string; name: string; address: string; gather_point: string; reserve_rate: number; loss_rate: number; phone: string | null; active: boolean; /** Chứng nhận HTX tự khai, ví dụ VietGAP. */ certificate: string | null }
 export interface Farmer { id: string; cooperative_id: string; name: string; phone: string | null; active: boolean }
 export interface Plot { id: string; cooperative_id: string; farmer_id: string; name: string; area_m2: number; rest_days: number; active: boolean }
 export interface Crop {
   id: string; name: string; family: string; days_min: number; days_max: number;
   base_temp: number; gdd_min: number; gdd_max: number; yield_kg_m2: number;
   sow_months: number[]; price_per_kg: number; is_assumed: boolean; active: boolean; photo_id: string | null;
+  /** Tên gọi khác, để thống nhất tên giữa các HTX và nghe giọng nói. */ aliases: string[];
 }
 export type ForecastMethod = "days" | "gdd" | "manual";
 export interface CropBatch {
@@ -33,7 +34,9 @@ export interface FinanceEntry { id: string; batch_id: string; cooperative_id: st
 export interface Contact { id: string; cooperative_id: string; name: string; kind: "supplier" | "buyer" | "kitchen"; phone: string | null; note: string | null }
 export interface Forecast { id: string; batch_id: string; cooperative_id: string; made_on: DateStr; method: ForecastMethod; harvest_from: DateStr; harvest_to: DateStr; quarantine_until: DateStr | null; is_chosen: boolean; reason: string | null; created_by: string | null; created_at: TimeStr }
 export interface Commitment { id: string; cooperative_id: string; crop_id: string; batch_id: string | null; buyer: string; kg: number; deliver_on: DateStr; status: "active" | "cancelled"; created_at: TimeStr }
-export interface Household { id: string; name: string; size: number; tastes: string[]; avoid: string[]; meals_per_week: number; district: string; accepts_messages: boolean; phone: string | null; address: string | null; delivery_note: string | null; refund_account: string | null; consent_at: TimeStr | null; created_at: TimeStr }
+export interface Household { id: string; name: string; size: number; tastes: string[]; avoid: string[]; meals_per_week: number; district: string; accepts_messages: boolean; phone: string | null; address: string | null; delivery_note: string | null; refund_account: string | null; consent_at: TimeStr | null; created_at: TimeStr;
+  /** Chỉ gửi email khi đã bấm xác nhận. Email quảng cáo cần thêm một lần đồng ý riêng. */
+  email: string | null; email_verified_at: TimeStr | null; email_marketing: boolean; email_consent_at: TimeStr | null }
 export interface Dish { id: string; name: string; intro: string; tags: string[]; allergens: string[]; self_prep: string[]; approved: boolean; photo_id: string | null }
 export interface DishIngredient { id: string; dish_id: string; crop_id: string; grams_per_person: number; substitute_for: string | null }
 export type RoundStatus = "open" | "matched" | "done";
@@ -55,10 +58,10 @@ export interface Allocation { id: string; round_id: string; preorder_id: string;
 export interface OrderIssue { id: string; round_id: string; preorder_id: string; preorder_item_id: string; crop_id: string; kg: number; cause: "shortage" | "forecast"; suggest_crop_id: string | null; status: "pending" | "replaced" | "moved" | "refunded" | "cleared"; created_at: TimeStr; resolved_at: TimeStr | null }
 export interface HarvestTicket { id: string; round_id: string; cooperative_id: string; status: "new" | "harvesting" | "gathered"; created_at: TimeStr; gathered_at: TimeStr | null }
 export interface Review { id: string; preorder_id: string; household_id: string; rating: number; comment: string | null; created_at: TimeStr }
-export interface SowingPlan { id: string; run_id: string; cooperative_id: string; crop_id: string; plot_id: string | null; farmer_id: string | null; sow_on: DateStr; harvest_week: DateStr; area_m2: number; need_kg: number; status: "proposed" | "approved" | "rejected" | "excluded" | "unmet"; reason: string; batch_id: string | null; created_at: TimeStr }
+export interface SowingPlan { id: string; run_id: string; cooperative_id: string; crop_id: string; plot_id: string | null; farmer_id: string | null; sow_on: DateStr; harvest_week: DateStr; area_m2: number; need_kg: number; status: "proposed" | "approved" | "rejected" | "excluded" | "unmet"; reason: string; batch_id: string | null; created_at: TimeStr; /** HTX chấm đề xuất có hợp lý không. */ verdict: "fit" | "unfit" | null; verdict_note: string | null }
 export interface WeatherDaily { id: string; tmin: number; tmax: number; source: string } // id = ngày
 export interface AuditLog { id: string; at: TimeStr; actor_id: string; actor_name: string; cooperative_id: string | null; entity: string; entity_id: string; action: string; reason: string; kg_before: number | null; kg_after: number | null }
-export interface Notice { id: string; household_id: string | null; cooperative_id: string | null; kind: string; ref: string; title: string; body: string; status: "draft" | "sent"; created_at: TimeStr; farmer_id: string | null; for_role: "coordinator" | null; link: string | null; read_at: TimeStr | null; pushed_at: TimeStr | null }
+export interface Notice { id: string; household_id: string | null; cooperative_id: string | null; kind: string; ref: string; title: string; body: string; status: "draft" | "sent"; created_at: TimeStr; farmer_id: string | null; for_role: "coordinator" | null; link: string | null; read_at: TimeStr | null; pushed_at: TimeStr | null; /** Tin mời mua: chỉ gửi cho nhà đồng ý. */ marketing: boolean; /** Vì sao nhà này nhận tin này. */ why: string | null; clicked_at: TimeStr | null; mailed_at: TimeStr | null }
 
 // ----- Vận hành thật: tài khoản, tiền, góp ý, ảnh, thông báo đẩy -----
 /** Bí mật đăng nhập, tách khỏi bảng users. Chỉ máy chủ đọc. id = mã người dùng. */
@@ -74,6 +77,17 @@ export interface PushSubscription { id: string; user_id: string; endpoint: strin
 export interface JobRun { id: string; job: string; ran_on: DateStr; ok: boolean; detail: string; created_at: TimeStr }
 export interface AiUsage { id: string; user_id: string; day: DateStr; used: number }
 
+// ----- Tin mời mua, email, sổ cũ, HTX đăng ký, nhật ký gọi AI -----
+export interface Campaign { id: string; round_id: string; crop_id: string; title: string; body: string; written_by: "ai" | "luat" | "nguoi"; sent: number; created_by: string; created_at: TimeStr }
+export interface EmailContent { heading: string; lines: string[]; button?: { label: string; url: string }; photo?: string; why?: string; optOut?: string }
+export interface Email { id: string; household_id: string | null; notice_id: string | null; kind: "notice" | "verify" | "optout" | "test"; marketing: boolean; to_addr: string; subject: string; content: EmailContent; status: "queued" | "sent" | "failed" | "cancelled" | "preview"; tries: number; error: string | null; next_at: TimeStr; sent_at: TimeStr | null; created_at: TimeStr }
+/** Điều HTX tự khai cho từng loại rau của mình. id = mã HTX:mã rau. */
+export interface CoopCrop { id: string; cooperative_id: string; crop_id: string; keep_days: number | null; deliver_hours: number | null; days_min: number | null; days_max: number | null; days_note: string | null; updated_at: TimeStr }
+export interface OldHarvest { id: string; cooperative_id: string; crop_id: string; sown_on: DateStr; harvested_on: DateStr; kg: number | null; area_m2: number | null; created_by: string; created_at: TimeStr }
+export interface CoopApplication { id: string; name: string; area: string; certificate: string | null; contact: string; phone: string; farmers: number; crops: string; note: string | null; status: "new" | "approved" | "rejected"; answer: string | null; cooperative_id: string | null; created_at: TimeStr; decided_at: TimeStr | null }
+/** Mỗi lần gọi AI: việc gì, được hay hỏng, mất bao lâu. Không lưu nội dung. */
+export interface AiCall { id: string; what: string; model: string; ok: boolean; ms: number; error: string | null; created_at: TimeStr }
+
 /** Số liệu chụp lại lúc khóa đợt, để so sánh hai cách bán trên cùng bộ đơn. */
 export interface MatchSnapshot {
   batches: { id: string; cooperativeId: string; cropId: string; sellableKg: number; harvestTo: DateStr }[];
@@ -88,6 +102,7 @@ export interface Tables {
   harvest_tickets: HarvestTicket; reviews: Review; sowing_plans: SowingPlan; weather_daily: WeatherDaily;
   audit_logs: AuditLog; notices: Notice; accounts: Account; sessions: Session; settings: Setting; payments: Payment; payouts: Payout;
   complaints: Complaint; photos: Photo; push_subscriptions: PushSubscription; job_runs: JobRun; ai_usage: AiUsage;
+  campaigns: Campaign; emails: Email; coop_crops: CoopCrop; old_harvests: OldHarvest; coop_applications: CoopApplication; ai_calls: AiCall;
 }
 export type TableName = keyof Tables;
 export const TABLE_NAMES: TableName[] = [
@@ -95,8 +110,9 @@ export const TABLE_NAMES: TableName[] = [
   "commitments", "households", "users", "dishes", "dish_ingredients", "sale_rounds", "weekly_plans", "preorders", "preorder_items",
   "allocations", "order_issues", "harvest_tickets", "reviews", "sowing_plans", "weather_daily", "audit_logs", "notices",
   "accounts", "sessions", "settings", "payments", "payouts", "complaints", "photos", "push_subscriptions", "job_runs", "ai_usage",
+  "campaigns", "emails", "coop_crops", "old_harvests", "coop_applications", "ai_calls",
 ];
-/** Cột kiểu jsonb, cần đóng gói khi ghi vào PostgreSQL. */
 /** Bảng chỉ máy chủ được đọc, không vai nào xem qua lớp phân quyền. */
 export const SERVER_ONLY = new Set<TableName>(["accounts", "sessions", "settings", "photos", "push_subscriptions", "job_runs", "ai_usage"]);
-export const JSON_COLUMNS = new Set(["weekly_plans.items", "sale_rounds.match_input", "settings.value"]);
+/** Cột kiểu jsonb, cần đóng gói khi ghi vào PostgreSQL. */
+export const JSON_COLUMNS = new Set(["weekly_plans.items", "sale_rounds.match_input", "settings.value", "emails.content"]);

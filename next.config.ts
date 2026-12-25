@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ["pg", "@electric-sql/pglite", "web-push"],
+  serverExternalPackages: ["nodemailer", "pg", "@electric-sql/pglite", "web-push"],
   // Tệp tạo bảng được đọc lúc chạy, nên phải mang theo khi đưa lên máy chủ kiểu Vercel.
   outputFileTracingIncludes: { "/*": ["./supabase/migrations/*.sql"] },
   experimental: { serverActions: { bodySizeLimit: "1mb" } },

@@ -20,6 +20,7 @@ export default async function Page() {
         <Field label="Địa chỉ nhận rau" note="Số nhà, tên đường, phường"><input className="o" name="address" required minLength={5} maxLength={200} autoComplete="street-address" /></Field>
         <div className="grid gap-4 sm:grid-cols-2"><Field label="Mật khẩu" note="Ít nhất 8 ký tự"><input className="o" name="password" type="password" autoComplete="new-password" minLength={8} required /></Field><Field label="Gõ lại mật khẩu"><input className="o" name="again" type="password" autoComplete="new-password" minLength={8} required /></Field></div>
         <label className="chon items-start"><input className="mt-1" type="checkbox" name="consent" required /><span className="font-normal">Tôi đồng ý cho chợ lưu tên, số điện thoại, địa chỉ để giao rau, theo <Link className="underline" href="/quyen-rieng-tu">Quyền riêng tư</Link> và <Link className="underline" href="/dieu-khoan">Điều khoản</Link>.</span></label>
+        <label className="chon items-start"><input className="mt-1" type="checkbox" name="messages" /><span className="font-normal">Gửi cho tôi gợi ý món và rau sắp hái (không bắt buộc)<span className="phu block">Nhiều nhất vài tin một tuần, tắt lúc nào cũng được</span></span></label>
         <Submit>Đăng ký</Submit></ActionForm>
       <p className="mt-5 text-center"><Link className="font-semibold underline underline-offset-4" href="/dang-nhap">Đã có tài khoản? Đăng nhập</Link></p></div></Site>
   );

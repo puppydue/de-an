@@ -13,13 +13,18 @@ export const LOG_LABEL: Record<LogKind, string> = { water: "Tưới nước", fe
 const positive = (n: number, what: string, max = 100000) => (Number.isFinite(n) && n > 0 && n <= max ? n : fail(`${what} phải là số lớn hơn 0${max < 100000 ? ` và không quá ${max}` : ""}.`));
 const text = (s: string | null | undefined, max = 300) => { const t = (s ?? "").trim().slice(0, max); return t || null; };
 
+/** Số ngày từ gieo tới hái: HTX đã chỉnh theo sổ của mình thì dùng số đó, không thì dùng số chung. */
+export async function daysOf(r: Reader, coopId: string, crop: { id: string; days_min: number; days_max: number }) {
+  const x = await r.get("coop_crops", `${coopId}:${crop.id}`);
+  return x?.days_min && x.days_max ? { min: x.days_min, max: x.days_max, own: true } : { min: crop.days_min, max: crop.days_max, own: false };
+}
 /** Tính lại dự báo của một lứa và lưu lịch sử (mỗi ngày mỗi cách một dòng). */
 export async function reforecast(w: Writer, now: Date, batchId: string, actor: Actor): Promise<CropBatch> {
   const today = vnDate(now), b = await must(w.get("crop_batches", batchId), "lứa rau"), crop = await must(w.get("crops", b.crop_id), "loại rau");
   const sprays = await w.list("farm_logs", { batch_id: b.id, kind: "spray" });
   const temps = (await w.list("weather_daily")).filter((t) => t.id <= today).map((t) => ({ date: t.id, tmin: t.tmin, tmax: t.tmax }));
   const quarantine = quarantineUntil(sprays);
-  const days = forecastByDays(b.sown_on, crop.days_min, crop.days_max), heat = forecastByHeat(b.sown_on, temps, crop, GIA_DINH.futureTempFromLastDays);
+  const own = await daysOf(w, b.cooperative_id, crop), days = forecastByDays(b.sown_on, own.min, own.max), heat = forecastByHeat(b.sown_on, temps, crop, GIA_DINH.futureTempFromLastDays);
   const manual = b.manual_from && b.manual_to ? { from: b.manual_from, to: b.manual_to } : null;
   const chosen = resolveForecast({ days, heat, manual, quarantine });
   const old = await w.list("forecasts", { batch_id: b.id, made_on: today });
@@ -51,7 +56,7 @@ export async function insertBatch(w: Writer, now: Date, actor: Actor, i: NewBatc
   if (busy + area > plot.area_m2 + 1e-9) fail(`${plot.name} rộng ${plot.area_m2} m², đang trồng ${busy} m². Hãy chọn luống khác, giảm diện tích hoặc kết thúc lứa cũ.`);
   if (i.guessOn && (!isDate(i.guessOn) || i.guessOn <= sown)) fail("Ngày bạn đoán phải sau ngày gieo.");
   const expected = roundKg(positive(i.expectedKg ?? Math.round(area * crop.yield_kg_m2 * 10) / 10, "Sản lượng dự kiến", 20000));
-  const days = forecastByDays(sown, crop.days_min, crop.days_max), id = newId("LUA");
+  const own = await daysOf(w, plot.cooperative_id, crop), days = forecastByDays(sown, own.min, own.max), id = newId("LUA");
   await w.insert("crop_batches", { id, cooperative_id: plot.cooperative_id, farmer_id: plot.farmer_id, plot_id: plot.id, crop_id: crop.id, variety: text(i.variety, 80), area_m2: area, sown_on: sown, expected_kg: expected, farmer_guess_on: i.guessOn || null, status: "growing", forecast_method: "days", harvest_from: days.from, harvest_to: days.to, quarantine_until: null, manual_from: null, manual_to: null, manual_reason: null, actual_harvest_on: null, actual_kg: null, created_at: now.toISOString() });
   await audit(w, now, actor, { entity: "crop_batch", entity_id: id, cooperative_id: plot.cooperative_id, action: "Ghi lứa mới", reason, kg_before: 0, kg_after: expected });
   await reforecast(w, now, id, actor);

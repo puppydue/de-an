@@ -3,7 +3,7 @@ import { gioNgay } from "@/domain/dates";
 import { requireUser } from "@/services/session";
 import { Empty, Field, Title } from "@/ui/shell";
 export const metadata = { title: "Việc tự động, sao lưu" };
-const NAME: Record<string, string> = { "sao-luu": "Sao lưu dữ liệu", "don-dep": "Dọn phiên cũ", "du-bao": "Lấy nhiệt độ, dự báo lại ngày hái", "mo-dot": "Mở đợt mới", "nhac-khach": "Nhắc khách", "ke-hoach-gieo": "Tính kế hoạch gieo", "khoa-don": "Khóa đơn đúng giờ", "gui-thong-bao": "Đẩy thông báo" };
+const NAME: Record<string, string> = { "sao-luu": "Sao lưu dữ liệu", "don-dep": "Dọn phiên, tin nháp và thư cũ", "du-bao": "Lấy nhiệt độ, dự báo lại ngày hái", "mo-dot": "Mở đợt mới", "nhac-khach": "Nhắc khách", "ke-hoach-gieo": "Tính kế hoạch gieo", "khoa-don": "Khóa đơn đúng giờ", "gui-thong-bao": "Đẩy thông báo", "cham-soc": "Chào nhà mới, hỏi thăm khách", "tong-ket-tuan": "Tóm tắt tuần cho HTX", "gui-email": "Gửi email" };
 export default async function Page() {
   await requireUser("coordinator");
   const db = getDb(), real = db.mode === "that", runs = (await db.system((r) => r.list("job_runs", undefined, 40))).reverse();

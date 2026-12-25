@@ -16,7 +16,7 @@ const NAV: Record<Role, [string, string][]> = {
   coordinator: [["/dieu-phoi", "Đợt đặt"], ["/dieu-phoi/tien", "Tiền"], ["/dieu-phoi/cuu-rau", "Cứu rau"], ["/dieu-phoi/so-lieu", "Số liệu"], ["/dieu-phoi/quan-ly", "Quản lý"]],
 };
 /** Mục thêm ở cột trái trên máy tính. Trên điện thoại vào từ trang đầu của vai đó. */
-const MORE: Partial<Record<Role, [string, string][]>> = { manager: [["/htx/da-hua", "Hàng đã hứa"], ["/htx/nong-ho", "Nông hộ, luống"], ["/htx/tien", "Tiền chợ trả"]], coordinator: [["/dieu-phoi/gop-y", "Góp ý"], ["/dieu-phoi/so-sanh", "So sánh"], ["/dieu-phoi/thay-doi", "Thay đổi"]] };
+const MORE: Partial<Record<Role, [string, string][]>> = { farmer: [["/nong-ho/vu-mau", "Vụ mẫu"]], manager: [["/htx/rau", "Rau và sổ cũ"], ["/htx/da-hua", "Hàng đã hứa"], ["/htx/nong-ho", "Nông hộ, luống"], ["/htx/tien", "Tiền chợ trả"]], coordinator: [["/dieu-phoi/tiep-thi", "Mời mua"], ["/dieu-phoi/gop-y", "Góp ý"], ["/dieu-phoi/so-sanh", "So sánh"], ["/dieu-phoi/thay-doi", "Thay đổi"]] };
 const Leave = () => <form action={leave} className="shrink-0"><button className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-[15px] font-medium whitespace-nowrap text-mo hover:text-muc"><LogOut className="size-4.5" aria-hidden="true" />{getDb().mode === "demo" ? "Đổi vai" : "Thoát"}</button></form>;
 
 /** Gia đình: trang mua hàng, menu ngang. Các vai làm việc: cột bên trái. Điện thoại: thanh dưới cho mọi vai. */
@@ -27,7 +27,7 @@ export async function Shell({ user, children }: { user: User; children: ReactNod
       <DemoBar />
       <header className="khong-in sticky top-0 z-30 border-b border-vien bg-white">
         <div className={`flex h-16 items-center gap-3 lg:gap-6 ${shop ? "khung" : "px-4 sm:px-6"}`}>
-          <Link href="/" aria-label="Chợ Luống, về trang chủ" className="shrink-0"><Logo /></Link>
+          <Link href="/" aria-label="Chợ Luống, về trang chủ" className="flex min-h-11 shrink-0 items-center"><Logo /></Link>
           {shop && <TopNav items={items} />}
           <Link href="/thong-bao" aria-label={unread ? `Thông báo, ${unread} tin mới` : "Thông báo"} className="relative ml-auto grid size-11 shrink-0 place-items-center rounded-lg text-mo hover:text-muc"><Bell className="size-5.5" aria-hidden="true" />{unread > 0 && <span className="absolute top-1 right-1 grid h-5 min-w-5 place-items-center rounded-full bg-ot px-1 text-xs font-bold text-white">{unread > 9 ? "9+" : unread}</span>}</Link>
           <Link href="/tai-khoan" className="flex min-h-11 items-center gap-2 text-[15px] font-medium hover:underline hover:underline-offset-4"><CircleUser className="size-5.5 shrink-0 text-mo" aria-hidden="true" /><span className="truncate max-sm:sr-only">{user.name}</span></Link><Leave />

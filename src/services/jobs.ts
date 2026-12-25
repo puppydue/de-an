@@ -2,7 +2,9 @@
 import type { Database } from "@/data/db";
 import { addDays, thuNgay, vnDate } from "@/domain/dates";
 import { notify, SYSTEM } from "./core";
+import { mailJob } from "./email";
 import { forecastAll } from "./farm";
+import { capOf, careFlows, clearStaleDrafts, inviteAuto } from "./marketing";
 import { proposeSowing } from "./planning";
 import { pushPending } from "./notices";
 import { prepareRescue } from "./rescue";
@@ -10,6 +12,7 @@ import { insertRound, lockAndMatch } from "./rounds";
 import { getSettings } from "./settings";
 import { ruleSuggestions } from "./suggest";
 import { loadSupply } from "./supply";
+import { weeklySummary } from "./summary";
 import { fetchWeather, type DayTemp } from "./weather";
 
 export const JOBS = {
@@ -32,13 +35,13 @@ export const JOBS = {
         if (await notify(w, now, { household_id: o.household_id, kind: "remind_pay", ref: o.id, title: "Sắp tới giờ khóa đơn", body: `${r.name} sẽ khóa trong 24 giờ tới. Đơn chưa được xác nhận tiền sẽ tự hủy.`, link: `/cho/don/${o.id}` })) pay++;
       for (const r of rounds.filter((x) => x.status === "matched" && x.deliver_on >= today && x.deliver_on <= addDays(today, 1))) for (const o of orders.filter((x) => x.round_id === r.id && ["matched", "harvesting", "delivering"].includes(x.status)))
         if (await notify(w, now, { household_id: o.household_id, kind: "remind_delivery", ref: o.id, title: `Rau giao ${thuNgay(r.deliver_on)}`, body: "Nhà mình nhớ có người nhận rau nhé.", link: `/cho/don/${o.id}` })) delivery++;
-      const s = await loadSupply(w), next = s.openRounds.find((r) => r.open_at <= t && r.lock_at > t);
-      if (next) {
-        const left = Object.fromEntries(s.pools.filter((p) => p.roundId === next.id).map((p) => [p.cropId, p.leftKg]));
+      const s = await loadSupply(w), next = s.openRounds.find((r) => r.open_at <= t && r.lock_at > t), settings = await getSettings(w);
+      if (next && settings.marketing.flows.dishes !== "off") {
+        const left = Object.fromEntries(s.pools.filter((p) => p.roundId === next.id).map((p) => [p.cropId, p.leftKg])), cap = await capOf(w, now, settings);
         for (const h of await w.list("households", { accepts_messages: true })) {
           if (orders.some((o) => o.household_id === h.id && o.round_id === next.id && o.status !== "cancelled")) continue;
           const names = await ruleSuggestions(w, today, h, left);
-          if (names.length && await notify(w, now, { household_id: h.id, kind: "dishes", ref: next.id, title: `Món cho tuần này: ${names[0]}`, body: `Rau hái ${thuNgay(next.harvest_on)} nấu được: ${names.join(", ")}.`, link: "/cho/mon" })) dishes++;
+          if (names.length && await inviteAuto(w, now, settings, cap, "dishes", { household_id: h.id, ref: next.id, title: `Món cho tuần này: ${names[0]}`, body: `Rau hái ${thuNgay(next.harvest_on)} nấu được: ${names.join(", ")}.`, link: "/cho/mon", why: h.tastes.length ? `Nhà mình khai thích ${h.tastes.join(", ")}` : "Nhà mình chưa đặt rau đợt này" })) dishes++;
         }
       }
       return { pay, delivery, dishes };
@@ -78,16 +81,29 @@ export const JOBS = {
   },
   /** Đẩy thông báo mới ra điện thoại của người đã bật. */
   "gui-thong-bao": async (db: Database) => pushPending(db),
-  /** Dọn phiên đã hết hạn. */
+  /** Chép thông báo sang email cho nhà đã xác nhận email, rồi gửi các thư đang chờ. */
+  "gui-email": async (db: Database) => mailJob(db),
+  /** Mỗi ngày: chào nhà mới, hỏi thăm nhà lâu chưa đặt, mời gói tuần, hỏi thăm sau khi nhận rau. */
+  "cham-soc": async (db: Database) => { const now = await db.now(); return db.write((w) => careFlows(w, now)); },
+  /** Đầu tuần: gửi mỗi HTX và điều phối bản tóm tắt tuần vừa qua. */
+  "tong-ket-tuan": async (db: Database) => weeklySummary(db),
+  /** Dọn phiên hết hạn, bản nháp cũ, thư và nhật ký AI để quá 90 ngày. */
   "don-dep": async (db: Database) => {
-    const t = (await db.now()).toISOString();
-    return db.write(async (w) => { const old = (await w.list("sessions")).filter((s) => s.expires_at < t); for (const s of old) await w.remove("sessions", s.id); return { sessions: old.length }; });
+    const now = await db.now(), t = now.toISOString(), old90 = new Date(now.getTime() - 90 * 86400000).toISOString();
+    return db.write(async (w) => {
+      const old = (await w.list("sessions")).filter((s) => s.expires_at < t);
+      for (const s of old) await w.remove("sessions", s.id);
+      for (const table of ["emails", "ai_calls"] as const) for (const x of await w.list(table)) if (x.created_at < old90) await w.remove(table, x.id);
+      return { sessions: old.length, drafts: await clearStaleDrafts(w, now) };
+    });
   },
 };
 /** Bản xem thử không có n8n: mỗi lần tua một ngày thì chạy luôn các việc của ngày đó. */
 export async function runDaily(db: Database) {
-  for (const job of ["khoa-don", "du-bao", "nhac-khach"] as const) await JOBS[job](db, null);
-  if (new Date(`${vnDate(await db.now())}T00:00:00Z`).getUTCDay() === 0) await JOBS["ke-hoach-gieo"](db);
+  for (const job of ["khoa-don", "du-bao", "nhac-khach", "cham-soc", "don-dep", "gui-email"] as const) await JOBS[job](db, null);
+  const day = new Date(`${vnDate(await db.now())}T00:00:00Z`).getUTCDay();
+  if (day === 0) await JOBS["ke-hoach-gieo"](db);
+  if (day === 1) await JOBS["tong-ket-tuan"](db);
 }
 export type JobName = keyof typeof JOBS;
 export const isJob = (s: string): s is JobName => Object.hasOwn(JOBS, s);

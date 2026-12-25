@@ -51,7 +51,7 @@ export async function pushPending(db: Database, send?: Send): Promise<{ notices:
   let sent = 0;
   for (const n of x.list.filter((y) => y.created_at > old)) {
     const to = new Set(x.users.filter((u) => mine(n, u)).map((u) => u.id));
-    for (const s of x.subs.filter((y) => to.has(y.user_id))) try { await send({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: n.title, body: n.body, link: n.link ?? "/thong-bao", tag: n.id })); sent++; }
+    for (const s of x.subs.filter((y) => to.has(y.user_id))) try { await send({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: n.title, body: n.body, link: n.marketing ? `/thong-bao/${n.id}` : n.link ?? "/thong-bao", tag: n.id })); sent++; }
     catch (e) { const code = (e as { statusCode?: number }).statusCode; if (code === 404 || code === 410) await db.write((w) => w.remove("push_subscriptions", s.id)); else console.warn("[THÔNG BÁO] không gửi được:", code ?? (e as Error).message); }
   }
   return { notices: x.list.length, sent };

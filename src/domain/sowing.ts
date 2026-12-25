@@ -1,9 +1,9 @@
 import { addDays, mondayOf, monthOf, ngay, soKg } from "./dates";
 
-export interface Demand { weeklyPlanKg: number; wholesaleKg: number; looseAverageKg: number; growingKg: number }
+export interface Demand { weeklyPlanKg: number; wholesaleKg: number; looseAverageKg: number; growingKg: number; /** Đơn lẻ từng đặt mà thiếu rau, trung bình một tuần. */ shortKg?: number }
 
 /** Mục 4.5: 60 kg nhu cầu, đang trồng 25, hao hụt 20% -> 43,75 kg. */
-export const needToSowKg = (d: Demand, lossRate: number) => Math.max(0, d.weeklyPlanKg + d.wholesaleKg + d.looseAverageKg - d.growingKg) / (1 - lossRate);
+export const needToSowKg = (d: Demand, lossRate: number) => Math.max(0, d.weeklyPlanKg + d.wholesaleKg + d.looseAverageKg + (d.shortKg ?? 0) - d.growingKg) / (1 - lossRate);
 /** Diện tích, làm tròn LÊN bội số của 5. 43,75 kg ÷ 1,5 kg/m² -> 30 m². */
 export const areaFor = (kg: number, yieldPerM2: number) => Math.ceil(kg / yieldPerM2 / 5 - 1e-9) * 5;
 
@@ -37,7 +37,7 @@ export function planSowing(input: { firstSowOn: string; weeks: number; lossRate:
 
     for (const { crop, harvestWeek, d, needKg, area } of jobs) {
       const base = { cropId: crop.id, sowOn, harvestWeek, needKg: Math.round(needKg * 100) / 100 };
-      const why = `Tuần ${ngay(harvestWeek)} cần ${soKg(d.weeklyPlanKg + d.wholesaleKg + d.looseAverageKg)} (gói tuần ${soKg(d.weeklyPlanKg)}, đơn sỉ ${soKg(d.wholesaleKg)}, đơn lẻ trung bình ${soKg(d.looseAverageKg)}), đang trồng ${soKg(d.growingKg)}; tính hao hụt ${Math.round(input.lossRate * 100)}% thì gieo ${area} m².`;
+      const why = `Tuần ${ngay(harvestWeek)} cần ${soKg(d.weeklyPlanKg + d.wholesaleKg + d.looseAverageKg + (d.shortKg ?? 0))} (gói tuần ${soKg(d.weeklyPlanKg)}, đơn sỉ ${soKg(d.wholesaleKg)}, đơn lẻ trung bình ${soKg(d.looseAverageKg)}${d.shortKg ? `, khách đặt mà thiếu rau ${soKg(d.shortKg)}` : ""}), đang trồng ${soKg(d.growingKg)}; tính hao hụt ${Math.round(input.lossRate * 100)}% thì gieo ${area} m².`;
       if (!inSeason(crop, sowOn)) {
         lines.push({ ...base, status: "excluded", plotId: null, farmerId: null, areaM2: area, reason: `${crop.name} trái mùa vào tháng ${monthOf(sowOn)}. ${why}` });
         continue;

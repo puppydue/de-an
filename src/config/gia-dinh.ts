@@ -6,10 +6,10 @@ import type { Crop } from "@/data/types";
 
 export const CROPS: Crop[] = [
   // Nhiệt nền và ngưỡng nhiệt (gdd) là giả định, chọn sao cho gần với cách đếm ngày.
-  { id: "cai-ngot", name: "Cải ngọt", family: "Họ Cải", days_min: 25, days_max: 30, base_temp: 8, gdd_min: 390, gdd_max: 475, yield_kg_m2: 1.5, sow_months: [1, 2, 3, 4, 8, 9, 10, 11, 12], price_per_kg: 22000, is_assumed: true, active: true, photo_id: null },
-  { id: "mong-toi", name: "Mồng tơi", family: "Họ Mồng tơi", days_min: 30, days_max: 38, base_temp: 12, gdd_min: 350, gdd_max: 445, yield_kg_m2: 1.8, sow_months: [2, 3, 4, 5, 6, 7, 8, 9, 10], price_per_kg: 20000, is_assumed: true, active: true, photo_id: null },
-  { id: "rau-den", name: "Rau dền", family: "Họ Dền", days_min: 25, days_max: 32, base_temp: 10, gdd_min: 340, gdd_max: 435, yield_kg_m2: 1.6, sow_months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], price_per_kg: 18000, is_assumed: true, active: true, photo_id: null },
-  { id: "rau-muong", name: "Rau muống", family: "Họ Bìm bìm", days_min: 25, days_max: 35, base_temp: 12, gdd_min: 290, gdd_max: 410, yield_kg_m2: 2, sow_months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], price_per_kg: 16000, is_assumed: true, active: true, photo_id: null },
+  { id: "cai-ngot", name: "Cải ngọt", family: "Họ Cải", days_min: 25, days_max: 30, base_temp: 8, gdd_min: 390, gdd_max: 475, yield_kg_m2: 1.5, sow_months: [1, 2, 3, 4, 8, 9, 10, 11, 12], price_per_kg: 22000, is_assumed: true, active: true, photo_id: null, aliases: ["cải ngọt", "rau cải ngọt", "cải ngọt bông", "cải xanh ngọt", "cải"] },
+  { id: "mong-toi", name: "Mồng tơi", family: "Họ Mồng tơi", days_min: 30, days_max: 38, base_temp: 12, gdd_min: 350, gdd_max: 445, yield_kg_m2: 1.8, sow_months: [2, 3, 4, 5, 6, 7, 8, 9, 10], price_per_kg: 20000, is_assumed: true, active: true, photo_id: null, aliases: ["mồng tơi", "mùng tơi", "rau mồng tơi", "rau mùng tơi", "mông tơi"] },
+  { id: "rau-den", name: "Rau dền", family: "Họ Dền", days_min: 25, days_max: 32, base_temp: 10, gdd_min: 340, gdd_max: 435, yield_kg_m2: 1.6, sow_months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], price_per_kg: 18000, is_assumed: true, active: true, photo_id: null, aliases: ["dền", "dền đỏ", "dền cơm", "dền tía", "rau dền đỏ", "rau dền cơm"] },
+  { id: "rau-muong", name: "Rau muống", family: "Họ Bìm bìm", days_min: 25, days_max: 35, base_temp: 12, gdd_min: 290, gdd_max: 410, yield_kg_m2: 2, sow_months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], price_per_kg: 16000, is_assumed: true, active: true, photo_id: null, aliases: ["muống", "rau muống hạt", "rau muống nước", "muống hạt"] },
 ];
 
 export const GIA_DINH = {
@@ -39,4 +39,35 @@ export const GIA_DINH = {
   weatherAt: { lat: 16.05, lon: 108.2 },
   /** Số bản sao lưu giữ lại trên máy. */
   backupsKept: 14,
+
+  // ----- Mời người mua -----
+  /** Một nhà nhận tối đa bấy nhiêu tin mời mua mỗi ngày và mỗi 7 ngày, tính chung mọi loại tin. */
+  marketingPerDay: 1, marketingPerWeek: 3,
+  /** Chỉ gửi tin mời mua từ 8 tới 21 giờ. */
+  marketingHours: [8, 21],
+  /** Số email gửi đi tối đa mỗi ngày. Gmail cá nhân giới hạn khoảng 500. */
+  emailsPerDay: 300,
+  /** Xem lại đơn trong bấy nhiêu ngày để biết nhà nào hay mua một loại rau. */
+  fitDays: 56,
+  /** Từ bấy nhiêu điểm trở lên mới coi là "hợp" để mời (thang 100). */
+  fitScore: 25,
+  /** Nhà quen lâu bấy nhiêu ngày chưa đặt thì hỏi thăm. */
+  winbackDays: 21,
+  /** Đặt từ 3 đơn trong 35 ngày thì mời dùng gói tuần. */
+  planAfterOrders: 3, planWithinDays: 35,
+  /** Từ lúc bấm vào tin, đặt hàng trong bấy nhiêu ngày thì tính là đơn nhờ tin đó. */
+  orderAfterClickDays: 3,
+
+  // ----- Rau dễ hỏng (HTX khai lại cho đúng) -----
+  keepDays: 3, deliverHours: 24,
+
+  // ----- Thời tiết: ngưỡng cảnh báo -----
+  heavyRainMm: 50, coldTmin: 17, hotTmax: 36,
+
+  // ----- Sổ cũ -----
+  /** Cần ít nhất bấy nhiêu lứa cũ mới đề xuất chỉnh số ngày; giữ lại phần này để kiểm tra. */
+  calibrateMinRows: 8, calibrateHoldout: 0.3,
+
+  // ----- Mục tiêu trong "Chốt đề tài", mục 13. Chỉnh sau khảo sát tháng 1. -----
+  targets: { onTime: 0.8, forecast: 0.7, suggested: 0.3, reorder: 0.4 },
 } as const;

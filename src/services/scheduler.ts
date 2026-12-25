@@ -14,7 +14,9 @@ export const PLANS: Plan[] = [
   { job: "don-dep", from: 3, to: 24, run: (db) => JOBS["don-dep"](db) },
   { job: "du-bao", from: 5, to: 24, run: (db) => JOBS["du-bao"](db, null) },
   { job: "mo-dot", from: 7, to: 24, run: (db) => JOBS["mo-dot"](db) },
+  { job: "tong-ket-tuan", from: 7, to: 24, weekday: 1, run: (db) => JOBS["tong-ket-tuan"](db) },
   { job: "nhac-khach", from: 8, to: 21, run: (db) => JOBS["nhac-khach"](db) },
+  { job: "cham-soc", from: 9, to: 21, run: (db) => JOBS["cham-soc"](db) },
   { job: "ke-hoach-gieo", from: 6, to: 24, weekday: 0, run: (db) => JOBS["ke-hoach-gieo"](db) },
 ];
 const RETRY = 30 * 60000;
@@ -50,6 +52,7 @@ export async function tick(db: Database, dir: string): Promise<string[]> {
     if (id) await step(p.job, () => p.run(db, dir), id);
   }
   await step("gui-thong-bao", () => JOBS["gui-thong-bao"](db), null);
+  await step("gui-email", () => JOBS["gui-email"](db), null);
   return did;
 }
 /** Bật đồng hồ. Lần sau chỉ chạy khi lần trước đã xong. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { chooseDishes, draftFromVoice } from "@/ai";
-import { CAU_NOI, HO_MAU, NGAY_GOC, RAU_MAU } from "@/ai/bo-cham";
+import { CAU_KHO, CAU_NOI, HO_MAU, NGAY_GOC, RAU_MAU } from "@/ai/bo-cham";
 import type { AiProvider } from "@/ai/provider";
 import { CROPS } from "@/config/gia-dinh";
 import { DISHES, DISH_INGREDIENTS } from "@/data/seed-dishes";
@@ -39,6 +39,7 @@ describe("mục 5 gợi ý món", () => {
 
 describe("ghi sổ bằng giọng nói", () => {
   it.each(CAU_NOI)("$cau", async ({ cau, dung }) => expect((await draftFromVoice(null, cau, NGAY_GOC, CROPS)).draft).toMatchObject(dung));
+  it.each(CAU_KHO)("câu khó: $cau", async ({ cau, dung }) => expect((await draftFromVoice(null, cau, NGAY_GOC, CROPS)).draft).toMatchObject(dung));
   it("đổi số chữ thành số", () => { expect(digits("hai mươi lăm ký")).toBe("25 ký"); expect(digits("mười hai cân")).toBe("12 cân"); expect(digits("luống ba, năm nay")).toBe("luống 3, năm nay"); });
   it("kết quả AI vẫn bị kiểm lại; không đoán tên thuốc", async () => {
     const bad = { kind: "spray", crop_id: "khoai", plot_number: -1, area_m2: null, kg: 1e9, pesticide: null, quarantine_days: 500, on: "2030-01-01", note: null };

@@ -31,10 +31,10 @@ export async function audit(w: Writer, now: Date, actor: Actor, e: Pick<AuditLog
   await w.insert("audit_logs", { id: `NKH-${now.getTime().toString(36)}-${String(++auditSeq % 1e6).padStart(6, "0")}-${newId("X").slice(2, 6)}`, at: now.toISOString(), actor_id: actor.id, actor_name: actorName(actor), cooperative_id: e.cooperative_id ?? null, entity: e.entity, entity_id: e.entity_id, action: e.action, reason: e.reason, kg_before: e.kg_before ?? null, kg_after: e.kg_after ?? null });
 }
 /** Tạo thông báo trong ứng dụng, không gửi trùng cùng một việc. */
-export async function notify(w: Writer, now: Date, n: Pick<Notice, "kind" | "ref" | "title" | "body"> & { household_id?: string; cooperative_id?: string; farmer_id?: string; for_role?: "coordinator"; link?: string; status?: Notice["status"] }): Promise<boolean> {
+export async function notify(w: Writer, now: Date, n: Pick<Notice, "kind" | "ref" | "title" | "body"> & { household_id?: string; cooperative_id?: string; farmer_id?: string; for_role?: "coordinator"; link?: string; status?: Notice["status"]; marketing?: boolean; why?: string }): Promise<boolean> {
   const to = { household_id: n.household_id ?? null, cooperative_id: n.cooperative_id ?? null, farmer_id: n.farmer_id ?? null, for_role: n.for_role ?? null };
   if ((await w.list("notices", { kind: n.kind, ref: n.ref, ...to })).length) return false;
-  await w.insert("notices", { id: newId("TB"), ...to, kind: n.kind, ref: n.ref, title: n.title, body: n.body, status: n.status ?? "sent", link: n.link ?? null, read_at: null, pushed_at: null, created_at: now.toISOString() });
+  await w.insert("notices", { id: newId("TB"), ...to, kind: n.kind, ref: n.ref, title: n.title, body: n.body, status: n.status ?? "sent", link: n.link ?? null, read_at: null, pushed_at: null, marketing: n.marketing ?? false, why: n.why ?? null, clicked_at: null, mailed_at: null, created_at: now.toISOString() });
   return true;
 }
 export async function must<T>(p: Promise<T | null>, what: string): Promise<T> { return (await p) ?? fail(`Không tìm thấy ${what}.`); }

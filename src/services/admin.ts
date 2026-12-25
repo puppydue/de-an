@@ -16,9 +16,9 @@ async function freeSlug(w: Writer, table: "crops" | "dishes", name: string) { co
 /** Quản lý chỉ đụng HTX mình; điều phối đụng được mọi HTX. */
 const coopOf = (user: User, wanted: string) => { requireRole(user, "coordinator", "manager"); return user.role === "manager" ? user.cooperative_id! : wanted; };
 
-export async function saveCoop(db: Database, user: User, i: { id: string; name: string; address: string; gather: string; phone: string; reservePercent: number; lossPercent: number }) {
+export async function saveCoop(db: Database, user: User, i: { id: string; name: string; address: string; gather: string; phone: string; reservePercent: number; lossPercent: number; certificate: string }) {
   const id = coopOf(user, i.id), now = await db.now(), reserve = range(i.reservePercent, 0, 60, "Phần dự phòng") / 100, loss = range(i.lossPercent, 0, 60, "Phần hao hụt") / 100;
-  const row = { name: text(i.name, 80, "tên HTX"), address: text(i.address, 200, "địa chỉ"), gather_point: text(i.gather, 120, "điểm gom rau"), phone: i.phone.trim() ? cleanPhone(i.phone) : null, reserve_rate: reserve, loss_rate: loss };
+  const row = { name: text(i.name, 80, "tên HTX"), address: text(i.address, 200, "địa chỉ"), gather_point: text(i.gather, 120, "điểm gom rau"), phone: i.phone.trim() ? cleanPhone(i.phone) : null, reserve_rate: reserve, loss_rate: loss, certificate: i.certificate.trim().slice(0, 120) || null };
   return db.write(async (w) => {
     if (!id) {
       requireRole(user, "coordinator");
@@ -85,7 +85,7 @@ export async function saveCrop(db: Database, user: User, i: Omit<Crop, "photo_id
   if (!months.length) fail("Hãy chọn tháng gieo được.");
   const row = {
     name: text(i.name, 60, "tên rau"), family: text(i.family, 60, "họ cây"), days_min: Math.round(range(i.days_min, 5, 200, "Số ngày ngắn nhất")), days_max: Math.round(range(i.days_max, i.days_min, 250, "Số ngày dài nhất")), base_temp: range(i.base_temp, 0, 25, "Nhiệt độ gốc"),
-    gdd_min: range(i.gdd_min, 1, 5000, "Tổng nhiệt thấp"), gdd_max: range(i.gdd_max, i.gdd_min, 6000, "Tổng nhiệt cao"), yield_kg_m2: range(i.yield_kg_m2, 0.1, 20, "Năng suất"), sow_months: months, price_per_kg: Math.round(range(i.price_per_kg, 1000, 1_000_000, "Giá")), is_assumed: i.is_assumed, active: i.active,
+    gdd_min: range(i.gdd_min, 1, 5000, "Tổng nhiệt thấp"), gdd_max: range(i.gdd_max, i.gdd_min, 6000, "Tổng nhiệt cao"), yield_kg_m2: range(i.yield_kg_m2, 0.1, 20, "Năng suất"), sow_months: months, price_per_kg: Math.round(range(i.price_per_kg, 1000, 1_000_000, "Giá")), is_assumed: i.is_assumed, active: i.active, aliases: list(i.aliases),
   };
   return db.write(async (w) => {
     const old = i.id ? await must(w.get("crops", i.id), "loại rau") : null, id = old?.id ?? (await freeSlug(w, "crops", row.name));

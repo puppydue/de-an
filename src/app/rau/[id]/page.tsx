@@ -29,7 +29,7 @@ export default async function Page({ params }: P) {
       <nav aria-label="Đường dẫn" className="flex items-center gap-1 text-[15px] text-mo"><Link href={guest ? "/rau" : "/cho"} className="lien-nho">{guest ? "Rau tuần này" : "Chợ"}</Link><ChevronRight className="size-4" aria-hidden="true" /><span>{c.name}</span></nav>
       <div className="mt-2 grid gap-7 lg:grid-cols-[1.15fr_1fr] lg:gap-14"><BoAnh list={photos} />
         <div><div className="flex flex-wrap items-center gap-2">{tag && <span className={`chip ${tag[1] || "bg-white"}`}>{tag[0]}</span>}{story.beds.length > 0 && <a href="#so-lua" className="chip bg-white transition-colors hover:bg-non">{clear === story.beds.length ? "Không lứa nào còn cách ly" : `${story.beds.length - clear} lứa đang cách ly`}</a>}</div>
-          <h1 className="mt-3 text-[clamp(2.7rem,1.8rem+3.6vw,4.8rem)] leading-[.95] font-black">{c.name}</h1>
+          <h1 className="mt-3 text-[clamp(2.7rem,1.8rem+3.6vw,4.8rem)] leading-[1.08] font-black">{c.name}</h1>
           <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">{story.rating ? <a href="#danh-gia" className="lien flex min-h-11 items-center gap-1"><Sao mean={story.rating.mean} /><span>({story.rating.n} đánh giá)</span></a> : <span className="text-mo">Chưa có đánh giá</span>}{story.homes > 0 && <span className="text-mo">{story.homes} nhà đã nhận{story.again > 0 ? `, ${story.again} nhà mua lại` : ""}</span>}</p>
           <p className="mt-2 mb-5 text-3xl font-bold tabular-nums">{tien(c.price)}<span className="text-lg font-normal text-mo">/kg</span></p>
           <MuaRau name={c.name} rounds={hang} fav={!!home?.favorites.includes(id)} guest={guest} />

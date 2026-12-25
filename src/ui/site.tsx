@@ -25,7 +25,7 @@ export async function Site({ children, noi }: { children: ReactNode; /** Đầu 
         <div className="khung flex h-16 items-center gap-6 max-sm:gap-3">
           <Link href="/" aria-label="Chợ Luống, về trang chủ" className="flex min-h-11 shrink-0 items-center"><Logo /></Link>
           <TopNav items={menu} />
-          <span className="ml-auto" />{shop && <GioNut hang={hang} canOrder={!!u} />}<Link href={u ? go : "/dang-nhap"} className="nut -ml-3 rounded-full px-4 text-[15px] whitespace-nowrap sm:-ml-1" style={{ minHeight: 44 }}>{label}</Link>
+          <span className="ml-auto" />{shop && <GioNut hang={hang} canOrder={!!u} />}<Link href={u ? go : "/dang-nhap"} className="nut -ml-1 rounded-full px-4 text-[15px] whitespace-nowrap sm:-ml-1" style={{ minHeight: 44 }}>{label}</Link>
           <details className="group relative lg:hidden"><summary aria-label="Mở menu" className="grid size-11 list-none place-items-center rounded-lg [&::-webkit-details-marker]:hidden"><Menu className="size-6" aria-hidden="true" /></summary>
             <ul className="absolute top-13 right-0 text-muc w-64 rounded-2xl border border-vien bg-white p-2 shadow-xl">{menu.map(([h, l]) => <li key={h}><a href={h} className="flex min-h-12 items-center rounded-lg px-3 font-medium hover:bg-nen">{l}</a></li>)}</ul></details>
         </div>

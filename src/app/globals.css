@@ -59,7 +59,7 @@
   .so { font-variant-numeric: tabular-nums; text-align: right; }
 }
 @layer components {
-  .tieu-de { font-size: clamp(2.2rem, 1.4rem + 3.2vw, 4.4rem); line-height: 1; letter-spacing: -.03em; }
+  .tieu-de { font-size: clamp(2.2rem, 1.4rem + 3.2vw, 4.4rem); line-height: 1.1; letter-spacing: -.03em; }
   .nut-ma { background: var(--color-ma); color: var(--color-rung); } .nut-ma:hover:not(:disabled) { background: #d6ee6b; }
   .nut-mo { background: #ffffff1f; color: #fff; } .nut-mo:hover:not(:disabled) { background: #ffffff33; }
   .nut:active:not(:disabled) { transform: scale(.97); } .nhun { transition: transform .2s cubic-bezier(.3,1.6,.5,1), background-color .2s; } .nhun:active { transform: scale(.88); }

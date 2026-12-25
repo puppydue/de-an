@@ -44,6 +44,7 @@ Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
 - 218 kiểm thử đạt, trên bản xem thử và PostgreSQL trong ứng dụng. Phần nghiệp vụ chạy lại trên PostgreSQL 16 cài riêng: 79 đạt.
 - Email: gửi qua một máy chủ thư chạy ngay trên máy, từ đăng ký, xác nhận, nhận thư, tới ngừng nhận.
 - AI: gọi tới một máy chủ AI giả, trả lời tốt và bảy kiểu hỏng (quá tải, sai khóa, từ chối, treo, sai khuôn…). Lần nào hỏng web cũng dùng câu mẫu.
+- Thời tiết: đã lấy thật từ Open-Meteo ngày 25/12/2026, có nhiệt độ các ngày qua và 7 ngày tới ở Đà Nẵng.
 - Giao diện: 55 trang trên điện thoại và máy tính ở bản xem thử: không tràn, không ảnh hỏng, không lỗi tương phản.
 - Trình duyệt thật, bản xem thử: đủ 10 bước.
 - Trình duyệt thật, bản chạy thật: từ web trống, thiết lập, ghi sổ lúc mất mạng, đặt, báo tiền giả lập, khóa, tắt mở lại, hái, giao, góp ý, hoàn tiền, trả HTX, quên mật khẩu, xóa tài khoản, nạp lại sao lưu. Không có lỗi trình duyệt, không tràn ngang trên điện thoại.
@@ -56,7 +57,8 @@ Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
 - AI thật: chất lượng, giá, tốc độ.
 - Email thật qua Gmail: có vào Thư rác không, có bị giới hạn không.
 - n8n thật: mẫu trong `docs/n8n` chưa nhập thử.
-- Open-Meteo thật (mới thử bằng câu trả lời mẫu).
+- Ngưỡng mưa lớn, nóng, lạnh có hợp với rau ở Đà Nẵng không (đang giả định).
+- Ảnh riêng cho 14 món mới: chưa có, đang dùng ảnh loại rau. Tải ảnh lên ở Quản lý → Kho món.
 - Điện thoại thật: thông báo đẩy, cài lên màn hình chính, micro, quét mã bằng máy ảnh.
 - Nhiều người dùng cùng lúc trong thời gian dài.
 - Người dùng thật: chưa có nông dân hay gia đình nào thử.

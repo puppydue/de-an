@@ -36,6 +36,22 @@ npm run chay-that
 
 Web ở <http://localhost:3000>. Đừng đóng cửa sổ lệnh, đóng là web tắt.
 
+## Đã có web, muốn lấy bản mới
+
+Tắt web bằng **Ctrl + C**. Mở thư mục `de-an` trong VS Code, chạy lần lượt:
+
+```bash
+git pull
+```
+
+```bash
+npm install
+```
+
+```bash
+npm run xem-thu
+```
+
 ## Lần đầu chạy bản thật
 
 1. Cửa sổ lệnh in **mã thiết lập 6 số**. Gõ mã đó trên web, tạo tài khoản điều phối của bạn.
@@ -79,6 +95,7 @@ Dữ liệu thật nằm trong thư mục `.data`. **Đừng xóa, đừng gửi
 - [Công nghệ và phương pháp](docs/CONG_NGHE_VA_PHUONG_PHAP.md): làm bằng gì, công thức, AI, kiểm thử
 - [Tổng quan mã nguồn](docs/TONG_QUAN_MA_NGUON.md): tệp nào làm gì, lỗi ở đâu sửa ở đó. Gửi kèm khi nhờ AI sửa
 - [Đối chiếu với bản Chốt đề tài](docs/DOI_CHIEU_DE_TAI.md): mục nào đã có, mục nào còn chờ bạn
+- [Thiết kế giao diện](docs/THIET_KE_GIAO_DIEN.md): web học từ đâu, nét riêng là gì
 - [Giải thích để bảo vệ](docs/GIAI_THICH.md)
 - [Đưa lên mạng](docs/DUA_LEN_MANG.md)
 - [Chỗ cần bạn quyết định](docs/CAN_HOI.md)

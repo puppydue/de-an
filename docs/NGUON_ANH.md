@@ -45,6 +45,18 @@ Cách thay: chép ảnh ngang, rộng chừng 1000 điểm vào `public/anh/`, �
 
 Nằm ở `public/anh-app/`. Đây là ảnh chụp chính web này, dữ liệu mẫu giả định. Sửa giao diện xong thì chụp lại: mở bản xem thử vừa bấm **Đặt lại**, rồi chạy `node tests/trinh-duyet/chup-man-hinh.cjs` (cần có Playwright).
 
+Ảnh trong sách hướng dẫn (`docs/anh-huong-dan/`) chụp lại bằng `node tests/trinh-duyet/chup-huong-dan.cjs`.
+
+## Vườn 3D
+
+Nằm ở `public/vuon/`.
+
+| Tệp | Là gì | Làm từ |
+| --- | --- | --- |
+| `la.webp` | Bốn chiếc lá | Cắt từ ảnh `vuon` (cải), `mong-toi`, `rau-den` ở bảng trên. Lá rau muống là lá mồng tơi đổi màu |
+| `dat.webp` | Mặt đất | Máy tự vẽ bằng công thức, không lấy từ ảnh nào |
+| `canh-0` tới `canh-5.webp` | Ảnh chờ và ảnh thay thế | Chụp từ chính mảnh vườn |
+
 ## Tem rau và logo chứng nhận
 
 - Tem ở trang chủ là tem **ví dụ**, dựng bằng code, đặt lên ảnh bó rau muống thật.

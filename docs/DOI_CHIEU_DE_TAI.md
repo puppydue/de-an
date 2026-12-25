@@ -1,6 +1,6 @@
 # Đối chiếu với bản "Chốt đề tài"
 
-Cập nhật 25/12/2026. Mỗi mục trong bản chốt, web đã có chưa, xem ở đâu.
+Cập nhật 26/12/2026. Mỗi mục trong bản chốt, web đã có chưa, xem ở đâu.
 
 - **Có**: phần mềm làm được, đã chạy thử trên máy.
 - **Việc của người**: phần mềm không làm thay được.
@@ -87,6 +87,7 @@ HTX mới gửi đăng ký ở `/hop-tac-xa/dang-ky`: vùng trồng, chứng nh�
 | Kho 30–40 món | Có 34 món (giả định). Món chưa có ảnh riêng thì hiện ảnh loại rau, có ghi rõ |
 | Ẩn danh | Tệp CSV dùng mã, không có tên khách. Bản sao lưu thì **có** tên và số điện thoại |
 | Next.js | Có |
+| Website giới thiệu có vườn 3D | Thêm theo yêu cầu, bản chốt không có. Xem `THIET_KE_GIAO_DIEN.md` |
 | Python cho dự báo, chia đơn | **Khác bản chốt.** Viết bằng TypeScript, cùng ngôn ngữ với web. Lý do: chỉ chạy một chương trình, và chia đơn phải nằm chung một lần ghi dữ liệu với đơn hàng |
 | Supabase | **Khác bản chốt.** Dùng PostgreSQL, loại mà Supabase dùng. Mặc định có sẵn trong web; muốn dùng Supabase thì khai địa chỉ. Chưa thử trên Supabase thật |
 | n8n | **Khác bản chốt.** Web tự chạy việc theo giờ. Vẫn có mẫu ở `docs/n8n/`, chưa thử trên n8n thật |

@@ -34,7 +34,30 @@ Hai tệp `.bat` chưa được chạy thử trên máy Windows. Lỗi thì ch�
 5. **Hợp tác xã, nông hộ, luống**: thêm HTX, nông hộ, luống.
 6. **Người dùng, mật khẩu**: tạo tài khoản quản lý HTX. Mật khẩu tạm **chỉ hiện một lần**, chép lại ngay.
 
+### Dạo một vòng website
+
+Phần này ai cũng xem được, không cần đăng nhập.
+
 ![Trang chủ](anh-huong-dan/trang-chu.jpg)
+
+**Trang chủ:** cuộn chậm xuống để xem một vụ rau, từ gieo tới hái. Biển tre ghi số kg còn đặt được. Bấm **Xem rau** ở góc dưới để bỏ qua phần này.
+
+![Cảnh cách ly thuốc](anh-huong-dan/trang-chu-cach-ly.jpg)
+
+| Trang | Xem gì |
+| --- | --- |
+| **Rau tuần này** | Rau đang nhận đặt, giờ khóa đơn, tháng nào gieo rau gì |
+| **Nấu gì** | 34 món. Kéo ngang dải ảnh, hoặc lọc theo loại rau, gõ tên món |
+| **Cách hoạt động** | Đường đi của bó rau, màn hình của từng vai, câu hỏi thường gặp |
+| **Hợp tác xã** | Lợi ích cho HTX, các HTX trên chợ, cách đọc giấy chứng nhận |
+
+![Rau tuần này](anh-huong-dan/web-rau.jpg)
+
+![Nấu gì](anh-huong-dan/web-nau-gi.jpg)
+
+![Hợp tác xã](anh-huong-dan/web-hop-tac-xa.jpg)
+
+Thấy vườn giật hoặc chóng mặt thì bật **Giảm chuyển động** trong cài đặt máy. Vườn sẽ đứng yên.
 
 ## 2. Gia đình
 
@@ -283,7 +306,7 @@ Mở `XEM_THU.bat`. Trước khi bắt đầu, bấm **Đặt lại** ở thanh 
 
 | Phút | Vai | Làm | Nói |
 | --- | --- | --- | --- |
-| 0–1 | Người lạ | Mở **Cách hoạt động**, chọn "Phun lại gần ngày hái" | Chưa hết cách ly thuốc thì không hái được |
+| 0–1 | Người lạ | Cuộn trang chủ từ đầu tới cảnh **Hái**, dừng ở cảnh dây đỏ | Đây là một vụ rau. Chưa hết cách ly thuốc thì không hái được |
 | 1–3 | Nông hộ | Nói một câu để ghi; mở **Bản tin** | Bà con chỉ bấm hoặc nói. Mỗi số đều ghi nguồn |
 | 3–5 | Gia đình | Thực đơn cả tuần → cho rau vào giỏ → đặt trước → mở mã chuyển khoản | Từ khẩu vị ra thực đơn, ra số kg rau |
 | 5–6 | Điều phối | Bấm **Đã nhận tiền** → **Khóa đợt và khớp đơn** | Đọc một câu lý do chia đơn |
@@ -334,6 +357,8 @@ Thư mục `.data` chứa dữ liệu thật. **Đừng xóa, đừng gửi cho 
 | iPhone không có nút bật thông báo | Thêm web vào màn hình chính, rồi mở từ đó |
 | Khách không nhận email | Email chưa xác nhận, hoặc thư vào mục Thư rác |
 | Không gửi được lời mời | Ngoài 8–21 giờ, hoặc nhà đó đã nhận đủ tin |
+| Trang chủ hiện ảnh đứng yên, không có vườn chuyển động | Máy đang tắt hiệu ứng, hoặc trình duyệt tắt tăng tốc đồ họa. Web vẫn dùng bình thường |
+| Vừa `git pull` xong thì báo thiếu thư viện | Chạy `npm install` rồi mở lại |
 | Trang báo có lỗi | Chụp trang và cửa sổ lệnh. **Che số điện thoại, khóa** rồi mới gửi |
 
 Tìm lỗi trong code: [Tổng quan mã nguồn](TONG_QUAN_MA_NGUON.md), mục 9.

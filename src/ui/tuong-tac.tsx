@@ -1,13 +1,11 @@
 "use client";
-/** Các khối tương tác của website: đếm giờ khóa đơn, chuyện một giỏ rau, chọn món. */
+/** Các khối tương tác của website: đếm giờ khóa đơn, chọn món. */
 import { ArrowRight, Shuffle } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
-import type { ManHinh } from "@/config/man-hinh";
+import { useEffect, useRef, useState } from "react";
 import { hoaDau } from "@/domain/dates";
 import { ACT_LABEL, type Act } from "@/domain/recipe";
 import { SoNguoi } from "./bep";
-import { DienThoai } from "./dien-thoai";
 import { DiaMon } from "./luong";
 import { Photo } from "./photo";
 
@@ -18,30 +16,6 @@ export function DemGio({ until, now }: { until: string; now: number }) {
   const s = Math.max(0, Math.floor((Date.parse(until) - t) / 1000)), parts: [number, string][] = [[Math.floor(s / 86400), "ngày"], [Math.floor(s / 3600) % 24, "giờ"], [Math.floor(s / 60) % 60, "phút"], [s % 60, "giây"]];
   return <div className="grid grid-cols-4 gap-1.5" role="timer" aria-label="Còn lại tới giờ khóa đơn">{parts.map(([n, l]) => <span key={l} className="rounded-xl bg-rung py-2 text-center text-white"><b key={n} className="so-lat block text-2xl leading-none tabular-nums">{String(n).padStart(2, "0")}</b><span className="mt-1 block text-xs text-white/80">{l}</span></span>)}</div>;
 }
-/** Thẻ treo bằng dây, nghiêng theo con trỏ. */
-export function TheTreo({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  const move = (e: PointerEvent<HTMLDivElement>) => { if (e.pointerType !== "mouse") return; const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty("--nx", String((e.clientX - r.left) / r.width - 0.5)); e.currentTarget.style.setProperty("--ny", String((e.clientY - r.top) / r.height - 0.5)); };
-  return <div className={`the-treo ${className}`} onPointerMove={move} onPointerLeave={(e) => { e.currentTarget.style.setProperty("--nx", "0"); e.currentTarget.style.setProperty("--ny", "0"); }}><div className="the-treo-trong">{children}</div></div>;
-}
-
-const CHUYEN: { photo: string; screen: ManHinh; title: string; text: string }[] = [
-  { photo: "cay-con", screen: "ghi-so", title: "Gieo xuống luống", text: "Nông hộ ghi ngày gieo vào sổ trên điện thoại. Từ ngày đó, máy tính được khi nào hái." },
-  { photo: "vuon", screen: "soi-lua", title: "Rau lớn, chợ báo trước", text: "Bạn thấy loại nào sắp hái, còn bao nhiêu kg. Phun thuốc lúc nào, cách ly mấy ngày đều phải ghi lại." },
-  { photo: "cho", screen: "cho", title: "Bạn đặt khi rau còn trên luống", text: "Chọn theo rau, theo món, hoặc xếp thực đơn cho cả tuần. Trước giờ khóa đơn, đổi ý thì hủy miễn phí." },
-  { photo: "hai", screen: "phieu", title: "Có người đặt rồi mới hái", text: "Hợp tác xã nhận phiếu, hái đúng số đã đặt. Chưa hết ngày cách ly thuốc thì không được hái." },
-  { photo: "bo-rau", screen: "don", title: "Rau tới nhà", text: "Đơn ghi rõ rau đang ở bước nào. Rau dập, thiếu cân thì chụp ảnh báo ngay trong đơn." },
-];
-export function ChuyenGioRau() {
-  const [on, setOn] = useState(0), list = useRef<HTMLOListElement>(null);
-  useEffect(() => { const o = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) setOn(Number((e.target as HTMLElement).dataset.i)); }, { rootMargin: "-48% 0px -48% 0px" }); list.current?.querySelectorAll("li").forEach((l) => o.observe(l)); return () => o.disconnect(); }, []);
-  return (
-    <div className="khung grid lg:grid-cols-2 lg:gap-20">
-      <div className="hidden lg:block"><div className="sticky top-24 h-[calc(100dvh-8rem)] max-h-[740px] overflow-clip rounded-[2.5rem]">{CHUYEN.map((c, i) => <Photo key={c.photo} id={c.photo} decorative className={`anh-chuyen !absolute inset-0 ${i <= on ? "mo" : ""}`} sizes="620px" />)}<span className="absolute inset-0 bg-[#06200f]/30" />{CHUYEN.map((c, i) => <span key={c.screen} className={`canh-buoc absolute inset-0 ${i === on ? "dang" : ""}`}><DienThoai id={c.screen} decorative className="absolute top-1/2 left-1/2 w-[min(290px,36vh)]" /></span>)}<ol aria-hidden="true" className="absolute top-1/2 right-6 grid -translate-y-1/2 gap-2.5">{CHUYEN.map((c, i) => <li key={c.title} className={`w-2 rounded-full transition-all duration-500 ${i === on ? "h-9 bg-ma" : "h-2 bg-white/60"}`} />)}</ol></div></div>
-      <ol ref={list} className="grid gap-14 lg:gap-0">{CHUYEN.map((c, i) => <li key={c.title} data-i={i} className={`transition-opacity duration-500 lg:flex lg:min-h-[78vh] lg:flex-col lg:justify-center ${i === on ? "" : "lg:opacity-65"}`}><div className="hien relative mb-6 grid h-[500px] place-items-center overflow-clip rounded-3xl lg:hidden"><Photo id={c.photo} decorative className="!absolute inset-0 size-full" sizes="100vw" /><span className="absolute inset-0 bg-[#06200f]/30" /><DienThoai id={c.screen} className="w-[215px]" /></div><p className="mb-2 text-white/80 tabular-nums">Bước {i + 1} trên {CHUYEN.length}</p><h3 className="font-dau text-3xl font-extrabold lg:text-5xl">{c.title}</h3><p className="mt-3 max-w-md text-lg text-white/85 lg:text-xl">{c.text}</p></li>)}</ol>
-    </div>
-  );
-}
-
 export interface MonChon { id: string; name: string; intro: string; photo: string | null; hasPhoto: boolean; crop: string; cropName: string; grams: number; price: number; tags: string[]; minutes: number; acts: Act[] }
 const KIEU = ["canh", "xào", "luộc", "lẩu", "gỏi", "chay"];
 /** Hôm nay nấu gì: lọc theo kiểu, bốc món, xem các bước, đổi số người. */

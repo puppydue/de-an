@@ -1,6 +1,6 @@
 # Công nghệ và phương pháp
 
-Hệ thống Chợ Luống làm bằng gì, tính toán ra sao, vì sao chọn vậy. Cập nhật 25/12/2026.
+Hệ thống Chợ Luống làm bằng gì, tính toán ra sao, vì sao chọn vậy. Cập nhật 26/12/2026.
 
 Cách dùng từng màn hình: [Hướng dẫn sử dụng](HUONG_DAN_SU_DUNG.md). Từng tệp code: [Tổng quan mã nguồn](TONG_QUAN_MA_NGUON.md).
 
@@ -50,8 +50,10 @@ flowchart LR
 | Khung web | Next.js 16.5 | Trang, xử lý nút bấm, API | Giao diện và máy chủ nằm chung một dự án |
 | Giao diện | React 19.3 | Các thành phần trên trang | Dùng lại được: nút, biểu mẫu, thẻ rau |
 | Kiểu dáng | Tailwind CSS 4.3 | Màu, khoảng cách, bố cục | Ưu tiên điện thoại, dễ giữ đồng nhất |
-| Chuyển động | CSS (theo tay cuộn, khi rê chuột), SVG | Khối trượt vào khi cuộn, đường đi của bó rau, tem rau | Không cần thêm thư viện, nhẹ. Máy tắt hiệu ứng thì mọi thứ đứng yên |
-| Chữ | Be Vietnam Pro, Alegreya Sans | Chữ thường và tiêu đề | Đủ dấu tiếng Việt, miễn phí, nằm sẵn trong dự án |
+| Chuyển động | CSS (theo tay cuộn, khi rê chuột), SVG | Khối trượt vào khi cuộn, đường đi của bó rau, tem rau | Nhẹ. Máy tắt hiệu ứng thì mọi thứ đứng yên |
+| Vườn 3D | OGL 1.0, WebGL 2 | Mảnh vườn ở trang chủ và đầu các trang con | Thư viện nhỏ, chỉ lấy phần cần. Máy không vẽ được thì hiện ảnh chụp sẵn |
+| Chuyển trang | View Transitions của trình duyệt, qua React | Ảnh rau, ảnh món đi theo sang trang chi tiết | Có sẵn. Trình duyệt cũ thì chuyển trang như thường |
+| Chữ | Be Vietnam Pro, Archivo | Chữ thường và tiêu đề | Đủ dấu tiếng Việt, miễn phí, nằm sẵn trong dự án |
 | Biểu tượng | Lucide | Hình nhỏ trên nút, bảng | Nằm sẵn trong web, không tải từ nơi khác |
 | Cơ sở dữ liệu | PostgreSQL, qua PGlite 0.6 hoặc máy chủ riêng | Lưu mọi dữ liệu | Có giao dịch và phân quyền từng dòng |
 | Nối cơ sở dữ liệu ngoài | pg 8.23 | Khi khai `DATABASE_URL` | |
@@ -86,7 +88,7 @@ Không có dịch vụ nào là bắt buộc. Thiếu thì web dùng cách khác
 | --- | --- | --- | --- |
 | Báo Đà Nẵng (RSS) | Tiêu đề, tóm tắt tin nông nghiệp, có đường dẫn về trang báo | Bản tin bỏ trống phần tin | **Rồi**, 25/12/2026 |
 | Open-Meteo | Nhiệt độ, mưa, độ ẩm, gió, đất ở Đà Nẵng | Dự báo bằng cách đếm ngày hoặc số đã có | **Rồi**, 25/12/2026 |
-| NOAA GSOD, trạm 48855 | Nhiệt độ thật ở sân bay Đà Nẵng 2021–2025, để thử mô hình ngày hái | Tệp có sẵn trong dự án |
+| NOAA GSOD, trạm 48855 | Nhiệt độ thật ở sân bay Đà Nẵng 2021–2025, để thử mô hình ngày hái | Tệp có sẵn trong dự án | **Rồi**, 25/12/2026 |
 | VietQR | Mã chuyển khoản có sẵn số tiền và mã đơn | Web tự tạo mã, không gọi ra ngoài | Chưa chuyển tiền thật |
 | SePay | Báo có tiền vào | Điều phối bấm "Đã nhận tiền" | Chưa |
 | Gmail hoặc máy chủ thư khác | Gửi email | Vẫn có thông báo trong web | Chưa. Mới gửi qua máy chủ thư chạy trên máy |
@@ -109,7 +111,7 @@ flowchart TB
   B --> C["Công thức thuần túy<br/>src/domain"]
   B --> D["Đọc ghi dữ liệu<br/>src/data"]
   B --> E["Gọi AI<br/>src/ai"]
-  D --> F[(PostgreSQL, 46 bảng)]
+  D --> F[(PostgreSQL, 47 bảng)]
 ```
 
 | Phương pháp | Áp dụng thế nào | Được gì |
@@ -303,6 +305,20 @@ Giữ tin có chữ về rau, nông dân, đất, mưa bão. Bỏ tin chăn nuô
 
 *Tệp:* `src/domain/menu.ts`, `src/services/menu.ts`, `tests/thuc-don.test.ts`
 
+### 5.15 Vườn theo tay cuộn
+
+Tệp `src/domain/vuon.ts`. Trang chủ có 6 cảnh, đánh số 0 tới 5. Cuộn tới đâu thì ra một số `t`.
+
+1. `t` nằm giữa hai cảnh thì lấy trung bình của hai cảnh: chỗ đặt máy, cây cao bao nhiêu, dây đỏ căng tới đâu.
+2. Gần mỗi cảnh, vườn đứng yên một nhịp để người xem kịp đọc.
+3. Số ngày của vụ cũng tính như vậy: 0, 3, 12, 19, 23, 28 (giả định).
+
+*Ví dụ:* đi được một nửa từ cảnh Lớn (ngày 12) sang cảnh Cách ly (ngày 19) thì thước ghi ngày 16.
+
+**Xếp luống:** loại còn nhiều kg nhất nằm giữa. Độ dày của luống = 0,45 + 0,55 × (kg còn ÷ kg của loại nhiều nhất).
+
+Kiểm thử bảo đảm vườn **không bao giờ** hiện cảnh hái khi dây cách ly còn căng.
+
 ## 6. AI
 
 Nguyên tắc: **luật lọc trước, AI viết nháp, luật kiểm lại, người bấm.**
@@ -371,14 +387,14 @@ Nguyên tắc: **luật lọc trước, AI viết nháp, luật kiểm lại, ng
 
 ## 8. Kiểm thử
 
-| Loại | Thử gì | Kết quả 25/12/2026 |
+| Loại | Thử gì | Kết quả 26/12/2026 |
 | --- | --- | --- |
-| Công thức và nghiệp vụ | Từng công thức; cả vòng từ gieo tới trả tiền; phân quyền | 337 lượt đạt (nhiều ca chạy trên cả hai loại kho dữ liệu) |
-| PostgreSQL cài riêng | Chạy lại trên PostgreSQL 16 | 276 đạt |
-| Ngẫu nhiên | 500 bộ đơn, chia không bao giờ vượt số kg | Đạt, nằm trong 337 |
-| Nhiều người cùng lúc | 20 người đặt cùng lúc, tổng không vượt | Đạt, nằm trong 337 |
-| Trình duyệt thật | Máy tự mở web và bấm hết các luồng chính | Đạt |
-| Giao diện | Quét 58 trang bản xem thử: tràn, ảnh hỏng, tương phản | Không còn lỗi |
+| Công thức và nghiệp vụ | Từng công thức; cả vòng từ gieo tới trả tiền; phân quyền | 356 lượt đạt (nhiều ca chạy trên cả hai loại kho dữ liệu) |
+| PostgreSQL cài riêng | Chạy lại trên PostgreSQL 16 | 295 đạt |
+| Ngẫu nhiên | 500 bộ đơn, chia không bao giờ vượt số kg | Đạt, nằm trong 356 |
+| Nhiều người cùng lúc | 20 người đặt cùng lúc, tổng không vượt | Đạt, nằm trong 356 |
+| Trình duyệt thật | Máy tự mở web và bấm hết các luồng chính | 33 mục đạt |
+| Giao diện | Quét website và bốn vai: tràn ngang, ảnh hỏng, tương phản. Thử vườn khi tắt hiệu ứng, khi không có 3D, khi tắt JavaScript | Đạt |
 
 Chạy lại:
 

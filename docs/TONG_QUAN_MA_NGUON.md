@@ -15,9 +15,9 @@
 > Hãy chỉ ra nguyên nhân và đưa đoạn code sửa, giữ nguyên quy ước của dự án (mục 10).
 > ```
 
-Phiên bản tài liệu: bản 4.0, ngày 25/12/2026. Mục lục mọi tài liệu: `docs/README.md`. Tài liệu khác trong `docs/`: `HUONG_DAN_SU_DUNG.md` (cách dùng từng vai), `CONG_NGHE_VA_PHUONG_PHAP.md` (công nghệ, công thức), `DAC_TA.md` (yêu cầu gốc), `DOI_CHIEU_DE_TAI.md` (từng mục của bản Chốt đề tài), `GIAI_THICH.md` (giải thích để bảo vệ), `DUA_LEN_MANG.md` (đưa lên mạng), `CAN_HOI.md` (chỗ cần bạn quyết định), `TIEN_DO.md` (đã làm, chưa thử), `NGUON_ANH.md` (nguồn ảnh), `Y_TUONG_SAU.md`, `NHAT_KY_AI.md`.
+Phiên bản tài liệu: bản 5.0, ngày 26/12/2026. Mục lục mọi tài liệu: `docs/README.md`. Tài liệu khác trong `docs/`: `HUONG_DAN_SU_DUNG.md` (cách dùng từng vai), `CONG_NGHE_VA_PHUONG_PHAP.md` (công nghệ, công thức), `DAC_TA.md` (yêu cầu gốc), `DOI_CHIEU_DE_TAI.md` (từng mục của bản Chốt đề tài), `THIET_KE_GIAO_DIEN.md` (web học từ đâu, nét riêng), `GIAI_THICH.md` (giải thích để bảo vệ), `DUA_LEN_MANG.md` (đưa lên mạng), `CAN_HOI.md` (chỗ cần bạn quyết định), `TIEN_DO.md` (đã làm, chưa thử), `NGUON_ANH.md` (nguồn ảnh), `Y_TUONG_SAU.md`, `NHAT_KY_AI.md`.
 
-Các thay đổi lớn: bản 1 (7 giai đoạn theo đặc tả, có bản xem thử) · làm lại giao diện (ảnh thật, thêm website công khai) · **bản 2** (chạy thật: tài khoản riêng, tiền vào tự xác nhận, trả tiền HTX, góp ý, màn hình quản lý, danh sách giao, ghi sổ khi mất mạng, thông báo đẩy, việc tự động, sao lưu; bỏ đăng nhập qua Supabase) · **bản 3** (mời đúng người mua, email, HTX đăng ký, sổ cũ, theo dõi AI, vụ mẫu, giá thấp nhất nên bán) · **bản 4** (làm lại mua sắm, bản tin nhà nông, bảng tổng hợp, máy đọc ảnh giấy tờ, máy làm thay).
+Các thay đổi lớn: bản 1 (7 giai đoạn theo đặc tả, có bản xem thử) · làm lại giao diện (ảnh thật, thêm website công khai) · **bản 2** (chạy thật: tài khoản riêng, tiền vào tự xác nhận, trả tiền HTX, góp ý, màn hình quản lý, danh sách giao, ghi sổ khi mất mạng, thông báo đẩy, việc tự động, sao lưu; bỏ đăng nhập qua Supabase) · **bản 3** (mời đúng người mua, email, HTX đăng ký, sổ cũ, theo dõi AI, vụ mẫu, giá thấp nhất nên bán) · **bản 4** (làm lại mua sắm, bản tin nhà nông, bảng tổng hợp, máy đọc ảnh giấy tờ, máy làm thay, mô hình tự huấn luyện, máy học ngày hái) · **bản 5** (website mới với vườn 3D theo tay cuộn).
 
 ---
 
@@ -190,6 +190,7 @@ de-an/
 │   │   ├── api/                  9 đường API
 │   │   ├── hanh-dong.ts          ★ mọi nút bấm trên web đều đi qua đây
 │   │   ├── globals.css           màu, chữ, khung chung
+│   │   ├── vuon.css              kiểu dáng riêng của website: vườn, luống, dải món, chuyển trang
 │   │   ├── layout.tsx            khung HTML, tên web, nạp sw.js
 │   │   ├── error.tsx, not-found.tsx, manifest.ts, icon.svg, apple-icon.png
 │   ├── services/                 ★ VIỆC NGHIỆP VỤ: quyền, ghi dữ liệu, nhật ký (mục 6.2)
@@ -200,6 +201,8 @@ de-an/
 │   └── ui/                       THÀNH PHẦN GIAO DIỆN dùng lại (mục 6.5)
 ├── public/
 │   ├── anh/                      ảnh rau, món (ảnh chụp thật, có nguồn và giấy phép)
+│   ├── anh-app/                  ảnh màn hình thật trong khung điện thoại
+│   ├── vuon/                     lá, đất, sáu ảnh chụp sẵn của vườn 3D
 │   ├── sw.js                     chạy nền trong trình duyệt: mất mạng, thông báo đẩy
 │   ├── mat-mang.html             trang hiện khi mất mạng
 │   └── icon-192.png, icon-512.png
@@ -371,6 +374,9 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 
 ### 5.26 Website công khai
 - `/`, `/rau`, `/rau/[id]`, `/mon`, `/cach-hoat-dong`, `/hop-tac-xa`, `/dieu-khoan`, `/quyen-rieng-tu`. Số lấy từ `src/services/site.ts`: chỉ tổng số kg, không có tên khách hay số riêng của HTX. Ảnh khai ở `src/config/anh.json`.
+- **Vườn 3D:** `src/domain/vuon.ts` tính cảnh từ vị trí cuộn, `src/ui/vuon/canh.ts` vẽ, `san-khau.tsx` lo ảnh chờ và lúc máy không vẽ được, `vu-rau.tsx` là chữ của trang chủ, `vuon-dung.tsx` dùng cho trang con. Kiểu dáng ở `src/app/vuon.css`. **Test:** `vuon.test.ts`.
+- **Quy tắc:** cảnh hái không bao giờ hiện khi dây cách ly còn căng. Loại hết hàng không có biển.
+- **Chuyển trang:** ảnh cùng tên `rau-<mã>` hoặc `mon-<mã>` ở hai trang thì tự bay sang nhau. Một trang không được có hai ảnh trùng tên này.
 
 ### 5.27 Mời đúng người mua
 - **Làm gì:** chọn loại rau còn dư, máy xếp nhà hợp nhất, viết nháp, điều phối bấm gửi. Kèm sáu loại tin tự động.
@@ -479,6 +485,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `tasks.ts` | Xếp việc cần làm, việc gấp lên đầu | `URGENCY`, `farmerTasks`, `managerTasks`, `marketTasks` |
 | `vietqr.ts` | Tạo chuỗi mã VietQR | `crc16`, `vietQr` |
 | `voice.ts` | Hiểu câu nói theo luật, kiểm lại bản nháp | `digits`, `cropIn`, `ruleKind`, `parseVoice`, `sanitizeDraft`, `guessBatch` |
+| `vuon.ts` | Kịch bản sáu cảnh của mảnh vườn, số ngày của vụ, xếp rau vào luống theo số kg | `kieuCay`, `KICH_BAN`, `canhTai`, `ngayVu`, `xepLuong` |
 | `weather.ts` | Tìm ngày mưa lớn, nóng, lạnh | `weatherNotes` |
 
 ### 6.2 `src/services/` — việc nghiệp vụ
@@ -570,6 +577,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | Tệp | Việc | Hàm, hằng chính |
 |---|---|---|
 | `audit.tsx` | Danh sách nhật ký thay đổi | `AuditList` |
+| `ban-an.tsx` | Dải ảnh món trượt ngang, danh sách món chữ lớn | `BanAn`, `ThucDonDai` |
 | `ban-tin.tsx` | Trang bản tin nhà nông | `BanTin` |
 | `bao-kg.tsx` | Nông hộ báo số kg đã hái | `BaoKg` |
 | `batch.tsx` | Đầu trang của một lứa: ảnh, ngày hái, tiến độ | `METHOD`, `BatchHead` |
@@ -586,6 +594,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `dang-ky-htx.tsx` | Form HTX đăng ký, tải ảnh giấy tờ | `DangKyHtx` |
 | `dang-ky-nha.tsx` | Form gia đình đăng ký | `DangKyNha` |
 | `danh-gia.tsx` | Chấm điểm đơn đã nhận | `DanhGia` |
+| `dau-trang.tsx` | Thanh trên cùng, trong suốt khi nằm trên nền tối | `DauTrang` |
 | `demo-bar.tsx` | Thanh tua ngày của bản xem thử | `DemoBar` |
 | `dia-chi.tsx` | Ô nhập địa chỉ | `AddressFields` |
 | `dien-thoai.tsx` | Khung điện thoại chứa ảnh màn hình thật | `DienThoai` |
@@ -624,8 +633,8 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `quick-log.tsx` | Các nút to ghi việc | `QuickLog` |
 | `refresh.tsx` | Tự làm mới trang, nút chép | `AutoRefresh`, `CopyButton` |
 | `shell.tsx` | Khung chung của 4 vai | `Shell`, `Title`, `Empty`, `Field` |
-| `site-cards.tsx` | Thẻ rau, món trên website | `CropCard`, `DishTile` |
-| `site.tsx` | Khung website công khai | `Site` |
+| `site-cards.tsx` | Thẻ rau, món trên website | `DishTile` |
+| `site.tsx` | Khung website công khai: đầu trang, chân trang | `Site` |
 | `soi-tem.tsx` | Tem rau trên ảnh thật, bấm từng dòng để hiểu | `SoiTem` |
 | `sow-form.tsx` | Ô ghi lứa mới | `SowForm` |
 | `thanh-toan.tsx` | Trang thanh toán | `ThanhToan` |
@@ -634,9 +643,14 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `tin-bao.tsx` | Danh sách tin báo, lọc theo mục | `CHU_DE`, `TinBao` |
 | `tong-quan.tsx` | Ô số, danh sách việc, lịch lứa rau | `OSo`, `HangSo`, `ViecCanLam`, `trangThai`, `LichLua`, `MayDaLam` |
 | `tra-loi.tsx` | Trả lời khách hỏi | `TraLoi` |
-| `tuong-tac.tsx` | Khối tương tác trang chủ: đếm giờ, chuyện giỏ rau, chọn món | `DemGio`, `TheTreo`, `ChuyenGioRau`, `HomNayNauGi` |
+| `tuong-tac.tsx` | Đếm giờ khóa đơn, chọn món ở trang chủ | `DemGio`, `HomNayNauGi` |
 | `vai-tro.tsx` | Bốn vai, mỗi vai vài màn hình thật | `VaiTro` |
 | `voice.tsx` | Ghi bằng giọng nói | `VoiceNote` |
+| `canh.ts` | Vẽ vườn 3D bằng WebGL: đất, cây, dây, thẻ, trời | `xLuong`, `moVuon` |
+| `luong-rau.tsx` | Các cột ảnh rau mở ra khi rê chuột | `LuongRau` |
+| `san-khau.tsx` | Khung chứa vườn: ảnh chờ, biển số kg, tạm dừng khi khuất, thay bằng ảnh khi máy không vẽ được | `SanKhau` |
+| `vu-rau.tsx` | Trang chủ: sáu đoạn chữ chạy theo tay cuộn, thước ngày | `VuRau` |
+| `vuon-dung.tsx` | Vườn đứng ở một cảnh, mở đầu trang con | `VuonDung` |
 | `weather.tsx` | Thẻ thời tiết 7 ngày | `Weather` |
 
 ### 6.6 `scripts/` — lệnh chạy tay
@@ -900,6 +914,7 @@ PostgreSQL, **47 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy
 | Bật rồi mà không có tin | `DIA_CHI_WEB` phải là `https://…` — `notices.ts::pushPending`; xem việc `gui-thong-bao` |
 | Micro không chạy | Cần `https`, trình duyệt phải hỗ trợ nhận giọng nói — `src/ui/voice.tsx` |
 | Sửa `sw.js` mà máy khách vẫn dùng bản cũ | Đóng hết tab rồi mở lại; đổi tên `tinh-v1`, `trang-v1` nếu đổi cách cất |
+| Trang chủ không có vườn chuyển động | Máy tắt hiệu ứng, hoặc không có WebGL 2 — `src/ui/vuon/san-khau.tsx`. Lúc đó hiện ảnh `public/vuon/canh-*.webp` |
 | Ảnh rau mới không hiện | `src/ui/photo.tsx`, `photos.ts::openPhoto`, `/api/anh/<mã>` |
 
 ### Mời mua, email
@@ -954,7 +969,7 @@ PostgreSQL, **47 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy
 
 ## 11. Kiểm thử
 
-Chạy: `npm test` (348 kiểm thử). Phần nghiệp vụ chạy **hai lượt**: trên bản xem thử và trên PostgreSQL trong ứng dụng, để hai bản luôn cho cùng kết quả. Dữ liệu kiểm thử tách riêng, không đụng `.data/`. Không gọi AI thật, không gửi thông báo thật, không chuyển tiền.
+Chạy: `npm test` (356 kiểm thử). Phần nghiệp vụ chạy **hai lượt**: trên bản xem thử và trên PostgreSQL trong ứng dụng, để hai bản luôn cho cùng kết quả. Dữ liệu kiểm thử tách riêng, không đụng `.data/`. Không gọi AI thật, không gửi thông báo thật, không chuyển tiền.
 
 | Tệp | Kiểm tra |
 |---|---|
@@ -967,7 +982,9 @@ Chạy: `npm test` (348 kiểm thử). Phần nghiệp vụ chạy **hai lượt
 | `tests/tiep-thi.test.ts` | Chọn nhà, giới hạn tin, email, ngừng nhận, sổ cũ, HTX đăng ký, máy chủ thư và máy chủ AI giả |
 | `tests/may-hoc-ngay-hai.test.ts` | Máy học ngày hái: tìm lại số thật, không nhìn trước, không đề nghị khi kém hơn, cách ly luôn thắng, HTX khác không đổi |
 | `tests/ban-tin.test.ts` | Nên gieo gì, giá giữa, đọc tin, đọc giấy tờ, việc cần làm, soát hồ sơ |
+| `tests/vuon.test.ts` | Vườn trang chủ: đúng cảnh, không hái khi còn cách ly, xếp luống theo số kg |
 | `tests/mua-sam.test.ts` | Giỏ, địa chỉ, ảnh cổng, hỏi đáp, máy làm thay, bản tin, bảng tổng hợp, quyền xem |
+| `tests/trinh-duyet/chup-man-hinh.cjs`, `chup-huong-dan.cjs` | Chụp lại ảnh trong khung điện thoại và ảnh sách hướng dẫn |
 | `tests/chung.ts`, `tests/trong.ts` | Đồ dùng chung cho kiểm thử |
 | `tests/trinh-duyet/chay.sh` | Mở trình duyệt thật, bấm trọn từ web trống tới xóa tài khoản và nạp lại sao lưu |
 | `tests/trinh-duyet/tiep-thi.sh` | Trình duyệt thật: cài email, nhận thư, mời mua, sổ cũ, ngừng nhận. Chỉ chạy từ 8 tới 21 giờ |

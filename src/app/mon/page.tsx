@@ -1,10 +1,15 @@
-import Link from "next/link";
+import { ANH } from "@/config/anh";
 import { getSite } from "@/services/site";
+import { BanAn, ThucDonDai, type MonAn } from "@/ui/ban-an";
 import { Site } from "@/ui/site";
-import { DishTile } from "@/ui/site-cards";
 export const metadata = { title: "Món ngon từ rau" };
 export default async function Page({ searchParams }: { searchParams: Promise<{ rau?: string }> }) {
-  const s = await getSite(), { rau } = await searchParams, on = s.crops.find((c) => c.id === rau)?.id, list = on ? s.dishes.filter((d) => d.cropId === on) : s.dishes;
-  const link = (id: string | undefined, name: string) => <Link key={name} href={id ? `/mon?rau=${id}` : "/mon"} scroll={false} aria-current={on === id ? "true" : undefined} className="kieu flex items-center">{name}</Link>;
-  return <Site><div className="khung py-10 lg:py-14"><h1 className="tieu-de">Hôm nay nấu gì?</h1><p className="mt-2 max-w-prose text-lg text-mo">Bấm vào món để xem từng bước, có đồng hồ bấm giờ. Thịt, cá và gia vị bạn tự chuẩn bị.</p><nav aria-label="Lọc theo rau" className="my-7 flex flex-wrap gap-2">{link(undefined, "Tất cả")}{s.crops.map((c) => link(c.id, c.name))}</nav><div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">{list.map((d) => <DishTile key={d.id} d={d} crop={s.crops.find((c) => c.id === d.cropId)!.name} />)}</div></div></Site>;
+  const s = await getSite(), { rau } = await searchParams, on = s.crops.find((c) => c.id === rau)?.id;
+  const list: MonAn[] = s.dishes.map((d) => { const c = s.crops.find((x) => x.id === d.cropId)!; return { id: d.id, name: d.name, intro: d.intro, photo: d.photo, coAnh: !!ANH[d.id], crop: c.id, cropName: c.name, cropPhoto: c.photo, minutes: d.recipe.minutes, steps: d.recipe.steps.length, tags: d.tags, grams: d.grams }; }), anh = list.filter((d) => d.coAnh || d.photo);
+  return (
+    <Site>
+      <section className="bg-[#1c120a] pt-10 pb-12 text-white lg:pt-14"><div className="khung mb-8"><h1 className="text-[clamp(3rem,1.2rem+7vw,7.4rem)] leading-[.9] tracking-[-.035em]">Hôm nay nấu gì?</h1><p className="mt-4 max-w-prose text-lg text-white/85">Bấm vào món để xem từng bước, có đồng hồ bấm giờ. Thịt, cá và gia vị bạn tự chuẩn bị.</p></div><BanAn list={anh} /></section>
+      <section className="mep-dat relative bg-white"><div className="khung py-12 lg:py-20"><h2 className="tieu-de mb-6">Cả {list.length} món</h2><ThucDonDai key={on} list={list} rau={s.crops.map((c) => ({ id: c.id, name: c.name }))} dau={on} /></div></section>
+    </Site>
+  );
 }

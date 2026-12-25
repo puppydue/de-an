@@ -1,6 +1,6 @@
 # Tiến độ
 
-Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
+Cập nhật: 26/12/2026. Phiên sau đọc file này trước.
 
 | Giai đoạn | "Xong khi" | Trạng thái |
 | --- | --- | --- |
@@ -17,6 +17,7 @@ Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
 | 11. Thực đơn cả tuần, số liệu dễ đọc, ảnh thật | Theo góp ý thứ hai ngày 25/12/2026 | Xong trên máy |
 | 12. Mô hình tự huấn luyện cho "Nói để ghi" | Không tốn tiền, đo được đúng sai | Chạy được. **Chưa học câu nông dân thật** |
 | 13. Máy học ngày hái từ sổ HTX | Đoán theo nhiệt độ và sổ riêng từng HTX | Chạy được. **Chưa có sổ thật**, mới thử trên lứa giả định |
+| 14. Website mới: vườn 3D theo tay cuộn, cập nhật toàn bộ tài liệu | Có nét riêng, chạy được cả khi máy không vẽ 3D | Xong trên máy. **Chưa thử trên điện thoại thật** |
 
 ## Giai đoạn 8 có gì
 
@@ -66,13 +67,14 @@ Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
 
 ## Đã kiểm tra
 
-- 348 lượt kiểm thử đạt, trên bản xem thử và PostgreSQL trong ứng dụng. Chạy lại với PostgreSQL 16 cài riêng: 287 đạt.
+- 356 lượt kiểm thử đạt, trên bản xem thử và PostgreSQL trong ứng dụng. Chạy lại với PostgreSQL 16 cài riêng: 295 đạt.
+- Website mới: máy tắt hiệu ứng, máy không vẽ được 3D, trình duyệt tắt JavaScript. Trường hợp nào cũng đủ chữ.
 - Tin báo: đã lấy thật từ Báo Đà Nẵng ngày 25/12/2026, hai kênh, mỗi kênh 30 tin, lọc giữ tin hợp với trồng rau.
 - Đọc ảnh: thử với ảnh giấy và nhãn thuốc **tự vẽ**, điền đúng. Chưa thử ảnh chụp thật.
 - Email: gửi qua một máy chủ thư chạy ngay trên máy, từ đăng ký, xác nhận, nhận thư, tới ngừng nhận.
 - AI: gọi tới một máy chủ AI giả, trả lời tốt và bảy kiểu hỏng (quá tải, sai khóa, từ chối, treo, sai khuôn…). Lần nào hỏng web cũng dùng câu mẫu.
 - Thời tiết: đã lấy thật từ Open-Meteo ngày 25/12/2026, có nhiệt độ các ngày qua và 7 ngày tới ở Đà Nẵng.
-- Giao diện: các trang trên điện thoại và máy tính ở bản xem thử: không tràn, không ảnh hỏng, không lỗi tương phản.
+- Giao diện: quét tự động website và cả bốn vai ngày 26/12, trên điện thoại và máy tính: không tràn ngang, không ảnh hỏng, không lỗi trợ năng. Máy không chấm được độ rõ của chữ nằm trên vườn 3D, phần đó xem bằng mắt.
 - Trình duyệt thật, bản xem thử: đủ 10 bước.
 - Trình duyệt thật, bản chạy thật: từ web trống, thiết lập, ghi sổ lúc mất mạng, đặt, báo tiền giả lập, khóa, tắt mở lại, hái, giao, góp ý, hoàn tiền, trả HTX, quên mật khẩu, xóa tài khoản, nạp lại sao lưu. Không có lỗi trình duyệt, không tràn ngang trên điện thoại.
 - Tắt ngang chương trình rồi mở lại: dữ liệu còn nguyên.
@@ -89,6 +91,7 @@ Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
 - n8n thật: mẫu trong `docs/n8n` chưa nhập thử.
 - Ngưỡng mưa lớn, nóng, lạnh có hợp với rau ở Đà Nẵng không (đang giả định).
 - Ảnh riêng cho nhiều món: chưa có, đang dùng ảnh loại rau và có ghi rõ. Tải ảnh lên ở Quản lý → Kho món.
+- Vườn 3D trên điện thoại thật: có mượt không, có nóng máy không.
 - Điện thoại thật: thông báo đẩy, cài lên màn hình chính, micro, quét mã bằng máy ảnh.
 - Nhiều người dùng cùng lúc trong thời gian dài.
 - Người dùng thật: chưa có nông dân hay gia đình nào thử.
@@ -98,6 +101,17 @@ Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
 1. Mở web trên máy bạn, đi hết một vòng theo README.
 2. Xem `docs/CAN_HOI.md`, thay số giả định.
 3. Đưa lên mạng theo `docs/DUA_LEN_MANG.md`.
+
+## Giai đoạn 14 có gì (26/12/2026)
+
+- [x] Trang chủ là mảnh vườn 3D: cuộn từ gieo tới hái, dây đỏ cách ly, thẻ đặt trước, biển ghi số kg của đợt đang mở
+- [x] Rau tuần này, Cách hoạt động, Hợp tác xã mở đầu bằng cùng mảnh vườn
+- [x] Nấu gì: dải ảnh trượt ngang, danh sách 34 món chữ lớn
+- [x] Ảnh rau, ảnh món đi theo sang trang chi tiết
+- [x] Chữ tiêu đề mới cho cả website và ứng dụng, chụp lại ảnh trong khung điện thoại
+- [x] Giải thích giấy chứng nhận chuyển từ trang chủ sang Hợp tác xã
+- [x] Cập nhật mọi tài liệu, thêm `THIET_KE_GIAO_DIEN.md`
+- [ ] Hai ảnh có thời tiết trong sách hướng dẫn còn kiểu chữ cũ, vì hôm làm trạm thời tiết hết lượt hỏi
 
 ## Làm lại giao diện (25/12/2026)
 

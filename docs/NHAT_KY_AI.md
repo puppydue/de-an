@@ -40,3 +40,7 @@ Cột cuối để trống cho sinh viên tự điền sau khi tự kiểm tra.
 | 25/12/2026 | Tìm nguồn giá rau thật và quy định logo VietGAP, OCOP | |
 | 25/12/2026 | Làm mô hình tự huấn luyện hiểu câu nói: soạn câu dạy, câu chấm, huấn luyện, so với luật | |
 | 25/12/2026 | Làm mô hình học ngày hái từ sổ cũ, thử với nhiệt độ thật và lứa giả định, sửa lỗi số ngày riêng của HTX bị nhiệt giả định đè | |
+| 26/12/2026 | Tìm và xem website đẹp trong ngành, chọn ý tưởng "trang chủ là mảnh vườn" | |
+| 26/12/2026 | Dựng vườn 3D, viết kịch bản sáu cảnh, kèm kiểm thử | |
+| 26/12/2026 | Làm lại Rau tuần này, Nấu gì, Cách hoạt động, Hợp tác xã; đổi chữ tiêu đề | |
+| 26/12/2026 | Cập nhật toàn bộ tài liệu, chụp lại ảnh hướng dẫn | |

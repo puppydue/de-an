@@ -77,7 +77,9 @@ Bạn yêu cầu web chạy như thật, nên tôi thêm các phần dưới đ�
 - Website công khai (trang chủ, rau, món, cách hoạt động, hợp tác xã) được thêm theo yêu cầu của bạn, đặc tả gốc không có.
 - Ảnh mồng tơi, cải ngọt và vài món mới gần giống. Bạn có chụp được ảnh thật ở HTX hay ở chợ không? Xem `docs/NGUON_ANH.md`.
 - 34 công thức nấu ở `src/data/recipes.ts` là gợi ý, chưa ai nấu thử. Bạn nấu thử vài món rồi sửa lượng và số phút được không?
-- Trang chủ giải thích VietGAP, OCOP, hữu cơ bằng lời, không dùng logo chứng nhận: rau VietGAP chưa có logo chung, dấu OCOP chỉ nơi được cấp mới được in. HTX tự tải logo và ảnh giấy ở **Trang HTX, giấy tờ**. Bạn xin logo thật của HTX La Hường và Túy Loan kèm lời đồng ý được không?
+- Mảnh vườn ở trang chủ: vụ mẫu 28 ngày, phun ngày 12, cách ly 7 ngày là giả định. HTX có số thật thì sửa ở `src/domain/vuon.ts`.
+- Lá rau muống trong vườn mượn hình lá mồng tơi đổi màu. Bạn chụp được một lá rau muống thật trên nền trắng không?
+- Trang Hợp tác xã giải thích VietGAP, OCOP, hữu cơ bằng lời, không dùng logo chứng nhận: rau VietGAP chưa có logo chung, dấu OCOP chỉ nơi được cấp mới được in. HTX tự tải logo và ảnh giấy ở **Trang HTX, giấy tờ**. Bạn xin logo thật của HTX La Hường và Túy Loan kèm lời đồng ý được không?
 - Món chưa có ảnh riêng đang hiện ảnh loại rau, có ghi rõ. Chụp được món nào thì điều phối tải lên ở **Quản lý → Kho món**.
 
 ## Bản tin, ảnh giấy tờ, máy làm thay

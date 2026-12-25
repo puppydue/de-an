@@ -3,8 +3,7 @@
 @import "@fontsource/be-vietnam-pro/500.css";
 @import "@fontsource/be-vietnam-pro/600.css";
 @import "@fontsource/be-vietnam-pro/700.css";
-@import "@fontsource/alegreya-sans/800.css";
-@import "@fontsource/alegreya-sans/900.css";
+@import "@fontsource-variable/archivo/wdth.css";
 
 @theme {
   --color-la: #1d6b3f;       /* xanh chính: nút, mục đang chọn */
@@ -18,7 +17,7 @@
   --color-muc: #17201b;
   --color-mo: #5a665f;       /* chữ phụ */
   --color-vien: #dce5d3;
-  --font-dau: "Alegreya Sans", "Be Vietnam Pro", sans-serif;   /* chữ tiêu đề */
+  --font-dau: "Archivo Variable", "Be Vietnam Pro", sans-serif;   /* chữ tiêu đề */
   --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
 }
 
@@ -27,7 +26,7 @@
   html { scroll-padding-top: 5rem; scroll-padding-bottom: 6rem; -webkit-text-size-adjust: 100%; }
   body { @apply bg-white text-muc font-sans antialiased; font-size: 16px; line-height: 1.55; overflow-x: clip; }
   h1, h2, h3 { font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
-  .font-dau { font-variant-numeric: lining-nums; }
+  .font-dau, h1, h2 { font-stretch: 88%; }
   h1, h2 { font-variant-numeric: lining-nums; font-family: var(--font-dau); font-weight: 800; letter-spacing: -0.01em; line-height: 1.08; }
   h1 { font-size: clamp(2rem, 1.6rem + 1.5vw, 2.7rem); } h2 { font-size: clamp(1.45rem, 1.3rem + .6vw, 1.75rem); } h3 { font-size: 1.08rem; letter-spacing: -0.01em; }
   :focus-visible { outline: 3px solid var(--color-la); outline-offset: 2px; }
@@ -60,7 +59,7 @@
   .so { font-variant-numeric: tabular-nums; text-align: right; }
 }
 @layer components {
-  .tieu-de { font-size: clamp(2.2rem, 1.5rem + 2.8vw, 4rem); line-height: 1; }
+  .tieu-de { font-size: clamp(2.2rem, 1.4rem + 3.2vw, 4.4rem); line-height: 1; letter-spacing: -.03em; }
   .nut-ma { background: var(--color-ma); color: var(--color-rung); } .nut-ma:hover:not(:disabled) { background: #d6ee6b; }
   .nut-mo { background: #ffffff1f; color: #fff; } .nut-mo:hover:not(:disabled) { background: #ffffff33; }
   .nut:active:not(:disabled) { transform: scale(.97); } .nhun { transition: transform .2s cubic-bezier(.3,1.6,.5,1), background-color .2s; } .nhun:active { transform: scale(.88); }
@@ -116,27 +115,16 @@
   .logo-la { transform-origin: 50% 90%; transition: transform .5s cubic-bezier(.3,1.8,.4,1); } a:hover > span > .logo-la { transform: rotate(-14deg) scale(1.15); }
 
   /* thẻ rau, thẻ món */
-  .the-rau { position: relative; display: block; overflow: clip; border-radius: 1.75rem; isolation: isolate; color: #fff; background: var(--color-rung); transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; }
-  .the-rau img, .the-mon img { transition: transform .9s cubic-bezier(.2,.7,.2,1); }
-  .the-rau .che { position: absolute; inset: 0; background: linear-gradient(to top, #06200ff2, #06200fb3 34%, #06200f00 78%); }
-  .the-rau .them { display: grid; grid-template-rows: 1fr; }
+  .the-mon img { transition: transform .9s cubic-bezier(.2,.7,.2,1); }
   .muc-con { display: block; height: 6px; border-radius: 6px; background: #ffffff40; overflow: clip; } .muc-con i { display: block; height: 100%; border-radius: 6px; background: var(--color-ma); transform-origin: left; }
   @media (hover: hover) {
-    .the-rau:hover { transform: translateY(-6px); box-shadow: 0 26px 44px -22px #0d3b26aa; } .the-rau:hover img, .the-mon:hover img { transform: scale(1.09); }
-    .the-rau .them { grid-template-rows: 0fr; transition: grid-template-rows .35s cubic-bezier(.2,.8,.2,1); } .the-rau:hover .them, .the-rau:focus-visible .them { grid-template-rows: 1fr; }
+    .the-mon:hover img { transform: scale(1.09); }
     .the-mon:hover .cac-buoc, .the-mon:focus-visible .cac-buoc { transform: none; opacity: 1; } .the-mon .cac-buoc { transform: translateY(110%); opacity: 0; transition: transform .4s cubic-bezier(.2,.8,.2,1), opacity .3s; }
   }
   .anh-rau { container-type: inline-size; } .nhan-rau { position: absolute; right: 10px; bottom: 10px; z-index: 2; border-radius: 99px; background: #fff; padding: 4px 11px; font-size: 13px; font-weight: 500; color: var(--color-muc); } @container (max-width: 230px) { .nhan-rau { display: none; } }
   
 
-  /* tem treo dây */
-  .the-treo { --nx: 0; --ny: 0; perspective: 1100px; padding-top: 46px; position: relative; } .the-treo::before { content: ""; position: absolute; top: -40px; left: 50%; width: 3px; height: 112px; background: repeating-linear-gradient(-24deg, #a97b48 0 5px, #7f5730 5px 9px); z-index: 2; border-radius: 3px; } .the-treo-trong { transform-origin: 50% 0; transform: rotateY(calc(var(--nx) * 16deg)) rotateX(calc(var(--ny) * -12deg)) rotateZ(calc(var(--nx) * 3deg)); transition: transform .5s cubic-bezier(.2,.9,.3,1); }
-  .tem { position: relative; padding: 58px 24px 22px; background: #fffef6; color: var(--color-muc); clip-path: polygon(13% 0, 87% 0, 100% 58px, 100% 100%, 0 100%, 0 58px); border-radius: 0 0 1.4rem 1.4rem; } .tem::before { content: ""; position: absolute; top: 15px; left: 50%; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; background: var(--color-dat); box-shadow: 0 0 0 5px #d5b483; }
-  .the-treo-trong { filter: drop-shadow(0 22px 26px #0d3b2640); }
-  .dong-tem { transition: background-color .2s, padding .3s cubic-bezier(.2,.8,.2,1); } .dong-tem[aria-pressed="true"] { background: var(--color-non); padding-left: 22px; border-radius: .8rem; }
 
-  /* chuyện một giỏ rau: ảnh mở ra từ tâm */
-  .anh-chuyen { clip-path: circle(0% at 50% 100%); transition: clip-path 1s cubic-bezier(.3,.7,.1,1); } .anh-chuyen.mo { clip-path: circle(142% at 50% 100%); }
 
   .chu-hero > span { white-space: nowrap; }
   /* khung điện thoại, đường đi của bó rau, lịch lứa, tem giấy */
@@ -165,8 +153,6 @@
 @keyframes tieu-de-len { from { transform: translateY(105%) rotate(4deg); } }
 @keyframes hero-gan { from { transform: scale(1.14); } }
 @keyframes hero-lui { to { transform: translateY(16%); } }
-@keyframes nang { 0%, 100% { opacity: .15; transform: skewX(-18deg) translateX(-6%); } 50% { opacity: .5; transform: skewX(-18deg) translateX(6%); } }
-@keyframes dong-dua { 0%, 100% { rotate: -2.2deg; } 50% { rotate: 2.2deg; } }
 @keyframes lay { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
 @keyframes bay-hoi { 0% { opacity: 0; transform: translateY(20px) scaleX(.7); } 40% { opacity: .55; } 100% { opacity: 0; transform: translateY(-70px) scaleX(1.5); } }
 @keyframes anh-ra { from { clip-path: circle(0% at 20% 90%); } to { clip-path: circle(150% at 20% 90%); } }
@@ -185,9 +171,8 @@
   .banh-rang { animation: quay 9s linear infinite; } .quet { animation: quet 1.8s ease-in-out infinite; } .thanh-gio { animation: thanh-len .4s cubic-bezier(.2,.9,.2,1); } .dong-gio, .hien-ra { animation: hien-len .4s both cubic-bezier(.2,.8,.2,1); }
   .so-lat { animation: lat .35s cubic-bezier(.2,.8,.2,1); } .nay { animation: nay .35s; } .loi-tem { animation: hien-len .4s cubic-bezier(.2,.8,.2,1); } .anh-ra { animation: anh-ra .8s cubic-bezier(.3,.7,.2,1); } .buoc-nho { animation: hien-len .45s both cubic-bezier(.2,.8,.2,1); } .trang-buoc { animation: sang-buoc .45s cubic-bezier(.2,.8,.2,1); }
   .chu-hero > span { display: inline-block; overflow: clip; overflow-clip-margin: .12em; vertical-align: bottom; } .chu-hero > span > span { display: inline-block; animation: tieu-de-len .9s both cubic-bezier(.2,.9,.2,1); transform-origin: 0 100%; }
-  .hero-anh img { animation: hero-gan 9s cubic-bezier(.1,.6,.2,1) both; } .tia-nang { animation: nang 9s ease-in-out infinite; } .the-treo-trong { animation: dong-dua 5.5s ease-in-out infinite; } .the-treo:has(button) .the-treo-trong { animation-iteration-count: 2; } .the-treo:is(:hover, :focus-within) .the-treo-trong { animation-play-state: paused; }
-  .mam { animation: moc-len .9s .5s both cubic-bezier(.3,1.5,.5,1); transform-box: fill-box; transform-origin: 50% 100%; }
-  .lay { animation: lay 4.5s ease-in-out infinite; transform-origin: 50% 100%; transform-box: fill-box; } .hang-rau:hover .lay { animation-duration: 1.1s; }
+  .hero-anh img { animation: hero-gan 9s cubic-bezier(.1,.6,.2,1) both; }
+  .lay { animation: lay 4.5s ease-in-out infinite; transform-origin: 50% 100%; transform-box: fill-box; }
   .khoi i { animation: bay-hoi 4s ease-out infinite; } .khoi i:nth-child(2) { animation-delay: 1.2s; } .khoi i:nth-child(3) { animation-delay: 2.3s; }
   @supports (animation-timeline: view()) {
     .muc-con i { animation: day linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }

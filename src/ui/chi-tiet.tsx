@@ -2,7 +2,7 @@
 /** Phần tương tác của trang chi tiết rau: ảnh, mua, hành trình của lứa, món nấu, hỏi đáp. */
 import { ArrowRight, BadgeCheck, CalendarClock, ChefHat, Droplets, Leaf, Lock, LockOpen, MapPin, Share2, ShieldCheck, ShoppingBasket, Sprout, Truck, Undo2, X } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, ViewTransition } from "react";
 import { askQuestion } from "@/app/hanh-dong";
 import { diffDays, gioNgay, ngay, soKg, thuNgay, ThuNgay, tien } from "@/domain/dates";
 import type { Story } from "@/services/shop";
@@ -17,7 +17,7 @@ export function BoAnh({ list }: { list: Anh1[] }) {
   const [at, setAt] = useState(0), [zoom, setZoom] = useState(false), box = useRef<HTMLDialogElement>(null), a = list[at];
   return (
     <div data-hang className="lg:sticky lg:top-24">
-      <button type="button" className="phong group relative block w-full overflow-clip rounded-[2rem]" aria-label={`Phóng to ảnh: ${a.label}`} onClick={() => { setZoom(true); box.current?.showModal(); }}><Photo key={a.id + a.photo} id={a.id} photo={a.photo} priority className="hien-ra aspect-[4/3] w-full" sizes="(min-width: 1024px) 660px, 100vw" /><span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-sm font-medium">{a.label}</span></button>
+      <button type="button" className="phong group relative block w-full overflow-clip rounded-[2rem]" aria-label={`Phóng to ảnh: ${a.label}`} onClick={() => { setZoom(true); box.current?.showModal(); }}><ViewTransition name={`rau-${list[0].id}`} share="anh-di"><span className="block"><Photo key={a.id + a.photo} id={a.id} photo={a.photo} priority className="aspect-[4/3] w-full" sizes="(min-width: 1024px) 660px, 100vw" /></span></ViewTransition><span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-sm font-medium">{a.label}</span></button>
       {list.length > 1 && <ul className="mt-3 flex gap-2.5 overflow-x-auto p-0.5">{list.map((x, i) => <li key={x.id + x.photo}><button type="button" aria-label={`Xem ảnh: ${x.label}`} aria-pressed={i === at} onClick={() => setAt(i)} className="block rounded-2xl p-0.5 ring-2 ring-transparent transition aria-pressed:ring-la"><Photo id={x.id} photo={x.photo} decorative className="size-18 rounded-[14px] sm:size-22" /></button></li>)}</ul>}
       <dialog ref={box} aria-label={a.label} onClose={() => setZoom(false)} onClick={() => box.current?.close()} className="m-auto w-[min(1100px,96vw)] max-w-none overflow-visible bg-transparent backdrop:bg-black/80">{zoom && <><Photo id={a.id} photo={a.photo} className="aspect-[4/3] max-h-[88dvh] w-full rounded-3xl" sizes="1100px" /><button type="button" aria-label="Đóng ảnh" className="absolute top-3 right-3 grid size-12 place-items-center rounded-full bg-white"><X className="size-6" aria-hidden="true" /></button></>}</dialog>
     </div>

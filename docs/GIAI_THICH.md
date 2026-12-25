@@ -161,7 +161,15 @@ Mỗi bước một màn hình chữ to, kèm ảnh thật: lúc rửa, cắt th
 
 Món điều phối mới thêm mà chưa có công thức riêng thì dùng cách nấu chung theo kiểu món (canh, xào, luộc, gỏi), và trang ghi rõ điều đó.
 
-## Lịch cách ly ở trang chủ có phải làm màu?
+## Mảnh vườn ở trang chủ có phải làm màu?
+
+Không. Cuộn xuống là đi hết một vụ rau, và mỗi cảnh là một luật của chợ: dây đỏ là cách ly thuốc, thẻ gỗ là đơn đặt trước, cây còn lại là phần chưa ai đặt nên chưa hái. Biển tre và độ dày của luống lấy từ số kg của đợt đang mở.
+
+*Hỏi khó:* "Có làm web chậm không?" Trang chủ tải khoảng 700 KB ở bản xem thử. Cuộn qua khỏi vườn thì ngừng vẽ. Máy không vẽ được thì hiện ảnh chụp sẵn. Chưa đo trên điện thoại thật.
+
+*Hỏi khó:* "Ý tưởng lấy ở đâu?" Học cách kể chuyện theo tay cuộn từ vài website nông nghiệp, ghi ở `THIET_KE_GIAO_DIEN.md`. Nội dung mảnh vườn là của riêng Chợ Luống.
+
+## Lịch cách ly ở trang Cách hoạt động có phải làm màu?
 
 Không. Nó gọi đúng các hàm tính ngày hái và cách ly thuốc của chợ (`src/domain/forecast.ts`). Chọn "Phun lại gần ngày hái" thì ngày hái lùi, giống hệt nút hái của HTX. Ngày trong đó là ví dụ.
 

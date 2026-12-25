@@ -19,3 +19,9 @@ Cột cuối để trống cho sinh viên tự điền sau khi tự kiểm tra.
 | 25/12/2026 | Đóng vai chạy bản thật từ web trống trong trình duyệt, sửa lỗi tìm được | |
 | 25/12/2026 | Viết bản nháp Điều khoản, Quyền riêng tư (chưa có người am hiểu luật xem) | |
 | 25/12/2026 | Viết `docs/TONG_QUAN_MA_NGUON.md`, viết lại README và hướng dẫn đưa lên mạng | |
+| 25/12/2026 | Rà giao diện 55 trang, sửa nút nhỏ, chữ mờ, câu báo bị mất sau khi bấm | |
+| 25/12/2026 | Viết phần mời mua: chọn nhà theo điểm, sáu loại tin, email, ngừng nhận tin | |
+| 25/12/2026 | Viết phần HTX đăng ký, nhập sổ cũ, chỉnh ngày hái, vụ mẫu, giá thấp nhất nên bán | |
+| 25/12/2026 | Viết thêm 14 món (giả định, chưa ai nấu thử hay duyệt) | |
+| 25/12/2026 | Viết phần theo dõi AI; thử với máy chủ AI giả, chưa gọi AI thật | |
+| 25/12/2026 | Viết `docs/DOI_CHIEU_DE_TAI.md`, chọn lọc ý tưởng từ báo cáo AgriShop | |

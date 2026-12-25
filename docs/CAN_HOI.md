@@ -49,6 +49,17 @@ Bạn yêu cầu web chạy như thật, nên tôi thêm các phần dưới đ�
 | 25 | Khách xóa tài khoản | Xóa tên, số điện thoại, địa chỉ. Giữ số kg, số tiền để sổ của HTX khớp | |
 | 26 | Gõ tin quên mật khẩu | Điều phối gọi lại đúng số đã đăng ký rồi mới cấp mật khẩu tạm | |
 
+| 27 | Giới hạn tin mời mua | 1 tin một ngày, 3 tin một tuần, 8 tới 21 giờ | Trang Mời mua |
+| 28 | Tin cứu rau, tin lâu chưa gặp | Máy soạn nháp, người bấm gửi. Bốn loại tin còn lại tự gửi | Trang Mời mua |
+| 29 | Điểm chọn nhà để mời | Tôi tự đặt, chưa có số liệu | `gia-dinh.ts` |
+| 30 | Email mời mua | Khách phải đánh dấu riêng và bấm xác nhận trong thư | |
+| 31 | Số ngày để thêm trên luống, số giờ phải giao | Giả định, chờ HTX khai | `/htx/rau` |
+| 32 | Phần khách đặt mà thiếu rau | Cộng vào nhu cầu khi tính lượng gieo | |
+
+**Python, Supabase, n8n:** bản chốt đề tài ghi ba công cụ này, web làm cách khác. Xem lý do ở `docs/DOI_CHIEU_DE_TAI.md` mục 11 và **hỏi thầy trước khi viết báo cáo**.
+
+**Luật về tin quảng cáo:** tôi làm theo Nghị định 91/2020/NĐ-CP, dựa trên bài tóm tắt tìm trên mạng, chưa đọc bản gốc: phải có đồng ý trước, có nhãn [QC], có thông tin người gửi và cách từ chối. Có tin về dự thảo thay thế nghị định này trong năm 2026, tôi chưa xác nhận được. Nhờ người am hiểu luật xem trước khi gửi cho khách thật.
+
 **Cần bạn xem kỹ:** trang Điều khoản và Quyền riêng tư là bản nháp tôi viết, chưa có người am hiểu luật đọc.
 
 ## Dịch vụ AI

@@ -107,11 +107,21 @@ Tệp `docs/n8n/cho-luong.json` là mẫu n8n cho cách này, không bắt buộ
 
 Phần mềm **không bao giờ tự chuyển tiền đi**. Hoàn tiền và trả HTX: bạn chuyển bằng ngân hàng rồi bấm ghi lại.
 
+## Gửi email
+
+1. Bật xác minh hai bước cho tài khoản Google của chợ, rồi tạo **Mật khẩu ứng dụng**.
+2. **Quản lý → Cài đặt → Gửi email**: điền tên người gửi, địa chỉ, email nhận trả lời, địa chỉ web `https://…`. Máy chủ `smtp.gmail.com`, cổng 465.
+3. Bấm **Gửi thử** tới email của chính bạn. Xem cả mục Thư rác.
+4. Gmail cá nhân giới hạn số thư mỗi ngày. Web đang đặt trần 300 thư mời mua một ngày, sửa ở trang Mời mua.
+
+Nên lập một Gmail riêng cho chợ. Có tên miền riêng thì sau này dùng dịch vụ gửi thư chuyên nghiệp, chỉ cần đổi máy chủ thư.
+
 ## E. AI (không bắt buộc)
 
 1. Tạo tài khoản ở platform.claude.com, nạp tiền, **đặt hạn mức chi**, tạo khóa.
 2. Điền `ANTHROPIC_API_KEY`. Muốn rẻ thì đặt `AI_MODEL=claude-haiku-5-5`.
-3. Chấm thử: `npm run bo-cham`, mở `docs/cham/` bằng Excel. Cột "Cách làm" ghi `ai` hay `luat`.
+3. Mở **Quản lý → Trợ lý AI**, bấm thử một lần. Trang này cho biết AI có trả lời không và lỗi gì.
+4. Chấm thử: `npm run bo-cham`, mở `docs/cham/` bằng Excel. Cột "Cách làm" ghi `ai` hay `luat`.
 
 ## Trước khi nhận khách thật
 

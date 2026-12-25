@@ -71,16 +71,21 @@ Rồi loại luống trái mùa, vụ trước cùng họ rau (dễ lây sâu b�
 
 ## Giai đoạn 6: AI
 
-AI chỉ làm hai việc: chọn món và điền nháp từ câu nói.
+AI chỉ làm ba việc: chọn món, điền nháp từ câu nói, viết nháp lời mời mua.
 
 | Việc | AI làm | Luật làm |
 | --- | --- | --- |
 | Gợi ý món | Xếp thứ tự, viết một câu giới thiệu | Loại món dị ứng **trước khi** đưa cho AI; tính số gam; bỏ món không có trong kho; bỏ câu nói rau chữa bệnh |
 | Ghi bằng giọng nói | Điền nháp | Không tự lưu; thiếu tên thuốc hay số ngày cách ly thì để trống cho người điền |
+| Lời mời mua | Viết nháp từ số liệu của đợt | Chọn nhà để mời; chặn số kg sai, giá sai, hứa giảm giá, nói chữa bệnh; người bấm mới gửi |
 
 Không có khóa AI, hoặc AI lỗi, thì chạy theo luật. Màn hình ghi rõ đang dùng cách nào.
 
-Bộ chấm ở `docs/cham/`: 20 câu nói, 20 hộ. Hiện chạy bằng luật. Đáp án mong đợi và luật cùng một tay viết ra, nên kết quả đúng ở đây **không** phải bằng chứng máy hiểu người thật. Hãy thu thêm câu nói của nông dân.
+AI hỏng ba lần liền thì web ngừng gọi 5 phút, để khách không phải chờ. Trang Trợ lý AI ghi lại các lần lỗi.
+
+Bộ chấm ở `docs/cham/`: 20 câu nói, 22 câu khó, 20 hộ. Tôi viết thêm 15 câu chưa từng dùng để sửa luật, luật hiểu đúng **12 trên 15**. Con số này gần thực tế hơn.
+
+Hiện chạy bằng luật. Đáp án mong đợi và luật cùng một tay viết ra, nên kết quả đúng ở đây **không** phải bằng chứng máy hiểu người thật. Hãy thu thêm câu nói của nông dân.
 
 ## Giai đoạn 7: Tự động và chạy thật
 
@@ -88,6 +93,30 @@ Bộ chấm ở `docs/cham/`: 20 câu nói, 20 hộ. Hiện chạy bằng luật
 - Việc hỏng thì nửa giờ sau thử lại và báo điều phối. Web tắt qua giờ đó thì mở lên làm bù.
 - Phân quyền hai lớp: web kiểm tra, và cơ sở dữ liệu tự chặn thêm một lần (gọi là RLS). HTX này không đọc được số của HTX kia.
 - Mọi thay đổi số kg, trạng thái đều ghi: ai, lúc nào, vì sao. Nhật ký chỉ thêm được, không sửa được.
+
+## Mời đúng người mua
+
+Bài toán: còn 44 kg cải ngọt, nên nhắn cho ai? Nhắn hết thì phiền, khách tắt thông báo.
+
+1. **Lọc**: chỉ nhà đã đồng ý. Nhà tránh món đó thì loại. Nhà đã đặt đợt này thì không nhắn.
+2. **Chấm điểm**: từng mua loại rau đó, từng chọn món nấu với nó, khẩu vị hợp, có đặt rau gần đây. Điểm từng phần nằm trong `gia-dinh.ts` và là **giả định**.
+3. **Giới hạn**: mỗi nhà nhiều nhất 1 tin một ngày, 3 tin một tuần, từ 8 tới 21 giờ.
+4. **Viết**: AI hoặc câu mẫu viết nháp. Người sửa rồi bấm gửi.
+5. **Đo**: bao nhiêu nhà mở, bao nhiêu nhà đặt trong 3 ngày.
+
+Sáu loại tin tự động: gợi ý món, cứu rau, chào nhà mới, lâu chưa gặp, mời gói tuần, hỏi thăm sau khi nhận. Mỗi loại chọn được: tự gửi, soạn nháp, hoặc tắt.
+
+**Nếu hỏi "vì sao không để AI chọn khách?"** Luật giải thích được: mỗi tin ghi rõ vì sao nhà đó nhận. AI thì khó giải thích và khó kiểm tra.
+
+**Nếu hỏi "có phải thư rác không?"** Email mời mua chỉ gửi khi khách tự đánh dấu đồng ý và đã bấm xác nhận trong thư. Mỗi thư có nhãn [QC], có tên và địa chỉ người gửi, có ba cách từ chối. Bấm là ngừng ngay.
+
+**Nếu hỏi "tin có làm khách mua thêm không?"** Chưa biết. "Đặt trong 3 ngày sau khi mở" chỉ cho thấy hai việc đi cùng nhau. Muốn chắc phải để một nhóm không nhận tin rồi so.
+
+## Sổ cũ giúp dự báo đúng hơn
+
+HTX nhập sổ cũ. Máy lấy các lứa cũ hơn để tính lại số ngày từ gieo tới hái, rồi thử trên các lứa mới hơn mà nó chưa nhìn. Số mới đúng nhiều hơn số đang dùng thì mới đề nghị đổi, và người bấm mới đổi.
+
+**Nếu hỏi "sao không tính trên toàn bộ?"** Tính và thử trên cùng một dữ liệu thì lúc nào cũng thấy đúng, không chứng minh được gì.
 
 ## Phần vận hành thật
 

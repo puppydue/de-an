@@ -3,7 +3,7 @@ import path from "node:path";
 import { buildSeed } from "./seed";
 import { canSee } from "./policy";
 import type { Database, Reader, Writer } from "./db";
-import { TABLE_NAMES, type TableName, type Tables, type User } from "./types";
+import { SERVER_ONLY, TABLE_NAMES, type TableName, type Tables, type User } from "./types";
 
 export type State = { [T in TableName]: Tables[T][] };
 interface Saved { version: number; clockOffsetDays: number; tables: State }
@@ -38,7 +38,9 @@ export class DemoDatabase implements Database {
   async read<R>(user: User, fn: (r: Reader) => Promise<R>) {
     const t = this.saved.tables;
     const owner = new Map(t.preorders.map((p) => [p.id, p.household_id]));
-    return fn(reader(t, (table, row) => canSee(user, table, row, (id) => owner.get(id)), true));
+    const r = reader(t, (table, row) => canSee(user, table, row, (id) => owner.get(id)), true), shut = (table: TableName) => { if (SERVER_ONLY.has(table)) throw new Error(`Không có quyền đọc bảng ${table}`); };
+    // Bản thật từ chối hẳn các bảng này, nên bản xem thử cũng báo lỗi, để trang đọc nhầm lộ ra ngay.
+    return fn({ get: async (table, id) => { shut(table); return r.get(table, id); }, list: async (table, ...rest) => { shut(table); return r.list(table, ...rest); } });
   }
   async system<R>(fn: (r: Reader) => Promise<R>) { return fn(reader(this.saved.tables, () => true)); }
   write<R>(fn: (w: Writer) => Promise<R>): Promise<R> {

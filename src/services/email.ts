@@ -5,7 +5,7 @@
 import { createTransport } from "nodemailer";
 import { ANH } from "@/config/anh";
 import { GIA_DINH } from "@/config/gia-dinh";
-import type { Database, Writer } from "@/data/db";
+import type { Database, Reader, Writer } from "@/data/db";
 import type { Email, EmailContent, Household, Notice, User } from "@/data/types";
 import { gioNgay } from "@/domain/dates";
 import { cleanEmail, isExampleAddress, renderEmail, subjectOf, type Sender } from "@/domain/email";
@@ -129,6 +129,7 @@ export async function optOutFor(db: Database, user: User, contact: string) {
 // ----- Chép thông báo sang email rồi gửi -----
 const BUTTON: Record<string, string> = { remind_pay: "Xem đơn và chuyển tiền", plan_order: "Xem đơn và chuyển tiền", dishes: "Xem món và đặt rau", invite: "Xem và đặt rau", rescue: "Xem và đặt rau", welcome: "Xem rau tuần này", winback: "Xem rau tuần này", plan: "Xem gói tuần", after: "Chấm điểm rau" };
 function photoOf(s: Settings, n: Notice, crop?: string | null) { const a = n.marketing && crop ? ANH[crop] : undefined; return a && s.mail.site ? `${s.mail.site}${a.src}` : undefined; }
+async function dishPhotos(r: Reader) { const main = new Map((await r.list("dish_ingredients")).map((i) => [i.dish_id, i.crop_id])); return (await r.list("dishes")).map((d) => ({ name: d.name, photo: ANH[d.id] ? d.id : main.get(d.id) })); }
 export async function enqueueNotices(db: Database): Promise<number> {
   const now = await db.now(), fresh = new Date(now.getTime() - 24 * HOUR).toISOString();
   if (!(await db.system((r) => r.list("notices", { mailed_at: null, status: "sent" }, 1))).length) return 0;
@@ -136,12 +137,14 @@ export async function enqueueNotices(db: Database): Promise<number> {
   return db.write(async (w) => {
     const s = await getSettings(w), list = await w.list("notices", { mailed_at: null, status: "sent" }, 300), homes = new Map((await w.list("households", { id: list.flatMap((n) => (n.household_id ? [n.household_id] : [])) })).map((h) => [h.id, h]));
     const ready = !!smtp || db.mode === "demo", adReady = db.mode === "demo" || !mailGaps(s, smtp).length;
+    // Thư gợi ý món lấy ảnh món đầu tiên; món chưa có ảnh riêng thì lấy ảnh loại rau chính.
+    const pictured = list.some((n) => n.kind === "dishes") ? await dishPhotos(w) : [];
     let made = 0;
     for (const n of list) {
       await w.update("notices", n.id, { mailed_at: now.toISOString() });
       const h = n.household_id ? homes.get(n.household_id) : undefined;
       if (!h?.email || !h.email_verified_at || !ready || n.created_at < fresh || (n.marketing && (!h.email_marketing || !adReady))) continue;
-      const crop = n.kind === "invite" ? (await w.get("campaigns", n.ref))?.crop_id : n.kind === "rescue" ? n.ref.split(":")[1] : null, base = site(s);
+      const crop = n.kind === "invite" ? (await w.get("campaigns", n.ref))?.crop_id : n.kind === "rescue" ? n.ref.split(":")[1] : n.kind === "dishes" ? pictured.find((d) => n.title.endsWith(`: ${d.name}`))?.photo : null, base = site(s);
       const content: EmailContent = { heading: n.title, lines: [n.body], button: { label: BUTTON[n.kind] ?? "Xem trên chợ", url: `${base}/e/${sign("m", n.id)}` }, ...(photoOf(s, n, crop) ? { photo: photoOf(s, n, crop) } : {}), ...(n.why ? { why: n.why } : {}), ...(n.marketing ? { optOut: `${base}/bo-nhan/${sign("n", h.id)}` } : {}) };
       await queue(w, now, { household_id: h.id, notice_id: n.id, kind: "notice", marketing: n.marketing, to_addr: h.email, subject: subjectOf(n.title, n.marketing), content }); made++;
     }

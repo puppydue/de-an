@@ -14,8 +14,9 @@ import { Empty, Field, Title } from "@/ui/shell";
 export const metadata = { title: "Mời mua" };
 const MODE = { auto: "Tự gửi", draft: "Soạn nháp, tôi bấm gửi", off: "Tắt" } as const, WHO = { ai: "AI viết", luat: "câu mẫu", nguoi: "người viết" } as const;
 export default async function Page({ searchParams }: { searchParams: Promise<{ rau?: string }> }) {
-  const { rau } = await searchParams, u = await requireUser("coordinator"), db = getDb(), now = await db.now();
-  const x = await db.read(u, async (r) => ({ plan: await planInvite(r, now, rau), drafts: await draftGroups(r), stats: await flowStats(r, now), past: (await r.list("campaigns", undefined, 10)).reverse(), homes: await r.list("households"), crops: new Map((await r.list("crops")).map((c) => [c.id, c.name])) }));
+  await requireUser("coordinator");
+  const { rau } = await searchParams, db = getDb(), now = await db.now();
+  const x = await db.system(async (r) => ({ plan: await planInvite(r, now, rau), drafts: await draftGroups(r), stats: await flowStats(r, now), past: (await r.list("campaigns", undefined, 10)).reverse(), homes: await r.list("households"), crops: new Map((await r.list("crops")).map((c) => [c.id, c.name])) }));
   const s = await db.system(getSettings), gaps = mailGaps(s, await getSmtp(db)), p = x.plan, ok = x.homes.filter((h) => h.accepts_messages).length, mail = x.homes.filter((h) => h.email_verified_at && h.email_marketing).length;
   return (
     <div className="grid gap-8"><Title note={`${ok} trên ${x.homes.length} nhà đồng ý nhận tin mời mua, ${mail} nhà nhận cả qua email. Nhà không đồng ý thì không bao giờ có trong danh sách.`}>Mời đúng người mua</Title>

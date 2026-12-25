@@ -22,26 +22,8 @@
       }
     },
     {
-      "id": "tt",
-      "name": "Lấy nhiệt độ hôm qua (Open-Meteo)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        260,
-        0
-      ],
-      "parameters": {
-        "url": "https://api.open-meteo.com/v1/forecast?latitude=16.05&longitude=108.2&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FHo_Chi_Minh&past_days=1&forecast_days=1",
-        "options": {}
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000,
-      "onError": "continueRegularOutput"
-    },
-    {
       "id": "n2",
-      "name": "Dự báo lại, soạn tin cứu rau",
+      "name": "Lấy thời tiết, dự báo lại, soạn tin cứu rau",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
@@ -55,10 +37,7 @@
         "genericAuthType": "httpHeaderAuth",
         "options": {
           "timeout": 60000
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ $json.daily ? { date: $json.daily.time[0], tmin: $json.daily.temperature_2m_min[0], tmax: $json.daily.temperature_2m_max[0], source: 'Open-Meteo' } : {} }}"
+        }
       },
       "retryOnFail": true,
       "maxTries": 3,
@@ -189,6 +168,114 @@
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 5000
+    },
+    {
+      "id": "n9",
+      "name": "Chào nhà mới, hỏi thăm khách",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        180
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://DIA-CHI-WEB-CUA-BAN/api/tu-dong/cham-soc",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "n10",
+      "name": "Gửi thông báo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        360
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://DIA-CHI-WEB-CUA-BAN/api/tu-dong/gui-thong-bao",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "n11",
+      "name": "Gửi email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        360
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://DIA-CHI-WEB-CUA-BAN/api/tu-dong/gui-email",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "n12",
+      "name": "7 giờ sáng thứ hai",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        720
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * 1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "n13",
+      "name": "Tóm tắt tuần cho HTX",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        720
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://DIA-CHI-WEB-CUA-BAN/api/tu-dong/tong-ket-tuan",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
     }
   ],
   "connections": {
@@ -196,18 +283,7 @@
       "main": [
         [
           {
-            "node": "Lấy nhiệt độ hôm qua (Open-Meteo)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Lấy nhiệt độ hôm qua (Open-Meteo)": {
-      "main": [
-        [
-          {
-            "node": "Dự báo lại, soạn tin cứu rau",
+            "node": "Lấy thời tiết, dự báo lại, soạn tin cứu rau",
             "type": "main",
             "index": 0
           }
@@ -241,6 +317,50 @@
         [
           {
             "node": "Tính kế hoạch gieo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nhắc khách": {
+      "main": [
+        [
+          {
+            "node": "Chào nhà mới, hỏi thăm khách",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Khóa đợt đã tới giờ": {
+      "main": [
+        [
+          {
+            "node": "Gửi thông báo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gửi thông báo": {
+      "main": [
+        [
+          {
+            "node": "Gửi email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7 giờ sáng thứ hai": {
+      "main": [
+        [
+          {
+            "node": "Tóm tắt tuần cho HTX",
             "type": "main",
             "index": 0
           }

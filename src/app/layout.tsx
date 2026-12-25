@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Flash } from "@/ui/form";
 import { RegisterWorker } from "@/ui/pwa";
 import "./globals.css";
 
@@ -7,4 +8,4 @@ export const metadata: Metadata = { title: { default: "Chợ Luống", template:
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff" };
 export const dynamic = "force-dynamic";
 
-export default function Layout({ children }: { children: ReactNode }) { return <html lang="vi"><body>{children}<RegisterWorker /></body></html>; }
+export default function Layout({ children }: { children: ReactNode }) { return <html lang="vi"><body>{children}<Flash /><RegisterWorker /></body></html>; }

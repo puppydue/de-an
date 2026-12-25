@@ -12,6 +12,7 @@ Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
 | 6. AI | Chạy được khi không có khóa, có 20 câu nói và 20 hộ | Code xong. **Chưa gọi AI thật** |
 | 7. Tự động, phân quyền, số liệu | Địa chỉ có khóa, phân quyền, CSV, hướng dẫn | Xong. **Chưa đưa lên mạng thật** |
 | 8. Vận hành thật (thêm theo yêu cầu) | Từ web trống đi hết một vòng, không cần lệnh nào | Xong trên máy |
+| 9. Mời mua, email, đủ mục của bản chốt | Từng mục có trong `DOI_CHIEU_DE_TAI.md` | Xong trên máy. **Chưa gửi email thật** |
 
 ## Giai đoạn 8 có gì
 
@@ -27,9 +28,23 @@ Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
 - [x] Khách tải và xóa dữ liệu của mình
 - [x] Mở bằng một cú bấm trên Windows, có Dockerfile
 
+## Giai đoạn 9 có gì
+
+- [x] Mời đúng người mua: chấm điểm, viết nháp, sáu loại tin, đo kết quả
+- [x] Email: xác nhận địa chỉ, nhãn [QC], ngừng nhận bằng một cú bấm
+- [x] Trang Trợ lý AI: bật hay tắt, lỗi gì, thử một lần
+- [x] HTX đăng ký tham gia trên website
+- [x] Nhập sổ cũ, chỉnh ngày hái theo sổ từng HTX
+- [x] Vụ mẫu, giá thấp nhất nên bán, thời tiết 7 ngày, đặt lại đơn cũ
+- [x] Rau mau hỏng xếp trước trong phiếu hái và danh sách giao
+- [x] Kho 34 món
+
 ## Đã kiểm tra
 
-- 152 kiểm thử đạt, trên bản xem thử và PostgreSQL trong ứng dụng. Phần nghiệp vụ chạy lại trên PostgreSQL 16 cài riêng: 46 đạt.
+- 218 kiểm thử đạt, trên bản xem thử và PostgreSQL trong ứng dụng. Phần nghiệp vụ chạy lại trên PostgreSQL 16 cài riêng: 79 đạt.
+- Email: gửi qua một máy chủ thư chạy ngay trên máy, từ đăng ký, xác nhận, nhận thư, tới ngừng nhận.
+- AI: gọi tới một máy chủ AI giả, trả lời tốt và bảy kiểu hỏng (quá tải, sai khóa, từ chối, treo, sai khuôn…). Lần nào hỏng web cũng dùng câu mẫu.
+- Giao diện: 55 trang trên điện thoại và máy tính ở bản xem thử: không tràn, không ảnh hỏng, không lỗi tương phản.
 - Trình duyệt thật, bản xem thử: đủ 10 bước.
 - Trình duyệt thật, bản chạy thật: từ web trống, thiết lập, ghi sổ lúc mất mạng, đặt, báo tiền giả lập, khóa, tắt mở lại, hái, giao, góp ý, hoàn tiền, trả HTX, quên mật khẩu, xóa tài khoản, nạp lại sao lưu. Không có lỗi trình duyệt, không tràn ngang trên điện thoại.
 - Tắt ngang chương trình rồi mở lại: dữ liệu còn nguyên.
@@ -39,6 +54,8 @@ Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
 - Tệp `.bat` trên máy Windows thật; đóng gói Docker; Vercel, Supabase, máy chủ thuê.
 - Chuyển khoản thật, SePay thật (mới gửi tin giả lập đúng khuôn).
 - AI thật: chất lượng, giá, tốc độ.
+- Email thật qua Gmail: có vào Thư rác không, có bị giới hạn không.
+- n8n thật: mẫu trong `docs/n8n` chưa nhập thử.
 - Open-Meteo thật (mới thử bằng câu trả lời mẫu).
 - Điện thoại thật: thông báo đẩy, cài lên màn hình chính, micro, quét mã bằng máy ảnh.
 - Nhiều người dùng cùng lúc trong thời gian dài.

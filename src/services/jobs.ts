@@ -41,7 +41,7 @@ export const JOBS = {
         for (const h of await w.list("households", { accepts_messages: true })) {
           if (orders.some((o) => o.household_id === h.id && o.round_id === next.id && o.status !== "cancelled")) continue;
           const names = await ruleSuggestions(w, today, h, left);
-          if (names.length && await inviteAuto(w, now, settings, cap, "dishes", { household_id: h.id, ref: next.id, title: `Món cho tuần này: ${names[0]}`, body: `Rau hái ${thuNgay(next.harvest_on)} nấu được: ${names.join(", ")}.`, link: "/cho/mon", why: h.tastes.length ? `Nhà mình khai thích ${h.tastes.join(", ")}` : "Nhà mình chưa đặt rau đợt này" })) dishes++;
+          if (names.length && await inviteAuto(w, now, settings, cap, "dishes", { household_id: h.id, ref: next.id, title: `Món cho tuần này: ${names[0]}`, body: `Rau hái ${thuNgay(next.harvest_on)} nấu được: ${names.join(", ")}.`, link: "/cho/mon", why: h.tastes.length ? `Nhà mình khai thích ${h.tastes.join(", ")}` : "Nhà mình đồng ý nhận gợi ý món và chưa đặt đợt này" })) dishes++;
         }
       }
       return { pay, delivery, dishes };

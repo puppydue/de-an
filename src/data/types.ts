@@ -1,5 +1,6 @@
 // Kiểu dữ liệu của từng bảng. Tên cột trùng với supabase/migrations.
 import type { MenuWish } from "@/domain/menu";
+import type { DraftKind } from "@/domain/voice";
 import type { SowParts } from "@/domain/sowing";
 export type Role = "farmer" | "manager" | "household" | "coordinator";
 export type DateStr = string; // YYYY-MM-DD
@@ -96,6 +97,8 @@ export interface CoopCrop { id: string; cooperative_id: string; crop_id: string;
 export interface OldHarvest { id: string; cooperative_id: string; crop_id: string; sown_on: DateStr; harvested_on: DateStr; kg: number | null; area_m2: number | null; created_by: string; created_at: TimeStr }
 export interface CoopApplication { id: string; name: string; area: string; certificate: string | null; contact: string; phone: string; farmers: number; crops: string; note: string | null; status: "new" | "approved" | "rejected"; answer: string | null; cooperative_id: string | null; created_at: TimeStr; decided_at: TimeStr | null; photos: { label: string; id: string }[] }
 /** Mỗi lần gọi AI: việc gì, được hay hỏng, mất bao lâu. Không lưu nội dung. */
+/** Câu nông hộ cho phép dùng để dạy máy: máy đoán gì, người chọn gì. */
+export interface VoiceSample { id: string; text: string; guess: DraftKind; kind: DraftKind; created_at: TimeStr }
 export interface AiCall { id: string; what: string; model: string; ok: boolean; ms: number; error: string | null; created_at: TimeStr }
 
 // ----- Mua sắm, bản tin nhà nông, nông hộ báo kg -----
@@ -122,7 +125,7 @@ export interface Tables {
   audit_logs: AuditLog; notices: Notice; accounts: Account; sessions: Session; settings: Setting; payments: Payment; payouts: Payout;
   complaints: Complaint; photos: Photo; push_subscriptions: PushSubscription; job_runs: JobRun; ai_usage: AiUsage;
   campaigns: Campaign; emails: Email; coop_crops: CoopCrop; old_harvests: OldHarvest; coop_applications: CoopApplication; ai_calls: AiCall;
-  price_reports: PriceReport; news_items: NewsItem; questions: Question; harvest_reports: HarvestReport;
+  price_reports: PriceReport; news_items: NewsItem; questions: Question; harvest_reports: HarvestReport; voice_samples: VoiceSample;
 }
 export type TableName = keyof Tables;
 export const TABLE_NAMES: TableName[] = [
@@ -131,9 +134,9 @@ export const TABLE_NAMES: TableName[] = [
   "allocations", "order_issues", "harvest_tickets", "reviews", "sowing_plans", "weather_daily", "audit_logs", "notices",
   "accounts", "sessions", "settings", "payments", "payouts", "complaints", "photos", "push_subscriptions", "job_runs", "ai_usage",
   "campaigns", "emails", "coop_crops", "old_harvests", "coop_applications", "ai_calls",
-  "price_reports", "news_items", "questions", "harvest_reports",
+  "price_reports", "news_items", "questions", "harvest_reports", "voice_samples",
 ];
 /** Bảng chỉ máy chủ được đọc, không vai nào xem qua lớp phân quyền. */
-export const SERVER_ONLY = new Set<TableName>(["accounts", "sessions", "settings", "photos", "push_subscriptions", "job_runs", "ai_usage"]);
+export const SERVER_ONLY = new Set<TableName>(["accounts", "sessions", "settings", "photos", "push_subscriptions", "job_runs", "ai_usage", "voice_samples"]);
 /** Cột kiểu jsonb, cần đóng gói khi ghi vào PostgreSQL. */
 export const JSON_COLUMNS = new Set(["weekly_plans.items", "sale_rounds.match_input", "settings.value", "emails.content", "cooperatives.auto", "households.addresses", "households.menu", "cooperatives.cert", "sowing_plans.parts", "coop_applications.photos"]);

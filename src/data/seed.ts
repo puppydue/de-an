@@ -157,7 +157,7 @@ export function buildSeed(now: Date): State {
     campaigns: [], emails: [], coop_applications: [], ai_calls: [],
     // Mỗi HTX khai khác nhau một chút, để thấy số nào cũng là số riêng của HTX đó.
     coop_crops: cooperatives.flatMap((c, k) => ([["cai-ngot", 3, 12], ["mong-toi", 4, 18], ["rau-den", 2, 12], ["rau-muong", 5, 24]] as [string, number, number][]).map(([crop_id, keep, hours]) => ({ id: `${c.id}:${crop_id}`, cooperative_id: c.id, crop_id, keep_days: keep + k, deliver_hours: hours, days_min: null, days_max: null, days_note: null, updated_at: vnTime(d(-40), 8) }))),
-    old_harvests: [], news_items: [], harvest_reports: [],
+    old_harvests: [], news_items: [], harvest_reports: [], voice_samples: [],
     // Giá ngoài chợ: bịa để xem thử, nơi ghi cũng nói rõ là mẫu.
     price_reports: [
       ...([["cai-ngot", [19000, 20000, 24000, 23000, 26000]], ["mong-toi", [18000, 18000, 21000, 22000, 22000]], ["rau-den", [16000, 15000, 17000, 18000, 17000]], ["rau-muong", [14000, 14000, 13000, 15000, 16000]]] as [string, number[]][]).flatMap(([crop_id, list], c) => list.map((price, i) => ({ id: `GIA-${c}${i}`, crop_id, price, place: "Chợ đầu mối (số mẫu, giả định)", seen_on: d(-28 + i * 7), cooperative_id: i % 2 ? "HTX-LH" : "HTX-TL", created_by: "he-thong", created_at: vnTime(d(-28 + i * 7), 7), kind: "le" as const, source_url: null }))),

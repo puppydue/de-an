@@ -113,7 +113,7 @@ Quản lý HTX tạo tài khoản cho bạn. Lần đầu vào phải đổi m�
 | Phun thuốc | Bấm **Phun thuốc**, ghi tên thuốc và **số ngày cách ly in trên bao bì**. Hoặc chụp nhãn, máy đọc giúp; **nhớ so lại với nhãn** |
 | Chụp gói hạt | Ở **Gieo lứa mới**, chụp gói hạt, máy chọn loại rau và tên giống |
 | Báo đã hái | Ngày hái, trang **Hôm nay** có ô báo số kg cho HTX |
-| Ghi bằng giọng nói | **Nói để ghi** → **Bấm rồi nói** → xem bản nháp → **Đúng rồi, lưu vào sổ** |
+| Ghi bằng giọng nói | **Nói để ghi** → **Bấm rồi nói** → xem bản nháp → **Đúng rồi, lưu vào sổ**. Máy ghi sai loại việc thì bấm chọn lại |
 | Chụp ảnh | **Chụp, ghi chú** |
 | Ghi tiền | **Thu chi** → số tiền, mua hoặc bán gì, của lứa nào → **Lưu khoản này** |
 | Xem giá thấp nhất nên bán | **Thu chi**, dưới mỗi lứa |
@@ -236,6 +236,28 @@ Dưới trang là **Tin tự động**. Mỗi loại chọn: tự gửi, soạn 
 | Xem AI có chạy không | **Trợ lý AI → Thử gọi AI ngay** |
 | Tải số liệu cho báo cáo | **Số liệu → Tải số liệu (CSV)** |
 | Ai đã sửa gì | **Nhật ký thay đổi** |
+
+### Dạy máy bằng câu thật
+
+Mô hình "Nói để ghi" đang học từ câu tự soạn. Càng có nhiều câu thật thì càng đúng. Có hai cách gom:
+
+- **Trong web:** nông hộ tích ô **Cho chợ dùng câu này để dạy máy** trước khi lưu. Điều phối vào **Trợ lý AI → Tải câu đã gom**.
+- **Ghi tay:** hỏi nông dân, gõ vào Excel hai cột **Câu nói** và **Việc**. Cột Việc là một trong: gieo, tưới, bón, phun, hái, ghi chú.
+
+Rồi dạy lại:
+
+1. Đọc lại bảng, xóa câu có tên người, số điện thoại.
+2. Tạo thư mục `du-lieu-hoc` trong dự án, lưu bảng thành `cau-that.csv` kiểu **CSV UTF-8**. Thư mục này không bị đưa lên GitHub.
+3. Chạy:
+
+   ```bash
+   npm run day-may
+   ```
+
+4. Xem dòng **Câu thật giữ riêng**: máy để dành khoảng một phần ba số câu thật để chấm, không học. Đây là con số đáng tin nhất cho báo cáo.
+5. Mở lại web. Máy tự dựng lại nếu cần.
+
+Nên có ít nhất 100 câu, từ nhiều người khác nhau.
 
 ### Nên làm đều
 

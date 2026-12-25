@@ -42,3 +42,18 @@ export const toCsv = (rows: (string | number | null)[][]) => "\uFEFF" + rows.map
   if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = "'" + s; // chặn công thức lạ khi mở bằng Excel
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }).join(",")).join("\r\n");
+/** Đọc bảng CSV (dấu phẩy hoặc chấm phẩy, có hay không có dấu ngoặc kép), Excel lưu kiểu nào cũng được. */
+export function readCsv(text: string): string[][] {
+  const t = text.replace(/^\uFEFF/, ""), head = t.split(/\r?\n/, 1)[0], sep = !head.includes(",") && head.includes(";") ? ";" : ",", rows: string[][] = [];
+  let row: string[] = [], cell = "", quote = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (quote) { if (c !== '"') cell += c; else if (t[i + 1] === '"') { cell += '"'; i++; } else quote = false; }
+    else if (c === '"') quote = true;
+    else if (c === sep) { row.push(cell); cell = ""; }
+    else if (c === "\n") { rows.push([...row, cell.replace(/\r$/, "")]); row = []; cell = ""; }
+    else cell += c;
+  }
+  if (cell || row.length) rows.push([...row, cell.replace(/\r$/, "")]);
+  return rows.filter((r) => r.some((x) => x.trim()));
+}

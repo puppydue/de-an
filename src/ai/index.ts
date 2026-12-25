@@ -5,8 +5,9 @@ import { inviteByRule, messageProblem, type InviteFacts, type Message } from "@/
 import { cropsIn, findPhone, readApplication, readLabel, readSeed, type ApplicationDraft, type LabelDraft, type SeedDraft } from "@/domain/doc-reader";
 import { numbersKnown } from "@/domain/bulletin";
 import type { NamedCrop } from "@/domain/old-book";
-import { parseVoice, sanitizeDraft, type VoiceDraft } from "@/domain/voice";
+import { parseVoice, sanitizeDraft, type DraftKind, type VoiceDraft } from "@/domain/voice";
 import { anthropicProvider } from "./anthropic";
+import { decideKind } from "./may-hoc";
 import type { AiProvider } from "./provider";
 
 export function getAi(): AiProvider | null {
@@ -47,9 +48,11 @@ const Draft = z.object({
   kind: z.enum(["sow", "water", "fertilize", "spray", "harvest", "note"]), crop_id: z.string().nullable(), plot_number: z.number().nullable(), area_m2: z.number().nullable(), kg: z.number().nullable(),
   pesticide: z.string().nullable(), quarantine_days: z.number().nullable(), on: z.string(), note: z.string().nullable(),
 });
-/** Câu nói -> bản nháp. Không lưu gì ở đây. */
-export async function draftFromVoice(ai: AiProvider | null, text: string, today: string, crops: NamedCrop[]): Promise<{ draft: VoiceDraft; by: "ai" | "luat" }> {
+export type VoiceBy = "ai" | "may-hoc" | "luat" | "nguoi";
+/** Câu nói -> bản nháp. Không lưu gì ở đây. Không có AI thì mô hình tự huấn luyện đoán loại việc, luật lấy tên rau, luống, số kg, ngày. `as`: loại việc người dùng tự chọn lại. */
+export async function draftFromVoice(ai: AiProvider | null, text: string, today: string, crops: NamedCrop[], as?: DraftKind): Promise<{ draft: VoiceDraft; by: VoiceBy; /** Máy chưa chắc loại việc. */ unsure?: boolean; why?: string[] }> {
   const input = text.trim().slice(0, 500), ids = crops.map((c) => c.id);
+  if (as) return { draft: sanitizeDraft(parseVoice(input, today, crops, as), ids, today), by: "nguoi" };
   if (ai) try {
     const raw = await ai.json({
       schema: Draft,
@@ -58,7 +61,8 @@ export async function draftFromVoice(ai: AiProvider | null, text: string, today:
     });
     return { draft: sanitizeDraft(raw, ids, today), by: "ai" };
   } catch (e) { logFailure("Ghi sổ bằng giọng nói", e); }
-  return { draft: sanitizeDraft(parseVoice(input, today, crops), ids, today), by: "luat" };
+  const k = decideKind(input);
+  return { draft: sanitizeDraft(parseVoice(input, today, crops, k.kind), ids, today), by: k.by, unsure: k.unsure, why: k.by === "may-hoc" ? k.why : [] };
 }
 
 const Invite = z.object({ title: z.string(), body: z.string() });

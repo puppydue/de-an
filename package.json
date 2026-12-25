@@ -13,6 +13,7 @@
     "kieu": "tsc --noEmit",
     "kiem-tra": "node scripts/kiem-tra.mjs",
     "kich-hoat-viec": "tsx scripts/kich-hoat-viec.ts",
+    "day-may": "tsx scripts/day-may.ts",
     "bo-cham": "tsx scripts/bo-cham.ts",
     "xem-thu": "node scripts/chay-that.mjs --xem-thu",
     "chay-that": "node scripts/chay-that.mjs",

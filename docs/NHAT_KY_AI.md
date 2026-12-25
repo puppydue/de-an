@@ -38,3 +38,4 @@ Cột cuối để trống cho sinh viên tự điền sau khi tự kiểm tra.
 | 25/12/2026 | Làm lại trang chủ, Cách hoạt động, Hợp tác xã bằng ảnh thật và ảnh màn hình thật | |
 | 25/12/2026 | Nông hộ tự thêm luống; HTX tự tải logo, giấy chứng nhận | |
 | 25/12/2026 | Tìm nguồn giá rau thật và quy định logo VietGAP, OCOP | |
+| 25/12/2026 | Làm mô hình tự huấn luyện hiểu câu nói: soạn câu dạy, câu chấm, huấn luyện, so với luật | |

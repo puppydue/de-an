@@ -1,7 +1,7 @@
 "use client";
 import { Mic } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
-import { draftVoice } from "@/app/hanh-dong";
+import { draftVoice, teachFromVoice } from "@/app/hanh-dong";
 import type { VoiceDraft } from "@/domain/voice";
 import { ActionForm, Submit } from "./form";
 import { logAction } from "./outbox";
@@ -13,9 +13,10 @@ const LABEL: Record<VoiceDraft["kind"], string> = { sow: "Gieo lứa mới", wat
 const SAMPLES = ["Tưới nước cho luống 1", "Hái được 20 ký cải ngọt", "Phun chế phẩm tỏi ớt cho cải ngọt, cách ly 7 ngày"];
 
 export function VoiceNote({ today, crops, plots, batches, ai, lua = "" }: { lua?: string; today: string; ai: boolean; crops: { id: string; name: string; yield: number }[]; plots: { id: string; name: string; free: number }[]; batches: { id: string; name: string }[] }) {
-  const [text, setText] = useState(""), [on, setOn] = useState(false), [msg, setMsg] = useState(""), [saved, setSaved] = useState(false), [busy, start] = useTransition(), rec = useRef<Recognition | null>(null);
-  const [out, setOut] = useState<{ draft: VoiceDraft; batchId: string | null; plotId: string | null; by: string; n: number } | null>(null);
-  const send = (t: string) => { setMsg(""); setSaved(false); setOut(null); start(async () => { const r = await draftVoice(t); if ("error" in r) setMsg(r.error!); else setOut({ ...r, n: Date.now() }); }); };
+  const [text, setText] = useState(""), [on, setOn] = useState(false), [msg, setMsg] = useState(""), [saved, setSaved] = useState(false), [busy, start] = useTransition(), rec = useRef<Recognition | null>(null), [share, setShare] = useState(false), first = useRef<{ text: string; kind: VoiceDraft["kind"] } | null>(null);
+  const [out, setOut] = useState<{ draft: VoiceDraft; batchId: string | null; plotId: string | null; by: string; unsure: boolean; why: string[]; n: number } | null>(null);
+  const send = (t: string, as?: VoiceDraft["kind"]) => { setMsg(""); setSaved(false); if (!as) setOut(null); start(async () => { const r = await draftVoice(t, as); if ("error" in r) setMsg(r.error!); else { if (!as) first.current = { text: t, kind: r.draft.kind }; setOut({ ...r, n: Date.now() }); } }); };
+  const done = () => { if (share && first.current && out) teachFromVoice(first.current.text, first.current.kind, out.draft.kind).catch(() => {}); setSaved(true); setText(""); };
   const listen = () => {
     if (on) { rec.current?.stop(); return; }
     const C = (window as unknown as W).SpeechRecognition ?? (window as unknown as W).webkitSpeechRecognition;
@@ -39,9 +40,11 @@ export function VoiceNote({ today, crops, plots, batches, ai, lua = "" }: { lua?
       {saved && <p role="status" className="chip w-fit">Đã lưu vào sổ</p>}
       {d && !saved && (
         <section className="rounded-2xl border-2 border-la bg-white p-4" aria-label="Bản nháp">
-          <h2>Nháp: {LABEL[d.kind]}</h2><p className="phu mb-3">Chưa lưu. Bạn kiểm tra và điền chỗ còn trống. {out.by === "ai" ? "AI đã điền nháp." : ai ? "AI chưa trả lời được nên máy điền theo luật." : "Máy điền theo luật (chưa nối AI)."}</p>
-          {d.kind === "sow" ? <SowForm key={out.n} today={today} crops={crops} plots={plots} init={{ crop: d.crop_id ?? undefined, plot: out.plotId ?? undefined, area: d.area_m2, kg: d.kg, sown: d.on }} /> : (
-            <ActionForm key={out.n} action={logAction} hidden={{ kind: d.kind, source: "voice" }} className="grid gap-4" onDone={() => { setSaved(true); setText(""); }}>
+          <h2>Nháp: {LABEL[d.kind]}</h2><p className="phu">Chưa lưu. Bạn kiểm tra và điền chỗ còn trống. {out.by === "nguoi" ? "Bạn đã chọn loại việc." : out.by === "ai" ? "AI đã điền nháp." : out.why.length ? `Máy đoán nhờ chữ: ${out.why.map((x) => `“${x}”`).join(", ")}.` : ai ? "AI chưa trả lời được nên máy tự điền." : "Máy tự điền."}</p>
+          <fieldset className="my-4" disabled={busy}><legend className={out.unsure ? "mb-2 font-semibold text-ot" : "nhan"}>{out.unsure ? "Máy chưa chắc. Đây là việc gì?" : "Sai loại việc? Chọn lại"}</legend><div className="flex flex-wrap gap-2">{(Object.keys(LABEL) as VoiceDraft["kind"][]).map((k) => <button key={k} type="button" aria-pressed={d.kind === k} className="kieu" onClick={() => send(first.current?.text ?? text, k)}>{LABEL[k]}</button>)}</div></fieldset>
+          <label className="mb-4 flex min-h-11 items-start gap-3"><input type="checkbox" className="mt-1 size-5 shrink-0" checked={share} onChange={(e) => setShare(e.target.checked)} /><span>Cho chợ dùng câu này để dạy máy<span className="phu block text-sm">Không ghi ai nói. Câu có tên người thì đừng chọn.</span></span></label>
+          {d.kind === "sow" ? <SowForm key={out.n} today={today} crops={crops} plots={plots} init={{ crop: d.crop_id ?? undefined, plot: out.plotId ?? undefined, area: d.area_m2, kg: d.kg, sown: d.on }} onSave={() => { if (share && first.current) teachFromVoice(first.current.text, first.current.kind, "sow").catch(() => {}); }} /> : (
+            <ActionForm key={out.n} action={logAction} hidden={{ kind: d.kind, source: "voice" }} className="grid gap-4" onDone={done}>
               <label><span className="nhan">Lứa rau</span><select className="o" name="batch" required defaultValue={out.batchId ?? lua}><option value="" disabled>Chọn lứa</option>{batches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
               {d.kind === "spray" && <><label><span className="nhan">Tên thuốc</span><input className="o" name="pesticide" required defaultValue={d.pesticide ?? ""} /></label><label><span className="nhan">Số ngày cách ly (in trên bao bì)</span><input className="o" type="number" name="quarantine" min={0} max={90} required defaultValue={d.quarantine_days ?? ""} /></label></>}
               {d.kind === "harvest" && <label><span className="nhan">Số kg</span><input className="o" type="number" name="kg" min={0.1} step="any" required defaultValue={d.kg ?? ""} /></label>}

@@ -1,0 +1,96 @@
+﻿STT,Câu nói,Đáp án,Luật,Mô hình,Độ chắc,Sau khi ghép,Đúng
+1,Bữa ni bỏ hột cải xuống luống năm rồi,gieo,ghi chú,gieo,0.94,gieo,đúng
+2,Mới tỉa hạt dền sau nhà hồi sáng,gieo,ghi chú,gieo,0.69,gieo,đúng
+3,Đặt cây con mồng tơi xuống luống hai,gieo,ghi chú,gieo,0.99,gieo,đúng
+4,Hồi hôm vãi giống rau muống hết hai chục mét,gieo,ghi chú,gieo,0.94,gieo,đúng
+5,Cấy xong luống cải bên hàng rào,gieo,ghi chú,gieo,0.48,ghi chú,sai
+6,Tui vừa lên lứa muống mới ở luống bốn,gieo,ghi chú,gieo,0.78,gieo,đúng
+7,Rắc hạt cải ngọt chiều qua,gieo,ghi chú,gieo,0.82,gieo,đúng
+8,Giâm cành rau muống luống 1,gieo,ghi chú,gieo,0.97,gieo,đúng
+9,Vô vụ mới bằng rau dền ở luống ba,gieo,ghi chú,gieo,0.78,gieo,đúng
+10,Sáng sớm đã xuống hạt mồng tơi mười lăm mét,gieo,ghi chú,gieo,0.99,gieo,đúng
+11,Hôm qua cho hạt cải vô đất,gieo,ghi chú,gieo,0.86,gieo,đúng
+12,Trồng lại một lứa dền chỗ luống 2,gieo,gieo,gieo,0.89,gieo,đúng
+13,Cắm hom rau muống xuống ruộng,gieo,ghi chú,gieo,0.95,gieo,đúng
+14,Gieo tiếp mấy hàng cải ngọt nữa,gieo,gieo,gieo,0.73,gieo,đúng
+15,Dền đỏ gieo hôm kia luống 1 hai mươi mét,gieo,gieo,gieo,0.83,gieo,đúng
+16,Cho luống ba uống nước rồi,tưới,ghi chú,tưới,0.96,tưới,đúng
+17,Bơm nước vô ruộng muống,tưới,ghi chú,tưới,0.97,tưới,đúng
+18,Sáng ni xả nước cho mấy luống cải,tưới,ghi chú,tưới,0.92,tưới,đúng
+19,Mở vòi phun sương nửa tiếng,tưới,tưới,tưới,0.73,tưới,đúng
+20,Tát nước vô luống dền,tưới,ghi chú,tưới,0.96,tưới,đúng
+21,Mần nước xong hết rồi,tưới,ghi chú,tưới,0.91,tưới,đúng
+22,Trưa nắng quá nên tưới thêm một lần,tưới,tưới,tưới,0.47,tưới,đúng
+23,Dẫn nước vô rãnh luống bốn,tưới,ghi chú,tưới,0.98,tưới,đúng
+24,Kéo ống tưới cải từ năm giờ sáng,tưới,tưới,tưới,0.50,tưới,đúng
+25,Hôm qua cho rau uống nước hai lần,tưới,ghi chú,tưới,0.95,tưới,đúng
+26,Tưới sơ sơ luống 1 cho mát lá,tưới,tưới,tưới,0.96,tưới,đúng
+27,Chạy máy bơm tưới rau muống,tưới,tưới,tưới,0.95,tưới,đúng
+28,Múc nước giếng dội luống mồng tơi,tưới,ghi chú,tưới,0.56,tưới,đúng
+29,Bật béc tưới luống hai mươi phút,tưới,tưới,tưới,0.56,tưới,đúng
+30,Đất khô nên vừa tưới đẫm lại,tưới,tưới,tưới,0.70,tưới,đúng
+31,Tưới phân cá cho cải ngọt,bón,tưới,bón,0.99,bón,đúng
+32,Bỏ phân bò luống 2,bón,ghi chú,bón,0.96,bón,đúng
+33,Hòa đạm rồi tưới gốc rau muống,bón,tưới,bón,0.49,tưới,sai
+34,Thúc phân lần hai cho dền,bón,ghi chú,bón,0.98,bón,đúng
+35,Rải tro trấu với phân chuồng lên luống một,bón,ghi chú,bón,0.96,bón,đúng
+36,Hôm kia cho cải ăn phân gà,bón,ghi chú,bón,0.98,bón,đúng
+37,Ủ xong phân rồi đem bón hết luống ba,bón,bón,bón,0.70,bón,đúng
+38,Lót phân hữu cơ trước khi gieo luống 4,bón,gieo,bón,0.94,bón,đúng
+39,Đổ nước phân trùn quế cho mồng tơi,bón,ghi chú,bón,0.98,bón,đúng
+40,Vô phân cho luống muống sáng nay,bón,ghi chú,bón,0.96,bón,đúng
+41,Rắc u rê cho cải hôm qua,bón,ghi chú,bón,0.45,ghi chú,sai
+42,Tưới dịch chuối cho rau dền,bón,tưới,bón,0.65,bón,đúng
+43,Bón thúc lân kali luống 2,bón,bón,bón,0.99,bón,đúng
+44,Trộn phân vi sinh vô đất luống năm,bón,ghi chú,bón,0.96,bón,đúng
+45,Cho rau ăn thêm đạm cá,bón,ghi chú,bón,0.97,bón,đúng
+46,Đánh thuốc sâu luống cải hồi chiều,phun,ghi chú,phun,0.99,phun,đúng
+47,Bơm thuốc cho rau muống cách ly 7 ngày,phun,ghi chú,phun,1.00,phun,đúng
+48,Hôm qua xử lý rầy bằng Bacillus luống 1,phun,ghi chú,phun,0.68,phun,đúng
+49,Xịt neem cho mồng tơi,phun,phun,phun,0.98,phun,đúng
+50,Dùng thuốc trị nấm cho dền cách ly mười ngày,phun,ghi chú,phun,1.00,phun,đúng
+51,Phun hai bình Abamectin,phun,phun,phun,0.95,phun,đúng
+52,Trị bọ nhảy bằng thuốc sinh học cách ly ba ngày,phun,ghi chú,phun,1.00,phun,đúng
+53,Pha gừng tỏi ớt xịt sâu cho cải,phun,phun,phun,0.99,phun,đúng
+54,Rải thuốc ốc luống bốn,phun,ghi chú,phun,0.87,phun,đúng
+55,Đi thuốc cho rau dền sáng nay,phun,ghi chú,phun,0.81,phun,đúng
+56,Tui phun sâu tơ xong rồi cách ly 5 ngày,phun,phun,phun,0.98,phun,đúng
+57,Bữa qua đánh nấm hồng cho luống ba,phun,ghi chú,phun,0.82,phun,đúng
+58,Tưới thuốc trừ tuyến trùng vô gốc cải,phun,tưới,phun,0.61,phun,đúng
+59,Xông thuốc diệt rệp luống 2,phun,ghi chú,phun,0.98,phun,đúng
+60,Chích thuốc bệnh lở cổ rễ cho cải ngọt cách ly 14 ngày,phun,ghi chú,phun,0.99,phun,đúng
+61,Nhổ được chục ký cải đem ra chợ,hái,ghi chú,hái,0.98,hái,đúng
+62,Sáng ni bẻ mồng tơi được tám ký,hái,ghi chú,hái,1.00,hái,đúng
+63,Thu muống luống một ba chục cân,hái,ghi chú,hái,0.96,hái,đúng
+64,Gặt xong luống dền được hai yến,hái,ghi chú,hái,1.00,hái,đúng
+65,Bứt được năm ký rau muống,hái,ghi chú,hái,1.00,hái,đúng
+66,Xuống vườn lấy mười ký cải giao cho hợp tác xã,hái,ghi chú,hái,0.99,hái,đúng
+67,Vừa gom được bốn mươi ký cải ngọt,hái,ghi chú,hái,1.00,hái,đúng
+68,Hôm qua cân được mười hai ký dền,hái,ghi chú,hái,1.00,hái,đúng
+69,Cắt lứa đầu rau muống được nửa tạ,hái,hái,hái,1.00,hái,đúng
+70,Hái nốt chỗ mồng tơi còn lại sáu ký,hái,hái,hái,0.98,hái,đúng
+71,Nhổ cải bán cho chị Ba hai chục ký,hái,ghi chú,hái,1.00,hái,đúng
+72,Luống bốn cho ra ba mươi lăm ký,hái,ghi chú,hái,0.93,hái,đúng
+73,Thu được hơn hai mươi cân dền hồi sáng,hái,hái,hái,0.98,hái,đúng
+74,Hái cải từ bốn giờ được mười tám ký,hái,hái,hái,1.00,hái,đúng
+75,Chặt muống được một tạ,hái,ghi chú,hái,1.00,hái,đúng
+76,Nhổ cỏ luống 2 cả buổi sáng,ghi chú,ghi chú,ghi chú,0.97,ghi chú,đúng
+77,Mai mới tưới luống ba,ghi chú,tưới,ghi chú,0.96,ghi chú,đúng
+78,Trời lạnh cải chậm lớn,ghi chú,ghi chú,ghi chú,0.90,ghi chú,đúng
+79,Làm đất luống 4 chờ gieo,ghi chú,gieo,ghi chú,0.98,ghi chú,đúng
+80,Sâu ăn nhiều quá chắc phải phun,ghi chú,phun,ghi chú,0.88,phun,sai
+81,Che lưới cho luống dền,ghi chú,ghi chú,ghi chú,0.96,ghi chú,đúng
+82,Hết phân rồi nhớ mua thêm,ghi chú,ghi chú,ghi chú,1.00,ghi chú,đúng
+83,Cải vàng lá không biết bị chi,ghi chú,ghi chú,ghi chú,1.00,ghi chú,đúng
+84,Chưa hái được vì còn cách ly,ghi chú,ghi chú,ghi chú,1.00,ghi chú,đúng
+85,Mua hai gói hạt cải ngọt,ghi chú,ghi chú,ghi chú,0.69,ghi chú,đúng
+86,Bắt sâu bằng tay luống một,ghi chú,ghi chú,ghi chú,0.78,ghi chú,đúng
+87,Máy bơm hư chưa tưới được,ghi chú,ghi chú,ghi chú,0.88,ghi chú,đúng
+88,Rau muống sắp hái được rồi,ghi chú,ghi chú,ghi chú,0.79,ghi chú,đúng
+89,Xới đất vun gốc cho mồng tơi,ghi chú,ghi chú,ghi chú,0.98,ghi chú,đúng
+90,Tuần sau tính xuống giống dền,ghi chú,gieo,ghi chú,0.94,ghi chú,đúng
+91,Mưa to quá khỏi tưới,ghi chú,ghi chú,ghi chú,0.94,ghi chú,đúng
+92,Quên bón phân cho luống hai,ghi chú,ghi chú,bón,0.61,ghi chú,đúng
+93,Gà vô bươi hết luống cải,ghi chú,ghi chú,ghi chú,0.77,ghi chú,đúng
+94,Rau dền trổ bông sớm,ghi chú,ghi chú,ghi chú,0.90,ghi chú,đúng
+95,Đợi hết mưa rồi phun thuốc,ghi chú,phun,ghi chú,0.97,phun,sai

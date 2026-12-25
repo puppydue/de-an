@@ -194,3 +194,17 @@ Máy xếp từ cuối tuần về đầu tuần, vì rau để được lâu ph
 *Hỏi khó:* "AI làm gì ở đây?" AI chỉ cộng thêm điểm cho món đã duyệt mà nó thấy hợp. AI không đặt hàng, không thêm món mới, không gỡ được thứ dị ứng. Không có AI thì vẫn chạy.
 
 *Hỏi khó:* "Rau để tủ lạnh được mấy ngày lấy ở đâu?" Đang là số giả định trong `src/config/gia-dinh.ts`.
+
+## Mô hình tự huấn luyện là gì, có phải AI không?
+
+Có, đây là **học máy**: máy tự rút ra cách phân loại từ câu ví dụ, không ai viết sẵn từng luật. Nhưng nó nhỏ, chỉ làm một việc là đoán loại việc trong câu nông hộ nói. Nó không trò chuyện, không viết văn.
+
+Ví dụ dạy trẻ: cho xem nhiều câu kèm đáp án "câu này là tưới", "câu này là bón". Máy đoán, sai thì chỉnh, lặp lại 30 vòng.
+
+*Hỏi khó:* "Sao không dùng ChatGPT?" Tốn tiền theo lượt và phải gửi câu nói ra ngoài. Mô hình này miễn phí, chạy ngay trong web.
+
+*Hỏi khó:* "Đúng bao nhiêu phần trăm?" Nói 84,6% khi gặp cách nói chưa từng học, so với 54,4% nếu chỉ dùng luật. Nói thêm: đây là câu **tự soạn**, chưa phải câu nông dân thật.
+
+*Hỏi khó:* "Máy đoán sai thì sao?" Người luôn xem bản nháp trước khi lưu, và bấm chọn lại được. Riêng phun thuốc thì mô hình không được đổi sang việc khác.
+
+*Hỏi khó:* "Máy có tự học mỗi ngày không?" Không. Câu được gom lại, người đọc qua rồi mới chạy lệnh dạy. Để tự học thì một người nói bậy cũng làm hỏng máy.

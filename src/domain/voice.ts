@@ -42,12 +42,17 @@ export function cropIn(text: string, crops: NamedCrop[]): string | null {
 }
 const num = (s: string) => (s === "nửa" ? 0.5 : Number(s.replace(",", ".")));
 
-export function parseVoice(input: string, today: string, crops: NamedCrop[] = CROPS): VoiceDraft {
+/** Loại việc theo luật. firm = luật chắc chắn đây chỉ là ghi chú: việc chưa làm, sắp làm, hay việc nghe giống mà khác. */
+export function ruleKind(input: string): { kind: DraftKind; firm: boolean } {
   const s = ` ${digits(input)} `, has = (r: RegExp) => r.test(s);
-  const crop_id = cropIn(input, crops);
-  // Việc chưa làm, sắp làm, hay việc nghe giống mà khác (cắt cỏ, trồng dặm) thì chỉ là ghi chú.
   const notYet = has(/\s(chưa|khoan|đừng|không|khỏi|quên)\s+(?:kịp\s+|có\s+|cần\s+)?(phun|xịt|tưới|bón|hái|cắt|gieo|thu hoạch)/) || has(/\s(mai|ngày mốt|tuần sau|sắp|dự định|định|tính|chuẩn bị)\s+(?:sẽ\s+|là\s+)?(phun|xịt|tưới|bón|hái|cắt|gieo|trồng|thu hoạch|mai)/), other = has(/\s(cắt cỏ|cắt tỉa|cắt lá|tỉa cành|trồng dặm|gieo dặm|hái lá)\s/);
-  const kind: DraftKind = notYet || other ? "note" : has(/\s(phun|xịt) (nước|sương)/) ? "water" : has(/\s(phun|xịt)\s/) ? "spray" : has(/\s(bón|rải phân|vãi phân|rắc phân)/) ? "fertilize" : has(/\s(hái|thu hoạch|cắt|thu được|nhổ bán)\s/) ? "harvest" : has(/\s(gieo|xuống giống|trồng|sạ|vãi hạt)\s/) ? "sow" : has(/\stưới[\s,.]/) ? "water" : "note";
+  if (notYet || other) return { kind: "note", firm: true };
+  return { firm: false, kind: has(/\s(phun|xịt) (nước|sương)/) ? "water" : has(/\s(phun|xịt)\s/) ? "spray" : has(/\s(bón|rải phân|vãi phân|rắc phân)/) ? "fertilize" : has(/\s(hái|thu hoạch|cắt|thu được|nhổ bán)\s/) ? "harvest" : has(/\s(gieo|xuống giống|trồng|sạ|vãi hạt)\s/) ? "sow" : has(/\stưới[\s,.]/) ? "water" : "note" };
+}
+/** `as`: loại việc đã được mô hình hoặc người chọn; bỏ trống thì theo luật. */
+export function parseVoice(input: string, today: string, crops: NamedCrop[] = CROPS, as?: DraftKind): VoiceDraft {
+  const s = ` ${digits(input)} `, has = (r: RegExp) => r.test(s);
+  const crop_id = cropIn(input, crops), kind = as ?? ruleKind(input).kind;
   const area = /(\d+(?:[.,]\d+)?)\s*(m2|mét vuông|mét)/.exec(s), weight = /(\d+(?:[.,]\d+)?|nửa)\s*(kg|ký|kí|ki-lô|ki lô|cân|yến|tạ)(?:\s+(rưỡi|\d)(?=\s*(?:$|[.,;!?]|rau|cải|dền|muống|mồng|mùng)))?/.exec(s);
   const unit = weight && (weight[2] === "tạ" ? 100 : weight[2] === "yến" ? 10 : 1);
   const plot = /luống\s*(?:số\s*)?(\d+)/.exec(s), quarantine = /cách ly\s*(?:là\s*|trong\s*)?(\d+)\s*(ngày|tuần)/.exec(s);

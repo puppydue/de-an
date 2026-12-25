@@ -44,7 +44,7 @@ describe("ghi sổ bằng giọng nói", () => {
   it("kết quả AI vẫn bị kiểm lại; không đoán tên thuốc", async () => {
     const bad = { kind: "spray", crop_id: "khoai", plot_number: -1, area_m2: null, kg: 1e9, pesticide: null, quarantine_days: 500, on: "2030-01-01", note: null };
     expect((await draftFromVoice(fake(bad), "x", NGAY_GOC, CROPS)).draft).toMatchObject({ crop_id: null, plot_number: null, kg: null, quarantine_days: null, pesticide: null, on: NGAY_GOC });
-    expect((await draftFromVoice(broken, "tưới luống 1", NGAY_GOC, CROPS)).by).toBe("luat");
+    expect((await draftFromVoice(broken, "tưới luống 1", NGAY_GOC, CROPS)).by).not.toBe("ai");
     expect(sanitizeDraft(parseVoice("tưới", NGAY_GOC), [], NGAY_GOC).kind).toBe("water");
   });
   it("chỉ tự chọn lứa khi chắc chắn một lứa", () => {

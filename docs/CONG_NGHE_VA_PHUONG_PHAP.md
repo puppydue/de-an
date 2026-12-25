@@ -278,7 +278,7 @@ Nguyên tắc: **luật lọc trước, AI viết nháp, luật kiểm lại, ng
 | Việc | Luật lọc trước | AI làm | Luật kiểm lại |
 | --- | --- | --- | --- |
 | Gợi ý món | Loại món dị ứng, món hết rau | Chọn 3–5 món, viết câu giới thiệu | Bỏ món ngoài kho, bỏ câu nói chữa bệnh |
-| Nói để ghi | Gửi kèm danh sách tên rau đang có | Điền nháp | Thiếu tên thuốc, số ngày cách ly thì để trống |
+| Nói để ghi (khi có khóa AI) | Gửi kèm danh sách tên rau đang có | Điền nháp | Thiếu tên thuốc, số ngày cách ly thì để trống |
 | Lời mời mua | Chọn nhà, lấy số liệu của đợt | Viết nháp | Chặn sai số kg, sai giá, hứa giảm giá |
 
 | Đọc ảnh giấy tờ, nhãn thuốc, gói hạt | Chỉ nhận ảnh JPG, PNG, WebP | Điền nháp. Không có AI thì Tesseract đọc | Ô nào không chắc thì để trống, người xem lại |
@@ -292,7 +292,33 @@ Nguyên tắc: **luật lọc trước, AI viết nháp, luật kiểm lại, ng
 
 **Dữ liệu trả về:** web yêu cầu AI trả theo khuôn định sẵn, rồi kiểm lại bằng Zod. Sai khuôn thì bỏ.
 
-**Đo chất lượng:** bộ chấm ở `docs/cham/`, chạy bằng `npm run bo-cham`. Hiện chấm phần **luật**, chưa chấm AI. Với 15 câu nói mới chưa từng dùng để sửa luật, luật hiểu đúng 12.
+**Đo chất lượng:** bộ chấm ở `docs/cham/`, chạy bằng `npm run bo-cham`. Chưa chấm AI bên ngoài.
+
+### Mô hình tự huấn luyện: đoán loại việc trong câu nói
+
+**Bài toán:** một câu vào, một trong sáu loại việc ra: gieo, tưới, bón, phun, hái, ghi chú.
+
+**Cách làm:** hồi quy softmax (tính điểm cho từng loại việc rồi đổi thành phần trăm). Mỗi câu được tách thành từ và cụm 2, 3 từ. Tên rau đổi thành `_rau`, con số thành `_so`, để máy học cách nói chứ không học vẹt. Có thêm bản bỏ dấu cho người gõ vội.
+
+*Ví dụ:* "Tưới phân cá cho cải ngọt". Luật thấy chữ "tưới" nên ghi là tưới nước. Mô hình thấy cụm "tưới phân" nên ghi là bón phân.
+
+**Chia việc:** mô hình chỉ đoán **loại việc**. Tên rau, số luống, số kg, ngày cách ly vẫn do luật lấy từ câu.
+
+**Ghép với luật:** mô hình chắc từ 50% trở lên thì theo mô hình, không thì theo luật và nhắc người xem kỹ. Hai trường hợp luật luôn thắng: việc chưa làm ("chưa tưới"), và phun thuốc (bỏ sót thì sai ngày cách ly).
+
+**Dữ liệu dạy:** 1.932 câu sinh từ các khung câu ở `scripts/cau-day.ts`. Đây là câu **giả định**, tự soạn.
+
+| Bộ câu | Số câu | Chỉ luật | Chỉ mô hình | Ghép |
+| --- | --- | --- | --- | --- |
+| Thử chéo: chấm trên khung câu chưa từng học | 1.932 | 54,4% | 84,3% | **84,6%** |
+| Bộ câu chấm riêng | 95 | 36,8% | 98,9% | 94,7% |
+| Bộ câu chấm riêng, gõ không dấu | 95 | 22,1% | 89,5% | 83,2% |
+
+**Đọc bảng này thế nào?** Khi báo cáo nên dùng dòng **thử chéo**. Bộ câu chấm riêng cho điểm quá đẹp, vì cùng một người soạn cả câu dạy lẫn câu chấm. Cả ba dòng đều là câu tự soạn, chưa nói được máy đúng bao nhiêu với nông dân thật.
+
+**Dạy thêm bằng câu thật:** xem mục "Dạy máy bằng câu thật" trong [Hướng dẫn sử dụng](HUONG_DAN_SU_DUNG.md).
+
+*Tệp:* `src/domain/learn.ts`, `src/ai/may-hoc.ts`, `scripts/day-may.ts`. Từng câu chấm: `docs/cham/ket_qua_may_hoc.csv`.
 
 ## 7. Tự động và bảo mật
 
@@ -315,10 +341,10 @@ Nguyên tắc: **luật lọc trước, AI viết nháp, luật kiểm lại, ng
 
 | Loại | Thử gì | Kết quả 25/12/2026 |
 | --- | --- | --- |
-| Công thức và nghiệp vụ | Từng công thức; cả vòng từ gieo tới trả tiền; phân quyền | 322 lượt đạt (nhiều ca chạy trên cả hai loại kho dữ liệu) |
-| PostgreSQL cài riêng | Chạy lại trên PostgreSQL 16 | 262 đạt |
-| Ngẫu nhiên | 500 bộ đơn, chia không bao giờ vượt số kg | Đạt, nằm trong 322 |
-| Nhiều người cùng lúc | 20 người đặt cùng lúc, tổng không vượt | Đạt, nằm trong 322 |
+| Công thức và nghiệp vụ | Từng công thức; cả vòng từ gieo tới trả tiền; phân quyền | 337 lượt đạt (nhiều ca chạy trên cả hai loại kho dữ liệu) |
+| PostgreSQL cài riêng | Chạy lại trên PostgreSQL 16 | 276 đạt |
+| Ngẫu nhiên | 500 bộ đơn, chia không bao giờ vượt số kg | Đạt, nằm trong 337 |
+| Nhiều người cùng lúc | 20 người đặt cùng lúc, tổng không vượt | Đạt, nằm trong 337 |
 | Trình duyệt thật | Máy tự mở web và bấm hết các luồng chính | Đạt |
 | Giao diện | Quét 58 trang bản xem thử: tràn, ảnh hỏng, tương phản | Không còn lỗi |
 

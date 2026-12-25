@@ -94,3 +94,9 @@ Bạn yêu cầu web chạy như thật, nên tôi thêm các phần dưới đ�
 - **Rau để tủ lạnh ngon mấy ngày:** đang giả định ở `gia-dinh.ts` (`fridgeDays`). Hỏi HTX rồi sửa. Số này quyết định món nào xếp vào cuối tuần.
 - **Giá thật:** tôi chỉ thấy một bài Báo Đà Nẵng ngày 30/12/2024 ghi giá theo kg ở chợ đầu mối Hòa Cường. Chưa thấy bảng giá cập nhật đều, cũng chưa thấy giá thu mua ở Đà Nẵng. Bạn hỏi giúp Ban quản lý chợ Hòa Cường, Sở Công Thương hoặc HTX xem có bảng giá hằng ngày không.
 - **Nông hộ tự thêm luống:** thêm xong dùng được ngay, HTX được báo. Có cần HTX duyệt trước không?
+
+## Mô hình tự huấn luyện
+
+- **Câu nông dân nói thật:** cần ít nhất 100 câu, từ nhiều người. Hỏi họ: "Hôm nay cô chú làm gì ngoài vườn?" rồi ghi nguyên lời.
+- **Xin phép:** ô đồng ý trong web mặc định không tích. Khi ghi tay, bạn cũng nên hỏi xin phép.
+- **"Phun phân bón lá"** đang được ghi là phun thuốc cho chắc, vì liên quan ngày cách ly. HTX có muốn tính là bón phân không?

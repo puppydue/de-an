@@ -20,6 +20,7 @@ import * as Rounds from "@/services/rounds";
 import * as Accounts from "@/services/accounts";
 import * as Admin from "@/services/admin";
 import { spendAi } from "@/services/ai-limit";
+import { clearSamples, isKind, teachVoice } from "@/services/teach";
 import { trackedAi, wakeAi } from "@/services/ai-log";
 import { APPLY_PHOTOS, applyCoop, decideCoop } from "@/services/applications";
 import * as Auto from "@/services/auto";
@@ -167,18 +168,21 @@ export const importOldBook = async (_: Result, d: FormData) => run(async (u) => 
 export const setDays = async (_: Result, d: FormData) => run(async (u) => { const use = str(d, "use") === "1"; await Shelf.setDays(getDb(), u, { cropId: str(d, "crop"), use }); return use ? "Đã dùng số ngày của HTX. Các lứa đang trồng đã tính lại." : "Đã quay về số ngày chung."; });
 
 /** Giọng nói: chỉ trả bản nháp về màn hình, KHÔNG lưu. */
-export async function draftVoice(text: string) {
+export async function draftVoice(text: string, as?: string) {
   const u = await currentUser();
   if (!u) return { error: "Bạn cần đăng nhập lại." } as const;
   try {
     requireRole(u, "farmer");
     if (!text.trim()) fail("Chưa nghe được câu nào.");
     const db = getDb(), ai = trackedAi(db, "Ghi bằng giọng nói"), today = vnDate(await db.now()), book = await db.read(u, Farm.farmBook);
-    const { draft, by } = await draftFromVoice(ai && (await spendAi(db, u)) ? ai : null, text, today, book.crops);
+    const chosen = isKind(as) ? as : undefined, { draft, by, unsure = false, why = [] } = await draftFromVoice(!chosen && ai && (await spendAi(db, u)) ? ai : null, text, today, book.crops, chosen);
     const plotNo = (id: string) => Number(/(\d+)/.exec(book.plotName(id))?.[1] ?? 0);
-    return { draft, by, batchId: guessBatch(draft, book.batches.filter((b) => b.status === "growing").map((b) => ({ id: b.id, crop_id: b.crop_id, plot_number: plotNo(b.plot_id) }))), plotId: book.plots.find((p) => plotNo(p.id) === draft.plot_number)?.id ?? null } as const;
+    return { draft, by, unsure, why, batchId: guessBatch(draft, book.batches.filter((b) => b.status === "growing").map((b) => ({ id: b.id, crop_id: b.crop_id, plot_number: plotNo(b.plot_id) }))), plotId: book.plots.find((p) => plotNo(p.id) === draft.plot_number)?.id ?? null } as const;
   } catch (e) { return { error: e instanceof AppError ? e.message : "Chưa hiểu được câu này, bạn thử lại nhé." } as const; }
 }
+/** Nông hộ đồng ý cho chợ dùng câu này để dạy máy. Hỏng thì bỏ qua, không làm phiền người đang ghi sổ. */
+export const forgetSamples = async () => run(async (u) => { await clearSamples(getDb(), u); return "Đã xóa hết câu đã gom."; });
+export async function teachFromVoice(text: string, guess: string, kind: string) { const u = await currentUser(); if (u) try { await teachVoice(getDb(), u, { text, guess, kind }); } catch (e) { console.warn("[Dạy máy] chưa lưu được câu:", (e as Error).message); } }
 
 // ----- Gia đình -----
 /** Thanh toán giỏ: ô "kg|đợt|rau". Xong thì mở thẳng đơn để chuyển tiền. */

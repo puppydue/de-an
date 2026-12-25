@@ -8,13 +8,13 @@ import { CropPhoto } from "./photo";
 import { ActionForm, Submit } from "./form";
 
 export interface SowDefaults { crop?: string; plot?: string; area?: number | null; kg?: number | null; sown?: string }
-export function SowForm({ crops, plots, today, init = {} }: { crops: { id: string; name: string; yield: number; photo?: string | null }[]; plots: { id: string; name: string; free: number }[]; today: string; init?: SowDefaults }) {
+export function SowForm({ crops, plots, today, init = {}, onSave }: { /** Gọi lúc bấm lưu. */ onSave?: () => void; crops: { id: string; name: string; yield: number; photo?: string | null }[]; plots: { id: string; name: string; free: number }[]; today: string; init?: SowDefaults }) {
   const free = plots.filter((p) => p.free > 0), [crop, setCrop] = useState(init.crop ?? ""), [plot, setPlot] = useState(init.plot && free.some((p) => p.id === init.plot) ? init.plot : [...free].sort((a, b) => b.free - a.free)[0]?.id ?? "");
   const seed = (r: Reading) => { if (r.kind !== "seed") return 0; if (r.draft.cropId) setCrop(r.draft.cropId); if (r.draft.variety) setVariety(r.draft.variety); return Number(!!r.draft.cropId) + Number(!!r.draft.variety); };
   const [variety, setVariety] = useState(""), [area, setArea] = useState(init.area ? String(init.area) : ""), room = free.find((p) => p.id === plot)?.free ?? 0, m2 = Number(area) || room, y = crops.find((c) => c.id === crop)?.yield;
   if (!free.length) return <p className="the">Mọi luống đều đang có rau. Hãy kết thúc một lứa đã thu hoạch xong rồi gieo tiếp.</p>;
   return (
-    <ActionForm action={createBatch} className="grid gap-5">
+    <ActionForm action={(prev, d) => { onSave?.(); return createBatch(prev, d); }} className="grid gap-5">
       <ThaAnh title="Chụp gói hạt giống" hint="Máy tự chọn loại rau và ghi tên giống" read="seed" onRead={seed} />
       <fieldset><legend className="nhan">Gieo rau gì?</legend><div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{crops.map((c) => <label key={c.id} className="chon flex-col justify-center p-2.5 text-center"><CropPhoto id={c.id} photo={c.photo} className="aspect-[4/3] w-full" /><span className="flex items-center gap-2"><input type="radio" name="crop" value={c.id} required checked={crop === c.id} onChange={() => setCrop(c.id)} />{c.name}</span></label>)}</div></fieldset>
       <fieldset><legend className="nhan">Luống nào?</legend><div className="grid gap-2 sm:grid-cols-3">{free.map((p) => <label key={p.id} className="chon"><input type="radio" name="plot" value={p.id} checked={plot === p.id} onChange={() => { setPlot(p.id); setArea(""); }} />{p.name}<span className="phu ml-auto text-sm font-normal">Trống {p.free} m²</span></label>)}</div></fieldset>

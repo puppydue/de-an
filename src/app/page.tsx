@@ -1,55 +1,60 @@
+import { ArrowRight, BadgeCheck, NotebookPen, Sprout } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ANH } from "@/config/anh";
 import { getDb } from "@/data";
-import { gioNgay, thuNgay } from "@/domain/dates";
+import { soKg, thuNgay } from "@/domain/dates";
+import { sceneOf } from "@/domain/recipe";
 import { needsSetup } from "@/services/accounts";
 import { currentUser, HOME } from "@/services/session";
 import { getSite } from "@/services/site";
+import { Ruong } from "@/ui/luong";
 import { Photo } from "@/ui/photo";
+import { Qr, siteUrl } from "@/ui/qr";
 import { Site } from "@/ui/site";
-import { CropCard, DishTile } from "@/ui/site-cards";
+import { CropCard } from "@/ui/site-cards";
+import { ChuyenGioRau, DemGio, HomNayNauGi, KeoThu, SoiTem, TheTreo, type MonChon } from "@/ui/tuong-tac";
 
-const STEPS = [["Xem rau sắp hái", "Các hợp tác xã báo trước lứa nào sắp tới ngày hái, còn bao nhiêu kg."], ["Đặt trước", "Chọn theo món hoặc theo rau. Đổi ý thì hủy miễn phí trước giờ khóa đơn."], ["Hợp tác xã hái đúng số đã đặt", "Đơn được chia cho các hợp tác xã. Rau chưa hết cách ly thuốc thì không được hái."], ["Nhận rau, quét mã", "Mỗi giỏ có mã riêng, cho biết ai trồng, gieo ngày nào, đã phun gì."]];
-const PICK = ["muong-xao-toi", "cai-xao-nam", "canh-chua-muong", "lau-rau", "cai-xao-toi", "mi-xao-cai"];
+const PICK = ["muong-xao-toi", "cai-xao-nam", "canh-chua-muong", "lau-rau"];
+const GIAY = [
+  { Icon: Sprout, t: "VietGAP", d: "Quy trình trồng rau an toàn của Việt Nam: đất, nước, thuốc, phân bón đều phải ghi chép. Tổ chức chứng nhận tới tận vườn kiểm tra rồi mới cấp giấy, và giấy có thời hạn." },
+  { Icon: BadgeCheck, t: "Hữu cơ", d: "Không dùng thuốc hay phân hóa học tổng hợp, không dùng giống biến đổi gen. Đất phải qua một thời gian chuyển đổi mới được công nhận." },
+  { Icon: NotebookPen, t: "Sổ của từng lứa", d: "Giấy nói về cả vườn, còn sổ nói về đúng giỏ rau bạn cầm: gieo ngày nào, phun gì, hết cách ly hôm nào. Lứa nào trên chợ cũng có sổ." },
+];
 export default async function Home() {
   if (await needsSetup(getDb())) redirect("/thiet-lap");
-  const s = await getSite(), u = await currentUser(), order = u?.role === "household" ? HOME.household : "/rau", dishes = PICK.flatMap((id) => s.dishes.find((d) => d.id === id) ?? []);
+  const s = await getSite(), u = await currentUser(), order = u?.role === "household" ? HOME.household : "/rau", top = Math.max(0, ...s.crops.map((c) => c.now?.leftKg ?? 0)), crops = [...s.crops].sort((a, b) => (b.now?.leftKg ?? 0) - (a.now?.leftKg ?? 0)).slice(0, 4), total = s.crops.reduce((t, c) => t + (c.now?.leftKg ?? 0), 0);
+  const dishes: MonChon[] = [...PICK.flatMap((id) => s.dishes.find((d) => d.id === id) ?? []), ...s.dishes.filter((d) => !PICK.includes(d.id))].map((d) => { const c = s.crops.find((x) => x.id === d.cropId)!; return { id: d.id, name: d.name, intro: d.intro, photo: d.photo, hasPhoto: !!ANH[d.id], crop: d.cropId, cropName: c.name, grams: d.grams, price: c.price, tags: d.tags, minutes: d.recipe.minutes, scenes: d.recipe.steps.map(sceneOf) }; });
   return (
     <Site>
-      <section className="relative isolate bg-la-dam text-white">
-        <Photo id="hero" decorative priority className="!absolute inset-0 -z-10 size-full" sizes="100vw" />
-        <div className="absolute inset-0 -z-10 bg-linear-to-t from-black/75 via-black/35 to-black/10 lg:bg-linear-to-r lg:from-black/70 lg:via-black/35 lg:to-transparent" />
-        <div className="khung flex min-h-[540px] flex-col justify-end pt-32 pb-12 lg:min-h-[640px] lg:justify-center lg:py-24">
-          <h1 className="max-w-2xl text-[clamp(2.4rem,1.6rem+3.4vw,4.2rem)] leading-[1.08]">Rau hái theo đơn, tươi tới bếp nhà bạn</h1>
-          <p className="mt-5 max-w-xl text-lg text-white/90">Đặt trước rau an toàn từ hợp tác xã quanh Đà Nẵng. Bạn đặt bao nhiêu, vườn hái bấy nhiêu.</p>
-          <div className="mt-8 flex flex-wrap gap-3"><Link href={order} className="nut px-7">Xem rau tuần này</Link><Link href="/cach-hoat-dong" className="nut nut-sang px-7">Cách hoạt động</Link></div>
+      <section className="relative isolate overflow-clip bg-rung text-white">
+        <div className="hero-anh absolute inset-0 -z-10"><Photo id="hero" decorative priority className="!absolute inset-0 size-full" sizes="100vw" /></div>
+        <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#06200f]/85 via-[#06200f]/50 to-[#06200f]/25 lg:bg-linear-to-r lg:from-[#06200f]/85 lg:via-[#06200f]/45 lg:to-[#06200f]/5" /><div className="tia-nang absolute -top-10 right-[8%] -z-10 h-[130%] w-1/3 bg-linear-to-b from-[#ffe89a]/50 to-transparent blur-2xl" aria-hidden="true" />
+        <div className="khung grid gap-8 pt-14 pb-36 lg:min-h-[720px] lg:grid-cols-[minmax(0,1fr)_350px] lg:items-center lg:gap-16 lg:pt-10 lg:pb-[17vw]">
+          <div><h1 className="chu-hero text-[clamp(3.1rem,1.6rem+6.2vw,6.8rem)] leading-[.92] font-black" aria-label="Rau còn trên luống, đặt trước đi!">{"Rau còn trên luống, đặt trước đi!".split(" ").map((w, i) => <span key={i} aria-hidden="true"><span style={{ animationDelay: `${i * 80}ms` }}>{w}&nbsp;</span></span>)}</h1>
+            <p className="mt-6 max-w-xl text-lg text-white/90 lg:text-xl">Hợp tác xã quanh Đà Nẵng chỉ hái khi có người đặt. Bạn đặt bao nhiêu, vườn hái bấy nhiêu.</p>
+            <div className="mt-8 flex flex-wrap gap-3"><Link href={order} className="nut nut-ma mui-ten px-7">Xem rau tuần này<ArrowRight className="size-5" aria-hidden="true" /></Link><a href="#soi-tem" className="nut nut-mo px-7">Rau sạch nhìn vào đâu?</a></div></div>
+          {s.round && <TheTreo className="mx-auto w-full max-w-[350px]"><div className="tem"><p className="font-dau text-3xl leading-none font-black">Còn {soKg(total)}</p><p className="mt-1.5 text-mo">rau đang chờ người đặt. Khóa đơn sau</p><div className="mt-4"><DemGio until={s.round.round.lock_at} now={s.now} /></div><p className="mt-4 text-[15px]">Hái {thuNgay(s.round.round.harvest_on)}<br />Giao {thuNgay(s.round.round.deliver_on)}</p></div></TheTreo>}
         </div>
+        <Ruong className="absolute inset-x-0 bottom-0 h-28 lg:h-auto" />
       </section>
 
-      <section className="khung py-14 lg:py-20">
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-[clamp(1.6rem,1.3rem+1.3vw,2.25rem)]">Rau tuần này</h2>{s.round && <p className="phu mt-1">Hái {thuNgay(s.round.round.harvest_on)}, giao {thuNgay(s.round.round.deliver_on)}. Nhận đơn tới {gioNgay(s.round.round.lock_at)}.</p>}</div><Link href="/rau" className="flex min-h-11 items-center font-semibold text-la underline underline-offset-4">Xem tất cả</Link></div>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 lg:grid-cols-4">{s.crops.map((c) => <CropCard key={c.id} c={c} />)}</div>
-      </section>
+      <section className="bg-[#38230f] text-white"><div className="khung pt-12 pb-16 lg:pt-16 lg:pb-24">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-3"><h2 className="tieu-de">Đang chờ bạn trên luống</h2><Link href="/rau" className="mui-ten flex min-h-11 items-center gap-2 font-semibold text-ma">Tất cả rau và mùa gieo<ArrowRight className="size-5" aria-hidden="true" /></Link></div>
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:grid-rows-2">{crops.map((c, i) => <CropCard key={c.id} c={c} top={top} big={i === 0} className={i === 0 ? "col-span-2 h-[400px] sm:h-[460px] lg:row-span-2 lg:h-[640px]" : i === 3 ? "col-span-2 h-[240px] lg:h-auto" : "h-[290px] lg:h-auto"} />)}</div>
+      </div></section>
 
-      <section className="bg-nen">
-        <div className="khung grid gap-10 py-14 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-20">
-          <Photo id="vuon" className="aspect-[4/3] w-full rounded-2xl lg:aspect-[5/6]" sizes="(min-width: 1024px) 560px, 100vw" />
-          <div><h2 className="text-[clamp(1.6rem,1.3rem+1.3vw,2.25rem)]">Có người đặt rồi mới hái</h2><p className="mt-3 max-w-prose text-lg text-mo">Rau hái rồi mà chưa có người mua thì héo và bỏ. Chợ Luống tìm người ăn trước, nên rau tới tay bạn còn tươi và nông dân không phải đổ bỏ.</p>
-            <ol className="mt-7 divide-y divide-vien border-y border-vien">{STEPS.map(([t, d]) => <li key={t} className="py-4"><h3 className="text-lg">{t}</h3><p className="phu mt-0.5">{d}</p></li>)}</ol></div>
-        </div>
-      </section>
+      <section id="soi-tem" className="gan-la"><div className="khung py-16 lg:py-28"><SoiTem qr={<Qr text={`${siteUrl()}/cach-hoat-dong`} label="Mã QR mẫu" className="size-20 shrink-0" />} />
+        <h3 className="mt-20 font-dau text-3xl font-extrabold lg:text-4xl">Đọc giấy chứng nhận thế nào?</h3><div className="mt-6 grid gap-4 lg:grid-cols-3">{GIAY.map(({ Icon, t, d }) => <article key={t} className="giay hien rounded-3xl bg-white p-7 ring-1 ring-vien"><Icon className="size-10 text-[#4f9136]" strokeWidth={1.7} aria-hidden="true" /><h4 className="mt-4 font-dau text-3xl font-extrabold">{t}</h4><p className="phu-giay mt-2 text-mo">{d}</p></article>)}</div>
+        <p className="mt-5 max-w-prose text-mo">Giấy của từng hợp tác xã trên chợ do họ tự khai. Chợ chưa kiểm tra lại với nơi cấp. <Link href="/hop-tac-xa" className="font-semibold text-la underline underline-offset-4">Xem từng hợp tác xã</Link></p></div></section>
 
-      <section className="khung py-14 lg:py-20">
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-3"><h2 className="text-[clamp(1.6rem,1.3rem+1.3vw,2.25rem)]">Hôm nay nấu gì?</h2><Link href="/mon" className="flex min-h-11 items-center font-semibold text-la underline underline-offset-4">Xem {s.dishes.length} món</Link></div>
-        <div className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">{dishes.map((d) => <DishTile key={d.id} d={d} crop={s.crops.find((c) => c.id === d.cropId)!.name} />)}</div>
-      </section>
+      <section className="bg-rung py-16 text-white lg:py-24"><h2 className="tieu-de khung mb-10 lg:mb-8">Chuyện một giỏ rau</h2><ChuyenGioRau /></section>
 
-      <section className="khung pb-16 lg:pb-24">
-        <div className="grid overflow-hidden rounded-3xl bg-non lg:grid-cols-2">
-          <div className="p-7 sm:p-12 lg:py-20"><h2 className="text-[clamp(1.6rem,1.3rem+1.3vw,2.25rem)]">Dành cho nông hộ và hợp tác xã</h2><p className="mt-3 max-w-prose text-lg text-mo">Ghi sổ bằng vài lần chạm hoặc nói một câu. Biết trước số kg cần hái, và có gợi ý vụ sau nên gieo gì.</p><div className="mt-7"><Link href="/hop-tac-xa" className="nut">Tìm hiểu thêm</Link></div></div>
-          <Photo id="nongdan" className="min-h-72" sizes="(min-width: 1024px) 600px, 100vw" />
-        </div>
-      </section>
+      <section className="khung py-16 lg:py-28"><h2 className="tieu-de max-w-3xl">Chưa hết thuốc thì không ai hái được</h2><p className="mt-3 mb-9 max-w-prose text-lg text-mo">Kéo thanh bên dưới để tua một lứa cải ngọt từ lúc gieo. Số ngày là ví dụ, cách tính thì giống hệt trên chợ.</p><KeoThu /></section>
+
+      <section className="gan-la"><div className="khung py-16 lg:py-28"><div className="mb-7 flex flex-wrap items-end justify-between gap-3"><h2 className="tieu-de">Hôm nay nấu gì?</h2><Link href="/mon" className="mui-ten flex min-h-11 items-center gap-2 font-semibold text-la">Xem {s.dishes.length} món<ArrowRight className="size-5" aria-hidden="true" /></Link></div><HomNayNauGi dishes={dishes} /></div></section>
+
+      <section className="khung pt-16 lg:pt-28"><div className="the-mon relative isolate grid min-h-[460px] items-end overflow-clip rounded-[2rem] text-white"><Photo id="nongdan" decorative className="!absolute inset-0 -z-10 size-full" sizes="1200px" /><div className="absolute inset-0 -z-10 bg-linear-to-t from-[#06200f]/90 to-[#06200f]/10" /><div className="p-7 sm:p-12"><h2 className="tieu-de">Bạn là người trồng?</h2><p className="mt-3 max-w-prose text-lg text-white/90">Ghi sổ bằng vài lần chạm hoặc nói một câu. Biết trước số kg cần hái, và có gợi ý vụ sau nên gieo gì.</p><Link href="/hop-tac-xa" className="nut nut-ma mui-ten mt-7">Dành cho nông hộ và hợp tác xã<ArrowRight className="size-5" aria-hidden="true" /></Link></div></div></section>
     </Site>
   );
 }

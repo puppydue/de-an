@@ -23,5 +23,5 @@ export function SideNav({ items }: { items: [string, string][] }) {
 /** Máy tính, vai gia đình và website: hàng ngang. */
 export function TopNav({ items }: { items: [string, string][] }) {
   const active = useActive(items);
-  return <nav aria-label="Mục chính" className="hidden lg:block"><ul className="flex gap-1">{items.map(([href, label]) => <li key={href}><Link href={href} aria-current={active === href ? "page" : undefined} className="flex h-11 items-center rounded-lg px-3.5 font-medium text-mo hover:text-muc aria-[current=page]:text-la-dam aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">{label}</Link></li>)}</ul></nav>;
+  return <nav aria-label="Mục chính" className="hidden lg:block"><ul className="flex gap-1">{items.map(([href, label]) => <li key={href}><Link href={href} aria-current={active === href ? "page" : undefined} className="flex h-11 items-center rounded-lg px-3.5 moc-gach font-medium text-mo hover:text-muc aria-[current=page]:text-la-dam">{label}</Link></li>)}</ul></nav>;
 }

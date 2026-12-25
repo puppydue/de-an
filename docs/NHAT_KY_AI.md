@@ -26,3 +26,5 @@ Cột cuối để trống cho sinh viên tự điền sau khi tự kiểm tra.
 | 25/12/2026 | Viết phần theo dõi AI; thử với máy chủ AI giả, chưa gọi AI thật | |
 | 25/12/2026 | Viết `docs/DOI_CHIEU_DE_TAI.md`, chọn lọc ý tưởng từ báo cáo AgriShop | |
 | 25/12/2026 | Viết `HUONG_DAN_SU_DUNG.md`, `CONG_NGHE_VA_PHUONG_PHAP.md`, mục lục `docs/README.md` | |
+| 25/12/2026 | Làm lại hình thức website: chuyển động, tem rau, kéo thử một lứa, bảng mùa gieo | |
+| 25/12/2026 | Soạn 34 công thức nấu (giả định, chưa ai nấu thử), viết chế độ nấu từng bước | |

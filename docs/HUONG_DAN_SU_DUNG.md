@@ -52,6 +52,15 @@ Muốn nhận thêm qua email: bấm biểu tượng người ở góc trên →
 
 **Cách 2, chọn món:** vào **Món** → đánh dấu món muốn nấu. Máy cộng ra số rau theo số người. Bạn sửa rồi đặt. Chợ chỉ bán rau, thịt cá bạn tự mua.
 
+**Xem cách nấu:** bấm **Cách nấu** dưới mỗi món, hoặc mở **Nấu gì** trên website.
+
+<img src="anh-huong-dan/mon-cach-nau.jpg" width="260" alt="Trang cách nấu"> <img src="anh-huong-dan/che-do-nau.jpg" width="260" alt="Chế độ nấu">
+
+- Bấm **+** hoặc **−** để đổi số người, lượng tự tính lại. Đánh dấu thứ đã có.
+- Bấm **Bắt đầu nấu**: mỗi bước một màn hình, chữ to. Bấm **Bước sau** hoặc vuốt ngang.
+- Bước cần canh thì bấm **Bấm giờ**. Sang bước khác đồng hồ vẫn chạy, hết giờ thì kêu.
+- Công thức là gợi ý, chưa nấu thử. Chỉnh theo khẩu vị nhà mình.
+
 **Cách 3, gói tuần:** vào **Gói tuần** → chọn số kg → **Lưu gói tuần**. Mỗi đợt mới, chợ tự giữ rau cho bạn. Bạn vẫn phải chuyển tiền từng đợt.
 
 ### Trả tiền
@@ -176,7 +185,7 @@ Mở `XEM_THU.bat`. Trước khi bắt đầu, bấm **Đặt lại** ở thanh 
 
 | Phút | Vai | Làm | Nói |
 | --- | --- | --- | --- |
-| 0–1 | Người lạ | Mở trang chủ | Bán rau khi còn trên luống |
+| 0–1 | Người lạ | Mở trang chủ, kéo thử một lứa rau | Chưa hết cách ly thuốc thì không hái được |
 | 1–3 | Nông hộ | Gieo lứa mới; nói một câu để ghi | Bà con chỉ bấm hoặc nói |
 | 3–5 | Gia đình | Chọn món → đặt trước → mở mã chuyển khoản | Từ món ra số kg rau |
 | 5–6 | Điều phối | Bấm **Đã nhận tiền** → **Khóa đợt và khớp đơn** | Đọc một câu lý do chia đơn |

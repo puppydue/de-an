@@ -23,7 +23,7 @@ const Leave = () => <form action={leave} className="shrink-0"><button className=
 export async function Shell({ user, children }: { user: User; children: ReactNode }) {
   const items = NAV[user.role], shop = user.role === "household", unread = (await getDb().read(user, (r) => ownNotices(r, user, true))).length;
   return (
-    <div className="min-h-dvh bg-nen">
+    <div className="min-h-dvh gan-la">
       <DemoBar />
       <header className="khong-in sticky top-0 z-30 border-b border-vien bg-white">
         <div className={`flex h-16 items-center gap-3 lg:gap-6 ${shop ? "khung" : "px-4 sm:px-6"}`}>

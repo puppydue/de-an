@@ -420,6 +420,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `order-status.ts` | Thứ tự trạng thái đơn, khi nào khách hủy được | `ORDER_LABEL`, `ORDER_STEPS`, `canMove`, `canCustomerCancel` |
 | `perish.ts` | Để thêm mấy ngày, giao trong mấy giờ, xếp rau mau hỏng trước | `shelfOf`, `byHurry`, `lastDayOnBed` |
 | `price.ts` | Giá thấp nhất nên bán | `floorPrice` |
+| `recipe.ts` | Chia lượng theo số người, cách nấu chung, chọn cảnh vẽ cho từng bước | `ACTS`, `ACT_LABEL`, `soDep`, `amountFor`, `clock`, `genericRecipe`, `sceneOf` |
 | `rescue.ts` | Các bước cứu rau theo số ngày còn lại | `rescueStage`, `RESCUE_LABEL` |
 | `sellable.ts` | Số kg còn bán; lứa thuộc đợt nào | `sellableKg`, `fitsDate`, `roundForBatch` |
 | `sowing.ts` | Lượng cần gieo, diện tích, chọn luống, chia tuần | `needToSowKg`, `areaFor`, `plotProblem`, `inSeason`, `harvestWeekOf`, `planSowing` |
@@ -478,6 +479,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `open.ts` | Mở dữ liệu thật cho web và các lệnh | `dataDir`, `openReal` |
 | `policy.ts` | Luật ai xem được dòng nào, cho bản xem thử | `canSee` |
 | `postgres.ts` | Đọc ghi PostgreSQL, bật phân quyền theo người đăng nhập | `PARSERS`, `SqlDatabase`, `PostgresDatabase` |
+| `recipes.ts` | 34 công thức gợi ý (giả định, chưa nấu thử) | `RECIPES` |
 | `seed-dishes.ts` | 34 món mẫu (giả định) | `DISHES`, `DISH_INGREDIENTS` |
 | `seed.ts` | Dữ liệu mẫu (giả định) | `buildSeed` |
 | `types.ts` | Kiểu dữ liệu của 36 bảng | `TABLE_NAMES`, `SERVER_ONLY`, `JSON_COLUMNS` |
@@ -506,6 +508,8 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `audit.tsx` | Danh sách nhật ký thay đổi | `AuditList` |
 | `basket.tsx` | Giỏ rau, nút cộng trừ kg | `Stepper`, `Basket` |
 | `batch.tsx` | Đầu trang của một lứa: ảnh, ngày hái, tiến độ | `METHOD`, `BatchHead` |
+| `bep.tsx` | Trang cách nấu, chế độ nấu từng bước, đồng hồ | `SoNguoi`, `HuongDanNau` |
+| `canh-bep.tsx` | Cảnh bếp chuyển động | `CanhBep` |
 | `commit-target.tsx` | Ô chọn lứa hoặc loại rau cho hàng đã hứa | `CommitTarget` |
 | `contacts.tsx` | Danh bạ | `CONTACT_LABEL`, `ContactList`, `ContactForm` |
 | `coop-form.tsx` | Ô sửa thông tin HTX | `CoopForm` |
@@ -516,7 +520,9 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `invite-composer.tsx` | Ô soạn lời mời, chọn nhà | `InviteComposer` |
 | `log-list.tsx` | Danh sách việc đã ghi | `LogList` |
 | `logo.tsx` | Logo | `Logo` |
+| `luong.tsx` | Ruộng mọc mầm, hàng rau chân trang, đĩa cho món chưa có ảnh | `Ruong`, `HangRau`, `DiaMon` |
 | `metrics.tsx` | Danh sách chỉ số | `MetricList` |
+| `mua-vu.tsx` | Bảng tháng nào gieo rau gì | `MuaVu` |
 | `nav.tsx` | Thanh điều hướng điện thoại và máy tính | `BottomNav`, `SideNav`, `TopNav` |
 | `notices.tsx` | Danh sách thông báo | `Notices`, `NoticeCard` |
 | `order-steps.tsx` | Các bước của đơn | `StatusChip`, `OrderSteps` |
@@ -535,6 +541,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `site-cards.tsx` | Thẻ rau, món trên website | `CropCard`, `DishTile` |
 | `site.tsx` | Khung website công khai | `Site` |
 | `sow-form.tsx` | Ô ghi lứa mới | `SowForm` |
+| `tuong-tac.tsx` | Khối tương tác trang chủ: đếm giờ, tem, chuyện giỏ rau, kéo thử, bốc món | `DemGio`, `TheTreo`, `ChuyenGioRau`, `SoiTem`, `KeoThu`, `HomNayNauGi` |
 | `voice.tsx` | Ghi bằng giọng nói | `VoiceNote` |
 | `weather.tsx` | Thẻ thời tiết 7 ngày | `Weather` |
 
@@ -566,6 +573,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `/rau` | Rau sắp hái | ai cũng xem |
 | `/rau/[id]` | Một loại rau, món nấu được | ai cũng xem |
 | `/mon` | Kho món | ai cũng xem |
+| `/mon/[id]` | Cách nấu từng món | ai cũng xem |
 | `/cach-hoat-dong` | Chợ chạy thế nào | ai cũng xem |
 | `/hop-tac-xa` | Giới thiệu cho HTX | ai cũng xem |
 | `/dieu-khoan` | Điều khoản | ai cũng xem |
@@ -830,7 +838,7 @@ PostgreSQL, **42 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy
 
 ## 11. Kiểm thử
 
-Chạy: `npm test` (218 kiểm thử). Phần nghiệp vụ chạy **hai lượt**: trên bản xem thử và trên PostgreSQL trong ứng dụng, để hai bản luôn cho cùng kết quả. Dữ liệu kiểm thử tách riêng, không đụng `.data/`. Không gọi AI thật, không gửi thông báo thật, không chuyển tiền.
+Chạy: `npm test` (262 kiểm thử). Phần nghiệp vụ chạy **hai lượt**: trên bản xem thử và trên PostgreSQL trong ứng dụng, để hai bản luôn cho cùng kết quả. Dữ liệu kiểm thử tách riêng, không đụng `.data/`. Không gọi AI thật, không gửi thông báo thật, không chuyển tiền.
 
 | Tệp | Kiểm tra |
 |---|---|

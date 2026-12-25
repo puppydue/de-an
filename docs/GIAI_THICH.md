@@ -152,3 +152,15 @@ Làm thêm sau bảy giai đoạn, để web dùng được chứ không chỉ t
 Cùng một hệ thống. Phần website (`/`, `/rau`, `/mon`, `/cach-hoat-dong`, `/hop-tac-xa`) ai cũng xem được. Phần ứng dụng cần vào vai: gia đình, nông hộ, HTX, điều phối. Trên điện thoại, mục lục nằm ở đáy màn hình; trên máy tính, nằm ở trên hoặc bên trái.
 
 Trang công khai chỉ hiện tổng số kg còn bán của mỗi loại rau, lấy từ `src/services/site.ts`. Không hiện tên khách hay số riêng của từng HTX. Ảnh khai báo ở `src/config/anh.json`.
+
+## Hướng dẫn nấu chạy thế nào?
+
+Công thức nằm ở `src/data/recipes.ts`: mỗi món có thứ cần chuẩn bị (lượng cho **một** người) và các bước. Khi bạn đổi số người, hàm `amountFor` trong `src/domain/recipe.ts` nhân lên rồi làm tròn cho dễ đong. *Ví dụ:* cà chua ½ quả một người, 3 người thành 1½, làm tròn lên 2 quả.
+
+Cảnh bếp do code vẽ, không phải video. Hàm `sceneOf` đọc tên bước để biết đang nấu gì: bước "Luộc tôm" thì trong nồi là tôm. Đồng hồ tính theo giờ kết thúc, nên lật sang bước khác vẫn đếm đúng.
+
+Món điều phối mới thêm mà chưa có công thức riêng thì dùng cách nấu chung theo kiểu món (canh, xào, luộc, gỏi), và trang ghi rõ điều đó.
+
+## Khối kéo thử ở trang chủ có phải làm màu?
+
+Không. Nó gọi đúng các hàm tính ngày hái và cách ly thuốc của chợ (`src/domain/forecast.ts`). Kéo tới lúc chưa hết cách ly thì khóa, giống hệt nút hái của HTX. Ngày trong đó là ví dụ.

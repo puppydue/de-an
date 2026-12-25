@@ -50,6 +50,8 @@ flowchart LR
 | Khung web | Next.js 16.5 | Trang, xử lý nút bấm, API | Giao diện và máy chủ nằm chung một dự án |
 | Giao diện | React 19.3 | Các thành phần trên trang | Dùng lại được: nút, biểu mẫu, thẻ rau |
 | Kiểu dáng | Tailwind CSS 4.3 | Màu, khoảng cách, bố cục | Ưu tiên điện thoại, dễ giữ đồng nhất |
+| Chuyển động | CSS (theo tay cuộn, khi rê chuột), SVG | Mầm mọc, cảnh bếp, tem đung đưa | Không cần thêm thư viện, nhẹ. Máy tắt hiệu ứng thì mọi thứ đứng yên |
+| Chữ | Be Vietnam Pro, Alegreya Sans | Chữ thường và tiêu đề | Đủ dấu tiếng Việt, miễn phí, nằm sẵn trong dự án |
 | Chữ, biểu tượng | Be Vietnam Pro, Lucide | Chữ tiếng Việt rõ dấu | Nằm sẵn trong web, không tải từ nơi khác |
 | Cơ sở dữ liệu | PostgreSQL, qua PGlite 0.6 hoặc máy chủ riêng | Lưu mọi dữ liệu | Có giao dịch và phân quyền từng dòng |
 | Nối cơ sở dữ liệu ngoài | pg 8.23 | Khi khai `DATABASE_URL` | |
@@ -240,6 +242,10 @@ Mỗi nhà nhận tối đa 1 tin một ngày, 3 tin một tuần, từ 8 tới 
 
 *Tệp:* `src/domain/metrics.ts`, `src/domain/backtest.ts`
 
+### 5.10 Lượng nguyên liệu khi nấu
+
+Lượng = lượng một người × số người, rồi làm tròn: gam và ml tới 5; quả, tép, vắt **lên** số nguyên; muỗng tới một phần tư. *Ví dụ:* dầu ½ muỗng × 3 người = 1½ muỗng. Lượng một người là **giả định**.
+
 ## 6. AI
 
 Nguyên tắc: **luật lọc trước, AI viết nháp, luật kiểm lại, người bấm.**
@@ -281,12 +287,12 @@ Nguyên tắc: **luật lọc trước, AI viết nháp, luật kiểm lại, ng
 
 | Loại | Thử gì | Kết quả 25/12/2026 |
 | --- | --- | --- |
-| Công thức và nghiệp vụ | Từng công thức; cả vòng từ gieo tới trả tiền; phân quyền | 218 đạt |
+| Công thức và nghiệp vụ | Từng công thức; cả vòng từ gieo tới trả tiền; phân quyền | 262 đạt |
 | PostgreSQL cài riêng | Chạy lại phần nghiệp vụ trên PostgreSQL 16 | 79 đạt |
-| Ngẫu nhiên | 500 bộ đơn, chia không bao giờ vượt số kg | Đạt, nằm trong 218 |
-| Nhiều người cùng lúc | 20 người đặt cùng lúc, tổng không vượt | Đạt, nằm trong 218 |
+| Ngẫu nhiên | 500 bộ đơn, chia không bao giờ vượt số kg | Đạt, nằm trong 262 |
+| Nhiều người cùng lúc | 20 người đặt cùng lúc, tổng không vượt | Đạt, nằm trong 262 |
 | Trình duyệt thật | Máy tự mở web và bấm hết các luồng chính | Đạt |
-| Giao diện | Quét 55 trang bản xem thử: tràn, ảnh hỏng, tương phản | Không còn lỗi |
+| Giao diện | Quét 58 trang bản xem thử: tràn, ảnh hỏng, tương phản | Không còn lỗi |
 
 Chạy lại:
 

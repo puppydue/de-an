@@ -76,3 +76,6 @@ Bạn yêu cầu web chạy như thật, nên tôi thêm các phần dưới đ�
 
 - Website công khai (trang chủ, rau, món, cách hoạt động, hợp tác xã) được thêm theo yêu cầu của bạn, đặc tả gốc không có.
 - Ảnh mồng tơi, cải ngọt và vài món mới gần giống. Bạn có chụp được ảnh thật ở HTX hay ở chợ không? Xem `docs/NGUON_ANH.md`.
+- 34 công thức nấu ở `src/data/recipes.ts` là gợi ý, chưa ai nấu thử. Bạn nấu thử vài món rồi sửa lượng và số phút được không?
+- Trang chủ giải thích VietGAP và hữu cơ bằng lời, không dùng logo chứng nhận. Muốn hiện logo hay số giấy thì cần HTX đồng ý và đưa giấy thật.
+- 23 món chưa có ảnh riêng đang dùng đĩa vẽ với ảnh rau thật ở giữa. Chụp được món nào thì điều phối tải lên ở **Quản lý → Kho món**.

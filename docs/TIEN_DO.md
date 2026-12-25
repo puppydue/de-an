@@ -41,7 +41,7 @@ Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
 
 ## Đã kiểm tra
 
-- 218 kiểm thử đạt, trên bản xem thử và PostgreSQL trong ứng dụng. Phần nghiệp vụ chạy lại trên PostgreSQL 16 cài riêng: 79 đạt.
+- 262 kiểm thử đạt, trên bản xem thử và PostgreSQL trong ứng dụng. Phần nghiệp vụ chạy lại trên PostgreSQL 16 cài riêng: 79 đạt.
 - Email: gửi qua một máy chủ thư chạy ngay trên máy, từ đăng ký, xác nhận, nhận thư, tới ngừng nhận.
 - AI: gọi tới một máy chủ AI giả, trả lời tốt và bảy kiểu hỏng (quá tải, sai khóa, từ chối, treo, sai khuôn…). Lần nào hỏng web cũng dùng câu mẫu.
 - Thời tiết: đã lấy thật từ Open-Meteo ngày 25/12/2026, có nhiệt độ các ngày qua và 7 ngày tới ở Đà Nẵng.
@@ -77,3 +77,12 @@ Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
 - [x] Khai báo để cài lên màn hình điện thoại
 - [ ] Thử cài trên điện thoại thật (cần đưa web lên mạng trước)
 - [ ] Thay các ảnh gần giống bằng ảnh tự chụp
+
+## Website có nét riêng và chuyển động (25/12/2026)
+
+- [x] Trang chủ mới: luống rau mọc mầm, thẻ treo đếm giờ khóa đơn, tem rau bấm được, chuyện một giỏ rau theo tay cuộn, kéo thử một lứa rau
+- [x] Mỗi món một trang hướng dẫn, đủ 34 món; chế độ nấu từng bước có cảnh động và đồng hồ
+- [x] Bảng tháng nào gieo rau gì ở `/rau`
+- [x] Nền gân lá, tiêu đề, menu, thẻ dùng chung cho cả website và ứng dụng
+- [ ] Nấu thử công thức. Lượng và số phút đang là giả định
+- [ ] Thử chuyển động trên điện thoại thật

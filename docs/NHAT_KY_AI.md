@@ -25,3 +25,4 @@ Cột cuối để trống cho sinh viên tự điền sau khi tự kiểm tra.
 | 25/12/2026 | Viết thêm 14 món (giả định, chưa ai nấu thử hay duyệt) | |
 | 25/12/2026 | Viết phần theo dõi AI; thử với máy chủ AI giả, chưa gọi AI thật | |
 | 25/12/2026 | Viết `docs/DOI_CHIEU_DE_TAI.md`, chọn lọc ý tưởng từ báo cáo AgriShop | |
+| 25/12/2026 | Viết `HUONG_DAN_SU_DUNG.md`, `CONG_NGHE_VA_PHUONG_PHAP.md`, mục lục `docs/README.md` | |

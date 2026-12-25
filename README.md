@@ -74,6 +74,9 @@ Dữ liệu thật nằm trong thư mục `.data`. **Đừng xóa, đừng gửi
 
 ## Đọc gì tiếp
 
+- **[Mục lục tài liệu](docs/README.md)**: bắt đầu từ đây
+- [Hướng dẫn sử dụng](docs/HUONG_DAN_SU_DUNG.md): từng vai, có ảnh
+- [Công nghệ và phương pháp](docs/CONG_NGHE_VA_PHUONG_PHAP.md): làm bằng gì, công thức, AI, kiểm thử
 - [Tổng quan mã nguồn](docs/TONG_QUAN_MA_NGUON.md): tệp nào làm gì, lỗi ở đâu sửa ở đó. Gửi kèm khi nhờ AI sửa
 - [Đối chiếu với bản Chốt đề tài](docs/DOI_CHIEU_DE_TAI.md): mục nào đã có, mục nào còn chờ bạn
 - [Giải thích để bảo vệ](docs/GIAI_THICH.md)

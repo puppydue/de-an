@@ -15,7 +15,7 @@
 > Hãy chỉ ra nguyên nhân và đưa đoạn code sửa, giữ nguyên quy ước của dự án (mục 10).
 > ```
 
-Phiên bản tài liệu: bản 3.0, ngày 25/12/2026. Tài liệu khác trong `docs/`: `DAC_TA.md` (yêu cầu gốc), `DOI_CHIEU_DE_TAI.md` (từng mục của bản Chốt đề tài), `GIAI_THICH.md` (giải thích để bảo vệ), `DUA_LEN_MANG.md` (đưa lên mạng), `CAN_HOI.md` (chỗ cần bạn quyết định), `TIEN_DO.md` (đã làm, chưa thử), `NGUON_ANH.md` (nguồn ảnh), `Y_TUONG_SAU.md`, `NHAT_KY_AI.md`.
+Phiên bản tài liệu: bản 3.0, ngày 25/12/2026. Mục lục mọi tài liệu: `docs/README.md`. Tài liệu khác trong `docs/`: `HUONG_DAN_SU_DUNG.md` (cách dùng từng vai), `CONG_NGHE_VA_PHUONG_PHAP.md` (công nghệ, công thức), `DAC_TA.md` (yêu cầu gốc), `DOI_CHIEU_DE_TAI.md` (từng mục của bản Chốt đề tài), `GIAI_THICH.md` (giải thích để bảo vệ), `DUA_LEN_MANG.md` (đưa lên mạng), `CAN_HOI.md` (chỗ cần bạn quyết định), `TIEN_DO.md` (đã làm, chưa thử), `NGUON_ANH.md` (nguồn ảnh), `Y_TUONG_SAU.md`, `NHAT_KY_AI.md`.
 
 Các thay đổi lớn: bản 1 (7 giai đoạn theo đặc tả, có bản xem thử) · làm lại giao diện (ảnh thật, thêm website công khai) · **bản 2** (chạy thật: tài khoản riêng, tiền vào tự xác nhận, trả tiền HTX, góp ý, màn hình quản lý, danh sách giao, ghi sổ khi mất mạng, thông báo đẩy, việc tự động, sao lưu; bỏ đăng nhập qua Supabase) · **bản 3** (mời đúng người mua, email, HTX đăng ký, sổ cũ, theo dõi AI, vụ mẫu, giá thấp nhất nên bán).
 

@@ -1,0 +1,330 @@
+# Công nghệ và phương pháp
+
+Hệ thống Chợ Luống làm bằng gì, tính toán ra sao, vì sao chọn vậy. Cập nhật 25/12/2026.
+
+Cách dùng từng màn hình: [Hướng dẫn sử dụng](HUONG_DAN_SU_DUNG.md). Từng tệp code: [Tổng quan mã nguồn](TONG_QUAN_MA_NGUON.md).
+
+## Mục lục
+
+1. [Nhìn toàn hệ thống](#1-nhìn-toàn-hệ-thống)
+2. [Công nghệ](#2-công-nghệ)
+3. [Dịch vụ bên ngoài và công cụ](#3-dịch-vụ-bên-ngoài-và-công-cụ)
+4. [Kiến trúc](#4-kiến-trúc)
+5. [Phương pháp tính toán](#5-phương-pháp-tính-toán)
+6. [AI](#6-ai)
+7. [Tự động và bảo mật](#7-tự-động-và-bảo-mật)
+8. [Kiểm thử](#8-kiểm-thử)
+9. [Số giả định](#9-số-giả-định)
+10. [Giới hạn](#10-giới-hạn)
+
+## 1. Nhìn toàn hệ thống
+
+Chợ Luống là sàn đặt trước rau an toàn, nối các hợp tác xã (HTX) với gia đình ở Đà Nẵng. Khách đặt khi rau còn trên luống. HTX hái đúng số đã đặt. Đơn cũ giúp tính vụ sau gieo bao nhiêu.
+
+| Người dùng | Làm gì trên web |
+| --- | --- |
+| Gia đình | Đặt rau, chọn món, trả tiền, nhận rau, góp ý |
+| Nông hộ | Ghi lứa rau, nhật ký, thu chi |
+| Quản lý HTX | Xem số kg còn bán, nhận phiếu hái, duyệt kế hoạch gieo |
+| Điều phối | Mở đợt, khóa đợt, theo dõi tiền, giao hàng, mời mua |
+| Người lạ | Xem website, quét mã trên giỏ để biết nguồn gốc |
+
+```mermaid
+flowchart LR
+  A[Nông hộ ghi lứa] --> B[Dự báo ngày hái]
+  B --> C[Số kg còn bán]
+  C --> D[Khách đặt, trả tiền]
+  D --> E[Khóa đợt, chia đơn cho HTX]
+  E --> F[Phiếu hái, giao, quét mã]
+  F --> G[Đơn cũ thành nhu cầu]
+  G --> H[Đề xuất gieo, HTX duyệt]
+  H --> A
+```
+
+## 2. Công nghệ
+
+| Phần | Công nghệ, bản đang dùng | Dùng để | Vì sao chọn |
+| --- | --- | --- | --- |
+| Ngôn ngữ | TypeScript 5.9 | Toàn bộ code | Báo lỗi sai kiểu trước khi chạy. Một ngôn ngữ cho cả giao diện và máy chủ |
+| Nền chạy | Node.js 20.12 trở lên | Chạy máy chủ | Cài một lần là chạy được cả hệ thống |
+| Khung web | Next.js 16.5 | Trang, xử lý nút bấm, API | Giao diện và máy chủ nằm chung một dự án |
+| Giao diện | React 19.3 | Các thành phần trên trang | Dùng lại được: nút, biểu mẫu, thẻ rau |
+| Kiểu dáng | Tailwind CSS 4.3 | Màu, khoảng cách, bố cục | Ưu tiên điện thoại, dễ giữ đồng nhất |
+| Chữ, biểu tượng | Be Vietnam Pro, Lucide | Chữ tiếng Việt rõ dấu | Nằm sẵn trong web, không tải từ nơi khác |
+| Cơ sở dữ liệu | PostgreSQL, qua PGlite 0.6 hoặc máy chủ riêng | Lưu mọi dữ liệu | Có giao dịch và phân quyền từng dòng |
+| Nối cơ sở dữ liệu ngoài | pg 8.23 | Khi khai `DATABASE_URL` | |
+| Kiểm dữ liệu AI trả về | Zod 4.6 | Sai khuôn thì bỏ | |
+| AI | Claude, thư viện `@anthropic-ai/sdk` 1.25 | Viết nháp, không bắt buộc | Xem phần 6 |
+| Email | Nodemailer 11.1 | Gửi thư qua SMTP | Dùng được Gmail và máy chủ thư khác |
+| Thông báo điện thoại | Web Push, `web-push` 4.0 | Tin hiện ở màn hình khóa | Không cần làm ứng dụng riêng |
+| Mã QR | qrcode 1.5 | Mã chuyển khoản, mã trên giỏ | |
+| Kiểm thử | Vitest 5.1, Playwright | Thử công thức và thử bằng trình duyệt | |
+
+**PGlite là gì?** Là PostgreSQL chạy ngay trong chương trình web. Nhờ vậy máy bạn không phải cài cơ sở dữ liệu. Khi lớn hơn thì khai địa chỉ máy chủ PostgreSQL, không sửa code.
+
+**Vì sao vừa là website vừa giống ứng dụng?** Web làm theo kiểu PWA: thêm được vào màn hình chính, nhận thông báo, và nông hộ ghi sổ được khi mất mạng. Không phải tải từ kho ứng dụng.
+
+### Khác bản "Chốt đề tài"
+
+| Bản chốt ghi | Web làm | Lý do |
+| --- | --- | --- |
+| Python | TypeScript | Chia đơn phải nằm chung một lần ghi với đơn hàng, nên để chung một chương trình |
+| Supabase | PostgreSQL có sẵn trong web | Supabase cũng dùng PostgreSQL. Nối sang được, nhưng chưa thử thật |
+| n8n | Đồng hồ trong web | Bớt một phần mềm phải trông. Vẫn có mẫu ở `docs/n8n/` |
+
+Nên hỏi thầy về ba điểm này trước khi viết báo cáo.
+
+## 3. Dịch vụ bên ngoài và công cụ
+
+Không có dịch vụ nào là bắt buộc. Thiếu thì web dùng cách khác.
+
+| Dịch vụ | Dùng để | Không có thì sao | Đã thử thật chưa |
+| --- | --- | --- | --- |
+| Open-Meteo | Nhiệt độ, mưa ở Đà Nẵng | Dự báo bằng cách đếm ngày hoặc số đã có | **Rồi**, 25/12/2026 |
+| VietQR | Mã chuyển khoản có sẵn số tiền và mã đơn | Web tự tạo mã, không gọi ra ngoài | Chưa chuyển tiền thật |
+| SePay | Báo có tiền vào | Điều phối bấm "Đã nhận tiền" | Chưa |
+| Gmail hoặc máy chủ thư khác | Gửi email | Vẫn có thông báo trong web | Chưa. Mới gửi qua máy chủ thư chạy trên máy |
+| Claude API | Viết nháp | Dùng luật và câu mẫu | Chưa. Mới thử với máy chủ AI giả |
+
+| Công cụ khi làm dự án | Dùng để |
+| --- | --- |
+| Git, GitHub | Lưu mã nguồn và lịch sử sửa |
+| GitHub Actions | Tự kiểm tra kiểu, kiểm thử, đóng gói mỗi lần đẩy code |
+| Docker | Chạy trên máy chủ thuê. Đã viết, chưa chạy thử |
+| Claude Code | AI viết code theo đặc tả. Việc đã làm ghi ở [Nhật ký AI](NHAT_KY_AI.md) |
+
+## 4. Kiến trúc
+
+Hệ thống chia bốn lớp. Lớp trên chỉ gọi lớp dưới.
+
+```mermaid
+flowchart TB
+  A["Trang và nút bấm<br/>src/app, src/ui"] --> B["Việc nghiệp vụ, kiểm quyền, nhật ký<br/>src/services"]
+  B --> C["Công thức thuần túy<br/>src/domain"]
+  B --> D["Đọc ghi dữ liệu<br/>src/data"]
+  B --> E["Gọi AI<br/>src/ai"]
+  D --> F[(PostgreSQL, 42 bảng)]
+```
+
+| Phương pháp | Áp dụng thế nào | Được gì |
+| --- | --- | --- |
+| Tách công thức khỏi dữ liệu | Công thức ở `src/domain` không đọc cơ sở dữ liệu | Thử được từng công thức riêng |
+| Giao dịch | Tính số kg và ghi đơn trong **một lần ghi có khóa** | Hai người bấm cùng lúc không mua trùng một kg |
+| Phân quyền nhiều lớp | Trang, hàm nghiệp vụ, rồi cơ sở dữ liệu (RLS) | Sót một lớp vẫn còn lớp khác chặn |
+| Nhật ký chỉ thêm | Cơ sở dữ liệu cấm sửa, cấm xóa `audit_logs` | Luôn biết ai đổi, lúc nào, vì sao |
+| Chống làm trùng | Mỗi giao dịch ngân hàng, mỗi lần ghi sổ có mã riêng | Gửi lại hai lần vẫn chỉ tính một |
+| Chụp giá lúc đặt | Đơn lưu giá riêng | Đổi giá sau này không đổi đơn cũ |
+| Số giả định ở một chỗ | `src/config/gia-dinh.ts` | Biết ngay số nào chưa thật |
+
+**RLS** là luật đặt ngay trong cơ sở dữ liệu: ai chỉ đọc được dòng của người đó. HTX này hỏi số của HTX kia thì cơ sở dữ liệu trả về trống.
+
+Có hai bản, cùng một bộ công thức: **bản xem thử** (dữ liệu giả định, không mật khẩu) và **bản chạy thật**.
+
+## 5. Phương pháp tính toán
+
+Phần này **không dùng AI**. Cùng số đầu vào thì luôn ra cùng kết quả.
+
+### 5.1 Dự báo ngày hái
+
+Có ba cách. Cách sau thắng cách trước.
+
+1. **Đếm ngày:** ngày gieo cộng số ngày của loại rau. Cải ngọt 25–30 ngày.
+2. **Cộng nhiệt độ** (tiếng Anh: growing degree days): trời ấm rau lớn nhanh hơn.
+
+   `nhiệt mỗi ngày = (thấp nhất + cao nhất) ÷ 2 − nhiệt nền`, âm thì tính 0
+
+   Cộng dồn từ ngày sau khi gieo. Đủ ngưỡng thấp là bắt đầu hái được, đủ ngưỡng cao là hết khoảng hái. Ngày chưa tới thì lấy trung bình 7 ngày gần nhất.
+3. **HTX sửa tay**, phải ghi lý do.
+
+*Ví dụ:* cải ngọt có nhiệt nền 8, ngưỡng 390–475. Trời 24–32 độ thì mỗi ngày được 20. Vậy hái từ ngày thứ 20 tới ngày thứ 24.
+
+**Cách ly thuốc thắng tất cả.** Phun ngày 22/03, cách ly 7 ngày thì sớm nhất 29/03 mới được hái, dù dự báo nói gì.
+
+*Tệp:* `src/domain/forecast.ts`
+
+### 5.2 Số kg còn bán
+
+`còn bán = sản lượng × (1 − dự phòng) − đã hứa khách sỉ − khách đã đặt`
+
+*Ví dụ:* 50 kg, dự phòng 20%, đã hứa 5 kg, đã đặt 14 kg. Còn 50 × 0,8 − 5 − 14 = **21 kg**.
+
+Mỗi lứa chỉ bán ở **một** đợt: đợt sớm nhất hái kịp. Cộng trừ bằng gam để không lệch số lẻ.
+
+*Tệp:* `src/domain/sellable.ts`
+
+### 5.3 Chia đơn cho các HTX
+
+Đây là thuật toán **tham lam**: xét từng giỏ theo thứ tự đặt, mỗi giỏ chọn cách tốt nhất lúc đó.
+
+1. HTX nào lo được trọn giỏ thì giao cho một HTX, đỡ phải gom hai nơi.
+2. Nhiều HTX cùng lo được thì chọn nơi đang nhận ít nhất, tính theo `đã nhận ÷ mở bán`.
+3. Bằng nhau thì theo mã HTX.
+4. Không ai lo trọn thì chia theo từng loại rau.
+5. Vẫn thiếu thì ghi phần thiếu, tìm rau thay nấu được cùng món, rồi **hỏi khách**.
+
+Trong một HTX, lứa sắp quá lứa được lấy trước. Mỗi dòng chia có một câu lý do.
+
+**Vì sao không tìm cách chia tối ưu nhất?** Cách này giải thích được cho HTX, và người đặt trước được xét trước. Đổi lại, tổng số kg lo được có thể chưa phải cao nhất.
+
+Trang **So sánh** cho thấy khớp chung khác gì với từng HTX bán riêng. Cách bán riêng trong phép so là giả định: khách chia đều cho các HTX.
+
+*Tệp:* `src/domain/matching.ts`
+
+### 5.4 Kế hoạch gieo
+
+`cần gieo (kg) = (gói tuần + đơn sỉ + đơn lẻ trung bình + phần khách từng thiếu − đang trồng) ÷ (1 − hao hụt)`
+
+`diện tích = cần gieo ÷ năng suất`, làm tròn lên bội số của 5 m²
+
+*Ví dụ:* cần 60 kg, đang trồng 25 kg, hao hụt 20%, năng suất 1,5 kg/m². Ra (60 − 25) ÷ 0,8 = 43,75 kg, tức **30 m²**.
+
+Sau đó máy chọn luống: đúng mùa, đất nghỉ đủ ngày, không trùng họ rau vụ trước. Tính cho 3 tuần liền, mỗi tuần ưu tiên một hộ khác nhau để rau không chín cùng lúc. **HTX duyệt thì mới có lứa mới.**
+
+*Tệp:* `src/domain/sowing.ts`
+
+### 5.5 Cứu rau
+
+| Còn bao lâu tới ngày hái | Việc làm |
+| --- | --- |
+| 7 ngày | Đẩy món dùng rau đó lên đầu |
+| 3 ngày | Soạn tin cho nhà hay ăn |
+| 1 ngày | Nhắc HTX gọi quán ăn, bếp ăn |
+| Ngày hái | Chỉ hái số đã đặt. HTX quyết định phần còn lại |
+
+*Tệp:* `src/domain/rescue.ts`
+
+### 5.6 Mời đúng người mua
+
+Loại trước: nhà không đồng ý nhận tin, nhà tránh rau đó, nhà đã đặt rau đó trong đợt này. Còn lại chấm điểm, tối đa 100:
+
+| Dấu hiệu | Điểm |
+| --- | --- |
+| Từng mua rau đó trong 56 ngày | 25 mỗi lần, tối đa 60 |
+| Từng chọn món nấu với rau đó | 15 |
+| Khẩu vị hợp một món có rau đó | 15 |
+| Có đặt rau trong 28 ngày qua | 10 |
+
+Từ 25 điểm trở lên mới mời. *Ví dụ:* mua 2 lần, từng chọn món, hợp khẩu vị, đang mua đều: 50 + 15 + 15 + 10 = **90 điểm**.
+
+Mỗi nhà nhận tối đa 1 tin một ngày, 3 tin một tuần, từ 8 tới 21 giờ. Điểm số là giả định.
+
+*Tệp:* `src/domain/fit.ts`, `src/domain/invite.ts`
+
+### 5.7 Chỉnh ngày hái theo sổ cũ
+
+1. Xếp các lứa cũ theo ngày gieo. Cần ít nhất 8 lứa.
+2. Khoảng 70% lứa cũ hơn dùng để **tính**. Bỏ 10% nhanh nhất và 10% chậm nhất.
+3. Khoảng 30% lứa mới hơn dùng để **thử**. Lúc tính, máy chưa nhìn các lứa này.
+4. Đúng nhiều hơn số đang dùng thì mới đề nghị. Người bấm mới đổi.
+
+Đây là cách chia dữ liệu huấn luyện và kiểm tra. Tính và thử trên cùng dữ liệu thì dễ tưởng là đúng.
+
+*Tệp:* `src/domain/old-book.ts`
+
+### 5.8 Tiền
+
+- **Giá thấp nhất nên bán** = tiền đã chi cho lứa ÷ số kg thu được. Lứa chưa hái thì lấy số kg dự kiến trừ hao hụt. Chưa tính công và khấu hao, trừ khi nông hộ tự ghi vào.
+- **Trả HTX** = số kg thật khách nhận × giá lúc đặt − phí sàn. Phí mặc định 0%.
+- Máy chỉ tính và ghi sổ. **Người tự chuyển tiền.**
+
+### 5.9 Số liệu đánh giá
+
+| Chỉ số | Cách tính | Mục tiêu đề xuất |
+| --- | --- | --- |
+| Giao đúng hẹn | Kg giao đúng ngày ÷ kg đã đặt | 80% |
+| Dự báo đúng | Lứa hái trong khoảng dự báo ÷ số lứa. Lấy lần dự báo cuối cách ngày hái ít nhất 7 ngày | 70% |
+| Đơn có món gợi ý | Đơn có ít nhất một món được gợi ý ÷ số đơn | 30% |
+| Gia đình đặt lại | Nhà có từ 2 đơn đã giao ÷ nhà từng nhận rau | 40% |
+| Rau có người đặt trước | Kg đặt trước ngày hái ÷ kg thu hoạch | Đo để so |
+| Đoán nhu cầu | Đứng ở mỗi tuần cũ, đoán bằng trung bình tối đa 4 tuần trước, so với số thật | Đo để so |
+
+*Tệp:* `src/domain/metrics.ts`, `src/domain/backtest.ts`
+
+## 6. AI
+
+Nguyên tắc: **luật lọc trước, AI viết nháp, luật kiểm lại, người bấm.**
+
+| Việc | Luật lọc trước | AI làm | Luật kiểm lại |
+| --- | --- | --- | --- |
+| Gợi ý món | Loại món dị ứng, món hết rau | Chọn 3–5 món, viết câu giới thiệu | Bỏ món ngoài kho, bỏ câu nói chữa bệnh |
+| Nói để ghi | Gửi kèm danh sách tên rau đang có | Điền nháp | Thiếu tên thuốc, số ngày cách ly thì để trống |
+| Lời mời mua | Chọn nhà, lấy số liệu của đợt | Viết nháp | Chặn sai số kg, sai giá, hứa giảm giá |
+
+**AI không được** chốt đơn, chia đơn cho HTX, quyết định gieo, hay chọn nhà để mời.
+
+**AI hỏng thì sao?** Chờ tối đa 15 giây rồi dùng luật. Hỏng ba lần liền thì nghỉ 5 phút. Mỗi người có 30 lượt một ngày.
+
+**Gửi gì cho AI?** Gợi ý món: khẩu vị và danh sách món, không gửi tên, số điện thoại, địa chỉ. Nói để ghi: nguyên câu nông hộ nói, nên đừng đọc tên hay số điện thoại vào đó. Lời mời: số liệu rau và đợt, không gửi danh sách khách.
+
+**Dữ liệu trả về:** web yêu cầu AI trả theo khuôn định sẵn, rồi kiểm lại bằng Zod. Sai khuôn thì bỏ.
+
+**Đo chất lượng:** bộ chấm ở `docs/cham/`, chạy bằng `npm run bo-cham`. Hiện chấm phần **luật**, chưa chấm AI. Với 15 câu nói mới chưa từng dùng để sửa luật, luật hiểu đúng 12.
+
+## 7. Tự động và bảo mật
+
+**Việc tự động:** web có đồng hồ, mỗi phút xem việc nào tới giờ. Mỗi việc trong ngày chạy một lần. Hỏng thì nửa giờ sau thử lại và báo điều phối. Bảng đầy đủ: [Tổng quan mã nguồn](TONG_QUAN_MA_NGUON.md), mục 5.21.
+
+| Rủi ro | Cách chặn |
+| --- | --- |
+| Lộ mật khẩu | Chỉ lưu bản băm bằng scrypt, không đọc ngược được |
+| Dò mật khẩu | Sai 5 lần khóa 15 phút, đếm thêm theo địa chỉ mạng |
+| Lấy trộm phiên đăng nhập | Cơ sở dữ liệu chỉ lưu bản băm của phiên |
+| Xem số của HTX khác | Kiểm quyền ở web, cơ sở dữ liệu chặn thêm lần nữa |
+| Giả tin ngân hàng | Phải có khóa SePay. Mỗi giao dịch chỉ tính một lần |
+| Sửa đường dẫn trong email | Đường dẫn có chữ ký HMAC-SHA256, sửa là hỏng |
+| Mất dữ liệu | Sao lưu mỗi đêm, giữ 14 bản. Đã thử nạp lại |
+| Lộ khóa lên GitHub | Khóa để trong `.env.local` hoặc trang Cài đặt, không nằm trong code |
+
+**Dữ liệu cá nhân:** tin mời mua chỉ gửi khi khách đồng ý. Khách tự tải và tự xóa được dữ liệu. Tệp số liệu CSV không có tên khách. **Bản sao lưu thì có tên và số điện thoại, phải giữ kín.**
+
+## 8. Kiểm thử
+
+| Loại | Thử gì | Kết quả 25/12/2026 |
+| --- | --- | --- |
+| Công thức và nghiệp vụ | Từng công thức; cả vòng từ gieo tới trả tiền; phân quyền | 218 đạt |
+| PostgreSQL cài riêng | Chạy lại phần nghiệp vụ trên PostgreSQL 16 | 79 đạt |
+| Ngẫu nhiên | 500 bộ đơn, chia không bao giờ vượt số kg | Đạt, nằm trong 218 |
+| Nhiều người cùng lúc | 20 người đặt cùng lúc, tổng không vượt | Đạt, nằm trong 218 |
+| Trình duyệt thật | Máy tự mở web và bấm hết các luồng chính | Đạt |
+| Giao diện | Quét 55 trang bản xem thử: tràn, ảnh hỏng, tương phản | Không còn lỗi |
+
+Chạy lại:
+
+```bash
+npm run kiem-tra
+```
+
+**Kiểm thử không chứng minh được:** người thật dùng có dễ không, dự báo có đúng với ruộng thật không, khách có mua nhiều hơn không. Phải chạy thật mới biết.
+
+## 9. Số giả định
+
+Tất cả nằm ở `src/config/gia-dinh.ts`. Số của từng loại rau và từng HTX sửa ngay trên web.
+
+| Loại rau | Số ngày | Nhiệt nền, ngưỡng | Năng suất | Giá |
+| --- | --- | --- | --- | --- |
+| Cải ngọt | 25–30 | 8 độ, 390–475 | 1,5 kg/m² | 22.000đ |
+| Mồng tơi | 30–38 | 12 độ, 350–445 | 1,8 kg/m² | 20.000đ |
+| Rau dền | 25–32 | 10 độ, 340–435 | 1,6 kg/m² | 18.000đ |
+| Rau muống | 25–35 | 12 độ, 290–410 | 2 kg/m² | 16.000đ |
+
+| Số khác | Đang dùng |
+| --- | --- |
+| Dự phòng, không đem bán | 20% |
+| Hao hụt khi tính gieo | 20% |
+| Đất nghỉ giữa hai vụ | 7 ngày |
+| Để thêm trên luống, giao sau hái | 3 ngày, 24 giờ |
+| Ngưỡng báo thời tiết | Mưa 50 mm, lạnh 17 độ, nóng 36 độ |
+| Giữ tối đa khi chưa trả tiền | 30 kg |
+
+**Chưa số nào ở đây là số thật của HTX.** Khi viết báo cáo, thay bằng số HTX cho, hoặc tìm tài liệu có nguồn.
+
+## 10. Giới hạn
+
+- Chưa có HTX, nông hộ hay khách thật nào dùng.
+- Nguồn gốc rau dựa vào nông hộ tự ghi, chưa có bên thứ ba kiểm.
+- Nhiệt độ lấy ở trung tâm Đà Nẵng, không phải tại ruộng.
+- Kế hoạch gieo đoán nhu cầu bằng trung bình các tuần trước, chưa tính lễ tết hay mưa bão.
+- "Khách đặt sau khi mở tin" chưa chứng minh được tin làm khách mua.
+- Đăng ký chưa xác minh số điện thoại bằng SMS.
+- Chưa thử với tiền thật, email Gmail thật, AI thật, điện thoại thật.
+- Muốn thu tiền khách thật còn thủ tục pháp lý của sàn thương mại điện tử.

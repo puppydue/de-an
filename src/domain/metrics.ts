@@ -10,7 +10,7 @@ export const preorderedRate = (batches: { actualKg: number; preorderedKg: number
 /** Kg giao đúng hẹn ÷ kg đã đặt. */
 export const onTimeRate = (items: { orderedKg: number; deliveredOnTimeKg: number }[]) => ratio(sum(items.map((i) => Math.min(i.orderedKg, i.deliveredOnTimeKg))), sum(items.map((i) => i.orderedKg)));
 
-export interface ForecastSample { actual: string; days: { from: string; to: string } | null; gdd: { from: string; to: string } | null; guess: string | null }
+export interface ForecastSample { actual: string; days: { from: string; to: string } | null; gdd: { from: string; to: string } | null; learned?: { from: string; to: string } | null; guess: string | null }
 const inside = (d: string, w: { from: string; to: string }) => w.from <= d && d <= w.to;
 export function forecastAccuracy(samples: ForecastSample[], tolerance: number) {
   const rate = <T>(pick: (s: ForecastSample) => T | null, ok: (s: ForecastSample, v: T) => boolean) => {
@@ -20,6 +20,7 @@ export function forecastAccuracy(samples: ForecastSample[], tolerance: number) {
   return {
     days: rate((s) => s.days, (s, w) => inside(s.actual, w)),
     gdd: rate((s) => s.gdd, (s, w) => inside(s.actual, w)),
+    learned: rate((s) => s.learned ?? null, (s, w) => inside(s.actual, w)),
     guess: rate((s) => s.guess, (s, g) => Math.abs(diffDays(s.actual, g)) <= tolerance),
   };
 }

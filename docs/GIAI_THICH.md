@@ -16,7 +16,7 @@ Rau dễ hỏng nên phải bán trước khi hái. Chợ Luống cho gia đình
 
 ## Giai đoạn 2: Sổ tay và dự báo ngày hái
 
-Ba cách, cách sau được ưu tiên hơn cách trước:
+Ba cách cơ bản, cách sau được ưu tiên hơn cách trước (cách thứ tư, máy học từ sổ HTX, ở cuối tệp này; nó đứng trên nhiệt độ, dưới sửa tay):
 
 1. **Đếm ngày**: ngày gieo + số ngày ngắn nhất, dài nhất. Gieo 01/03, cần 25–30 ngày → 26/03 đến 31/03.
 2. **Theo nhiệt độ**: trời ấm rau lớn nhanh hơn. Mỗi ngày cộng thêm phần nhiệt trên mức nền. Cộng đủ ngưỡng thì tới lúc hái.
@@ -208,3 +208,19 @@ Ví dụ dạy trẻ: cho xem nhiều câu kèm đáp án "câu này là tưới
 *Hỏi khó:* "Máy đoán sai thì sao?" Người luôn xem bản nháp trước khi lưu, và bấm chọn lại được. Riêng phun thuốc thì mô hình không được đổi sang việc khác.
 
 *Hỏi khó:* "Máy có tự học mỗi ngày không?" Không. Câu được gom lại, người đọc qua rồi mới chạy lệnh dạy. Để tự học thì một người nói bậy cũng làm hỏng máy.
+
+## Máy học ngày hái thế nào?
+
+Trời ấm rau lớn nhanh, trời lạnh rau lớn chậm. Nếu chỉ đếm ngày thì mùa đông đoán sớm quá, mùa hè đoán muộn quá.
+
+Máy đọc sổ cũ của HTX, ghép với nhiệt độ những ngày đó, rồi tự tìm hai số: dưới bao nhiêu độ thì rau gần như không lớn, và cộng đủ bao nhiêu nhiệt thì hái được.
+
+*Ví dụ:* nền 9 độ, hôm nay trung bình 25 độ thì được 16 độ-ngày. Cần 576 thì khoảng 36 ngày.
+
+*Hỏi khó:* "Đúng bao nhiêu?" Chưa biết ngoài ruộng, vì chưa có sổ thật. Trên lứa giả định và nhiệt độ thật của Đà Nẵng, máy lệch trung bình khoảng 2 ngày, đếm ngày lệch khoảng 6 ngày.
+
+*Hỏi khó:* "Lứa giả định thì chứng minh được gì?" Chỉ chứng minh cách học chạy đúng, và máy biết từ chối khi rau không lớn theo nhiệt. Muốn nói về ruộng thật thì phải có sổ thật.
+
+*Hỏi khó:* "Máy đoán hái sớm mà thuốc chưa hết cách ly thì sao?" Vẫn không được hái. Ngày cách ly thắng mọi cách đoán.
+
+*Hỏi khó:* "Sao không dùng mạng nơ-ron?" Một HTX chỉ có vài chục lứa mỗi loại rau. Mô hình lớn sẽ học vẹt. Mô hình này chỉ có hai số nên ít dữ liệu vẫn học được, và người ta đọc hiểu được.

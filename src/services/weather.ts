@@ -1,7 +1,7 @@
 /** Thời tiết Đà Nẵng từ Open-Meteo (miễn phí, không cần khóa): nhiệt độ các ngày đã qua để dự báo ngày hái; những ngày tới, đất ẩm, gió để báo trước. */
 import { GIA_DINH } from "@/config/gia-dinh";
 import type { Database, Reader } from "@/data/db";
-import { vnDate } from "@/domain/dates";
+import { addDays, vnDate } from "@/domain/dates";
 import type { NowWeather } from "@/domain/bulletin";
 import { weatherNotes, type ForecastDay } from "@/domain/weather";
 
@@ -30,6 +30,22 @@ export async function fetchWeather(db: Database, get: typeof fetch = fetch, ahea
   const value: Ahead = { at: now.toISOString(), now: live, days: all.filter((x) => x.date >= today) };
   if (value.days.length) await db.write(async (w) => ((await w.get("settings", "thoi-tiet")) ? w.update("settings", "thoi-tiet", { value }) : w.insert("settings", { id: "thoi-tiet", value })));
   return all.filter((x) => x.date <= today).map(({ date, tmin, tmax }) => ({ date, tmin, tmax, source: "open-meteo" }));
+}
+/** Nhiệt độ các năm cũ, để máy học ngày hái. Chỉ thêm ngày còn thiếu, không đè số đã có. Kho số cũ chậm khoảng một tuần. */
+export const OLD_SOURCE = "open-meteo, số cũ";
+export async function fetchOldWeather(db: Database, from: string, get: typeof fetch = fetch): Promise<number> {
+  // Bản xem thử có thể đã tua tới ngày chưa tới; kho số cũ thì chỉ có ngày đã qua.
+  const real = vnDate(new Date()), shown = vnDate(await db.now()), today = shown < real ? shown : real, oldest = addDays(today, -365 * GIA_DINH.weatherYears), start = from < oldest ? oldest : from, end = addDays(today, -7);
+  const have = new Set((await db.system((r) => r.list("weather_daily"))).map((w) => w.id));
+  let missing = false; for (let d = start; d <= end; d = addDays(d, 1)) if (!have.has(d)) { missing = true; break; }
+  if (!missing || process.env.TAT_MANG === "1") return 0;
+  const { lat, lon } = GIA_DINH.weatherAt, d = (await ask(`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=${start}&end_date=${end}&daily=temperature_2m_min,temperature_2m_max&timezone=Asia%2FHo_Chi_Minh`, get, 20000)).daily!;
+  return db.write(async (w) => {
+    const now = new Set((await w.list("weather_daily")).map((x) => x.id));
+    const rows = d.time.flatMap((id, i) => { const tmin = d.temperature_2m_min[i], tmax = d.temperature_2m_max[i]; return typeof tmin === "number" && typeof tmax === "number" && tmin <= tmax && tmin > -5 && tmax < 50 && id >= start && id <= end && !now.has(id) ? [{ id, tmin, tmax, source: OLD_SOURCE }] : []; });
+    if (rows.length) await w.insert("weather_daily", rows);
+    return rows.length;
+  });
 }
 /** Những ngày tới và lời nhắc. Dự báo cũ quá hai ngày thì không đem ra dùng nữa. */
 export async function weatherAhead(r: Reader, now: Date) {

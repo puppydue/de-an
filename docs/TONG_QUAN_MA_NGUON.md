@@ -256,7 +256,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 - **Tệp:** `src/ui/voice.tsx`, `src/ai/index.ts::draftFromVoice`, `src/domain/voice.ts`. **Hành động:** `draftVoice`. **Test:** `ai.test.ts`.
 
 ### 5.6 Dự báo ngày hái
-- **Ba cách**, cách sau thắng cách trước: đếm ngày (`forecastByDays`) → theo nhiệt độ (`forecastByHeat`) → HTX sửa tay kèm lý do. Cách ly thuốc **thắng tất cả** (`resolveForecast`).
+- **Ba cách cơ bản** (thêm máy học ở 5.42), cách sau thắng cách trước: đếm ngày (`forecastByDays`) → theo nhiệt độ (`forecastByHeat`) → HTX sửa tay kèm lý do. Cách ly thuốc **thắng tất cả** (`resolveForecast`).
 - **Tệp:** `src/domain/forecast.ts`, `farm.ts::reforecast`, `editForecast`, `forecastAll`; nhiệt độ ở `src/services/weather.ts`.
 - **CSDL:** `forecasts`, `weather_daily`. **Test:** `cong-thuc.test.ts` "mục 4.1".
 
@@ -437,6 +437,11 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 - **Quy tắc:** mô hình đoán loại việc, luật lấy tên rau, luống, số kg, ngày. Việc chưa làm và phun thuốc thì luật luôn thắng. Người xem nháp rồi mới lưu, chọn lại loại việc được. Chỉ gom câu khi nông hộ tích đồng ý.
 - **Tệp:** `src/domain/learn.ts`, `src/ai/may-hoc.ts`, `src/services/teach.ts`, `scripts/day-may.ts`, `src/config/mo-hinh-noi.json`. **Trang:** `/nong-ho/noi`, `/dieu-phoi/quan-ly/tro-ly`. **CSDL:** `voice_samples`.
 
+### 5.42 Máy học ngày hái từ sổ HTX
+- **Quy tắc:** mỗi HTX, mỗi loại rau có mô hình riêng. Cần từ 12 lứa cũ. Phải lệch ít hơn mọi cách khác khi thử thì mới có nút dùng; người bấm mới đổi. Cách ly thuốc vẫn thắng.
+- **Thứ tự ưu tiên:** HTX sửa tay → máy học → số ngày riêng của HTX → nhiệt giả định → số ngày chung.
+- **Tệp:** `src/domain/harvest-model.ts`, `src/services/coop-crops.ts` (`adoptModel`, `loadOldWeather`), `src/services/weather.ts` (`fetchOldWeather`), `scripts/thu-ngay-hai.ts`. **Trang:** `/htx/rau`. **Hành động:** `adoptModel`, `loadOldWeather`, `sampleBook`. **CSDL:** `coop_crops.learned`.
+
 ---
 
 ## 6. Chi tiết từng tệp code
@@ -456,7 +461,8 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `doc-reader.ts` | Tìm tên, địa chỉ, ngày cách ly trong chữ đọc từ ảnh | `findPhone`, `cropsIn`, `readApplication`, `readLabel`, `readSeed` |
 | `email.ts` | Khung thư, nhãn [QC], phần từ chối, kiểm địa chỉ email | `subjectOf`, `renderEmail`, `cleanEmail`, `isExampleAddress` |
 | `fit.ts` | Chấm nhà nào hợp loại rau nào; giới hạn số tin, giờ gửi | `fitHome`, `underCap`, `inHours` |
-| `forecast.ts` | Ba cách dự báo ngày hái, cách ly thuốc, kiểm được hái chưa | `forecastByDays`, `degreeDay`, `forecastByHeat`, `quarantineUntil`, `resolveForecast`, `canHarvest`, `growth` |
+| `forecast.ts` | Các cách dự báo ngày hái, thứ tự ưu tiên, cách ly thuốc, kiểm được hái chưa | `forecastByDays`, `degreeDay`, `forecastByHeat`, `quarantineUntil`, `resolveForecast`, `canHarvest`, `growth` |
+| `harvest-model.ts` | Mô hình học ngày hái từ sổ HTX: dạy, đoán, chấm công bằng với ba cách khác | `Climate`, `forecastByModel`, `fitHarvest`, `WAY_VN`, `tryHarvest` |
 | `invite.ts` | Câu mẫu mời mua, kiểm lời mời trước khi gửi | `inviteByRule`, `messageProblem` |
 | `learn.ts` | Mô hình tự huấn luyện: tách từ, dạy, đoán, ghép với luật | `KINDS`, `KIND_VN`, `BUCKETS`, `plain`, `tokens`, `features`, `bucket`, `predict`, `random`, `train`, `SURE`, `chooseKind` |
 | `matching.ts` | Chia đơn cho HTX, chọn rau thay, so với từng HTX bán riêng | `matchOrders`, `summarize`, `matchSeparately`, `pickSubstitute` |
@@ -488,11 +494,11 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `backup.ts` | Tạo và đọc tệp sao lưu | `dump`, `saveBackup`, `readBackup` |
 | `bulletin.ts` | Bản tin nhà nông: lấy tin, ghi giá, gom số liệu | `refreshNews`, `addPrice`, `addPriceSheet`, `pricesOf`, `sowingFit`, `getBulletin` |
 | `complaints.ts` | Góp ý sau khi nhận rau | `COMPLAINT_LABEL`, `openComplaint`, `answerComplaint` |
-| `coop-crops.ts` | Số riêng từng HTX cho từng loại rau, nhập sổ cũ | `shelves`, `saveShelf`, `importOldBook`, `calibrations`, `setDays` |
+| `coop-crops.ts` | Số riêng từng HTX cho từng loại rau, nhập sổ cũ, dùng máy học ngày hái | `shelves`, `saveShelf`, `importOldBook`, `calibrations`, `setDays`, `loadOldWeather`, `loadSampleBook`, `adoptModel` |
 | `core.ts` | Lỗi cho người dùng, kiểm quyền, nhật ký, tạo thông báo, tạo mã | `AppError`, `fail`, `SYSTEM`, `newId`, `newToken`, `requireRole`, `requireOwn`, `audit`, `notify`, `must`, `nameMaps` |
 | `dashboard.ts` | Số liệu cho ba trang tổng quan | `lastWeeks`, `farmerHome`, `coopHome`, `marketHome` |
 | `email.ts` | Cài máy chủ thư, xác nhận địa chỉ, xếp hàng, gửi, ngừng nhận | `getSmtp`, `smtpSender`, `mailError`, `saveMail`, `mailGaps`, `senderOf`, `saveEmail`, `verifyTicket`, `confirmEmail`, `stopMarketing`, `optOutTicket`, `optOut`, `optOutFor`, `enqueueNotices`, `sendQueued`, `mailJob`, `testMail`, `openNotice`, `openByTicket` |
-| `farm.ts` | Sổ tay nông hộ, dự báo, hàng đã hứa | `LOG_LABEL`, `daysOf`, `reforecast`, `insertBatch`, `createBatch`, `addLog`, `endBatch`, `editForecast`, `addFinance`, `addContact`, `insertCommitment`, `addCommitment`, `cancelCommitment`, `forecastAll`, `farmBook` |
+| `farm.ts` | Sổ tay nông hộ, dự báo, hàng đã hứa | `LOG_LABEL`, `daysOf`, `tempsOf`, `reforecast`, `insertBatch`, `createBatch`, `addLog`, `endBatch`, `editForecast`, `addFinance`, `addContact`, `insertCommitment`, `addCommitment`, `cancelCommitment`, `forecastAll`, `farmBook` |
 | `issues.ts` | Đơn thiếu rau hoặc bị dời: đổi, dời, hoàn tiền | `addRefund`, `closeIfEmpty`, `openIssue`, `flagAffectedOrders`, `ensureTicket`, `resolveIssue`, `refundUnanswered`, `todayOf` |
 | `jobs.ts` | Nội dung từng việc tự động | `JOBS`, `runDaily`, `isJob` |
 | `links.ts` | Đường dẫn có chữ ký trong email | `signer`, `readTicket` |
@@ -520,7 +526,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `summary.ts` | Tóm tắt tuần cho HTX | `weeklySummary` |
 | `supply.ts` | Gom lứa, đợt, đơn để tính số kg còn bán; khớp thử | `HOLDING`, `asSupply`, `loadSupply`, `matchBatchesOf`, `basketsOf`, `previewRound`, `spareForLocked`, `leftByCrop`, `leftoversByBatch` |
 | `teach.ts` | Gom câu nông hộ đồng ý cho dạy máy, che số điện thoại | `isKind`, `hideNumbers`, `teachVoice`, `voiceSamples`, `clearSamples` |
-| `weather.ts` | Lấy nhiệt độ, mưa từ Open-Meteo, giữ 7 ngày tới | `fetchWeather`, `weatherAhead`, `freshWeather` |
+| `weather.ts` | Lấy nhiệt độ, mưa từ Open-Meteo, giữ 7 ngày tới, lấy nhiệt độ các năm cũ | `fetchWeather`, `OLD_SOURCE`, `fetchOldWeather`, `weatherAhead`, `freshWeather` |
 
 ### 6.3 `src/data/` — dữ liệu
 
@@ -648,6 +654,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `kiem-tra.mjs` | Chạy lần lượt kiểm kiểu, kiểm thử, đóng gói | — |
 | `moi-truong.ts` | Đọc .env.local cho các lệnh | `need` |
 | `sao-luu.ts` | Sao lưu ngay | — |
+| `thu-ngay-hai.ts` | Thử mô hình ngày hái trên lứa giả định, nhiệt độ thật: `npm run thu-ngay-hai` | — |
 
 ---
 
@@ -750,7 +757,7 @@ Tất cả ở `src/app/hanh-dong.ts`. Mỗi hành động: lấy người đang
 |---|---|
 | Vào, ra, bản xem thử | `enterDemo`, `leave`, `advanceDay`, `resetDemo`, `signIn`, `signUp`, `firstSetup`, `askPassword`, `changePassword`, `signOutOthers`, `eraseAccount` |
 | Thông báo | `markNoticesRead`, `savePush`, `dropPush` |
-| Nông hộ và HTX | `createBatch`, `addLog`, `endBatch`, `addFinance`, `addContact`, `editForecast`, `addCommitment`, `cancelCommitment`, `startHarvest`, `finishHarvest`, `decideLeftover`, `runSowing`, `approveSowing`, `judgeSowing`, `rejectSowing`, `saveShelf`, `importOldBook`, `setDays`, `draftVoice`, `forgetSamples`, `teachFromVoice` |
+| Nông hộ và HTX | `createBatch`, `addLog`, `endBatch`, `addFinance`, `addContact`, `editForecast`, `addCommitment`, `cancelCommitment`, `startHarvest`, `finishHarvest`, `decideLeftover`, `runSowing`, `approveSowing`, `judgeSowing`, `rejectSowing`, `saveShelf`, `importOldBook`, `setDays`, `sampleBook`, `loadOldWeather`, `adoptModel`, `draftVoice`, `forgetSamples`, `teachFromVoice` |
 | Gia đình | `checkout`, `toggleFavorite`, `addAddress`, `dropAddress`, `saveGate`, `askQuestion`, `answerQuestion` |
 | Máy đọc ảnh, bản tin, việc máy làm thay | `readPhoto`, `addPrice`, `addPriceSheet`, `refreshNews`, `saveNews`, `saveAutoDeliver`, `reportHarvest`, `saveAuto`, `approveMany`, `saveCoopPhoto`, `cancelOrder`, `chooseIssue`, `savePlan`, `stopPlan`, `saveHousehold`, `saveEmail`, `addReview`, `receiveOrder` |
 | Điều phối | `createRound`, `confirmPaid`, `confirmRefund`, `lockRound`, `startDelivery`, `draftRescue`, `sendRescue`, `writeInvite`, `sendInvite`, `sendGroup`, `dropGroup`, `runCare`, `saveMarketing`, `optOutFor`, `saveMail`, `testMail`, `testAi` |
@@ -819,7 +826,7 @@ PostgreSQL, **47 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy
 | `ai_usage` 🔒 | Số lượt AI mỗi ngày | user_id, day, used |
 | `campaigns` | Lời mời điều phối đã gửi | round_id, crop_id, title, body, written_by, sent, created_by |
 | `emails` | Thư chờ gửi, đã gửi | household_id, notice_id, kind, marketing, to_addr, subject, content, status, tries, error, next_at, sent_at |
-| `coop_crops` | Số riêng của HTX cho từng loại rau | cooperative_id, crop_id, keep_days, deliver_hours, days_min, days_max, days_note, updated_at |
+| `coop_crops` | Số riêng của HTX cho từng loại rau | cooperative_id, crop_id, keep_days, deliver_hours, days_min, days_max, days_note, learned, updated_at |
 | `old_harvests` | Lứa trong sổ cũ | cooperative_id, crop_id, sown_on, harvested_on, kg, area_m2, created_by |
 | `coop_applications` | HTX đăng ký tham gia | name, area, certificate, contact, phone, farmers, crops, note, status, answer, cooperative_id, decided_at, photos |
 | `ai_calls` | Các lần gọi AI | what, model, ok, ms, error |
@@ -947,7 +954,7 @@ PostgreSQL, **47 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy
 
 ## 11. Kiểm thử
 
-Chạy: `npm test` (337 kiểm thử). Phần nghiệp vụ chạy **hai lượt**: trên bản xem thử và trên PostgreSQL trong ứng dụng, để hai bản luôn cho cùng kết quả. Dữ liệu kiểm thử tách riêng, không đụng `.data/`. Không gọi AI thật, không gửi thông báo thật, không chuyển tiền.
+Chạy: `npm test` (348 kiểm thử). Phần nghiệp vụ chạy **hai lượt**: trên bản xem thử và trên PostgreSQL trong ứng dụng, để hai bản luôn cho cùng kết quả. Dữ liệu kiểm thử tách riêng, không đụng `.data/`. Không gọi AI thật, không gửi thông báo thật, không chuyển tiền.
 
 | Tệp | Kiểm tra |
 |---|---|
@@ -958,6 +965,7 @@ Chạy: `npm test` (337 kiểm thử). Phần nghiệp vụ chạy **hai lượt
 | `tests/van-hanh.test.ts` | Tiền ngân hàng báo, trả HTX, góp ý, quản lý, ghi sổ mất mạng, thông báo, cài đặt |
 | `tests/tai-khoan.test.ts` | Đăng ký, khóa khi dò mật khẩu, cấp lại, xóa tài khoản, đồng hồ việc tự động, sao lưu, thiết lập |
 | `tests/tiep-thi.test.ts` | Chọn nhà, giới hạn tin, email, ngừng nhận, sổ cũ, HTX đăng ký, máy chủ thư và máy chủ AI giả |
+| `tests/may-hoc-ngay-hai.test.ts` | Máy học ngày hái: tìm lại số thật, không nhìn trước, không đề nghị khi kém hơn, cách ly luôn thắng, HTX khác không đổi |
 | `tests/ban-tin.test.ts` | Nên gieo gì, giá giữa, đọc tin, đọc giấy tờ, việc cần làm, soát hồ sơ |
 | `tests/mua-sam.test.ts` | Giỏ, địa chỉ, ảnh cổng, hỏi đáp, máy làm thay, bản tin, bảng tổng hợp, quyền xem |
 | `tests/chung.ts`, `tests/trong.ts` | Đồ dùng chung cho kiểm thử |

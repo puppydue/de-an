@@ -100,3 +100,9 @@ Bạn yêu cầu web chạy như thật, nên tôi thêm các phần dưới đ�
 - **Câu nông dân nói thật:** cần ít nhất 100 câu, từ nhiều người. Hỏi họ: "Hôm nay cô chú làm gì ngoài vườn?" rồi ghi nguyên lời.
 - **Xin phép:** ô đồng ý trong web mặc định không tích. Khi ghi tay, bạn cũng nên hỏi xin phép.
 - **"Phun phân bón lá"** đang được ghi là phun thuốc cho chắc, vì liên quan ngày cách ly. HTX có muốn tính là bón phân không?
+
+## Máy học ngày hái
+
+- **Sổ gieo hái thật:** xin HTX ít nhất 12 lứa cho mỗi loại rau, tốt nhất 40 lứa trải đủ mùa nóng và mùa lạnh. Chỉ cần loại rau, ngày gieo, ngày hái.
+- **Ngày hái trong sổ là lúc rau đủ lớn hay lúc có người mua?** Nếu là lúc có người mua thì máy sẽ học lệch.
+- **Rau hái nhiều lứa (rau muống, mồng tơi):** sổ ghi lần hái đầu hay lần nào? Máy cần lần đầu.

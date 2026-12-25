@@ -35,12 +35,12 @@ export function quarantineUntil(sprays: { happened_on: string; quarantine_days: 
   return sprays.map((s) => addDays(s.happened_on, s.quarantine_days ?? 0)).sort().at(-1) ?? null;
 }
 
-export interface ForecastResult extends Window { method: "days" | "gdd" | "manual"; quarantine_until: string | null }
+export interface ForecastResult extends Window { method: "days" | "gdd" | "manual" | "learned"; quarantine_until: string | null }
 
-/** Chọn mức ưu tiên (sửa tay > nhiệt > đếm ngày) rồi dời theo cách ly. */
-export function resolveForecast(input: { days: Window; heat: Window | null; manual: Window | null; quarantine: string | null }): ForecastResult {
-  const method = input.manual ? "manual" : input.heat ? "gdd" : "days";
-  const base = input.manual ?? input.heat ?? input.days;
+/** Chọn mức ưu tiên (sửa tay > máy học từ sổ > số ngày riêng của HTX > nhiệt giả định > số ngày chung) rồi dời theo cách ly. */
+export function resolveForecast(input: { days: Window; heat: Window | null; manual: Window | null; quarantine: string | null; learned?: Window | null; /** `days` là số riêng HTX đã chọn. */ ownDays?: boolean }): ForecastResult {
+  const method = input.manual ? "manual" : input.learned ? "learned" : input.heat && !input.ownDays ? "gdd" : "days";
+  const base = { manual: input.manual, learned: input.learned, gdd: input.heat, days: input.days }[method] ?? input.days;
   const from = maxDate(base.from, input.quarantine);
   return { method, from, to: maxDate(base.to, from), quarantine_until: input.quarantine };
 }

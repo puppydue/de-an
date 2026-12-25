@@ -156,7 +156,7 @@ export function buildSeed(now: Date): State {
     sowing_plans: [], weather_daily, notices: [], accounts: [], sessions: [], settings: [], payments: [], payouts: [], complaints: [], photos: [], push_subscriptions: [], job_runs: [], ai_usage: [],
     campaigns: [], emails: [], coop_applications: [], ai_calls: [],
     // Mỗi HTX khai khác nhau một chút, để thấy số nào cũng là số riêng của HTX đó.
-    coop_crops: cooperatives.flatMap((c, k) => ([["cai-ngot", 3, 12], ["mong-toi", 4, 18], ["rau-den", 2, 12], ["rau-muong", 5, 24]] as [string, number, number][]).map(([crop_id, keep, hours]) => ({ id: `${c.id}:${crop_id}`, cooperative_id: c.id, crop_id, keep_days: keep + k, deliver_hours: hours, days_min: null, days_max: null, days_note: null, updated_at: vnTime(d(-40), 8) }))),
+    coop_crops: cooperatives.flatMap((c, k) => ([["cai-ngot", 3, 12], ["mong-toi", 4, 18], ["rau-den", 2, 12], ["rau-muong", 5, 24]] as [string, number, number][]).map(([crop_id, keep, hours]) => ({ id: `${c.id}:${crop_id}`, cooperative_id: c.id, crop_id, keep_days: keep + k, deliver_hours: hours, days_min: null, days_max: null, days_note: null, learned: null, updated_at: vnTime(d(-40), 8) }))),
     old_harvests: [], news_items: [], harvest_reports: [], voice_samples: [],
     // Giá ngoài chợ: bịa để xem thử, nơi ghi cũng nói rõ là mẫu.
     price_reports: [

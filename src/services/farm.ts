@@ -1,6 +1,8 @@
 /** Sổ tay nông dân số và dự báo ngày hái (mục 3 và 4.1). */
 import { GIA_DINH } from "@/config/gia-dinh";
 import type { Database, Reader, Writer } from "@/data/db";
+import { Climate, forecastByModel } from "@/domain/harvest-model";
+import type { DayTemp } from "@/domain/forecast";
 import type { Contact, CropBatch, FarmLog, LogKind, User } from "@/data/types";
 import { addDays, diffDays, isDate, ngay, roundKg, soKg, vnDate } from "@/domain/dates";
 import { canHarvest, forecastByDays, forecastByHeat, quarantineUntil, resolveForecast } from "@/domain/forecast";
@@ -18,17 +20,19 @@ export async function daysOf(r: Reader, coopId: string, crop: { id: string; days
   const x = await r.get("coop_crops", `${coopId}:${crop.id}`);
   return x?.days_min && x.days_max ? { min: x.days_min, max: x.days_max, own: true } : { min: crop.days_min, max: crop.days_max, own: false };
 }
+export const tempsOf = async (r: Reader, today: string): Promise<DayTemp[]> => (await r.list("weather_daily")).filter((t) => t.id <= today).map((t) => ({ date: t.id, tmin: t.tmin, tmax: t.tmax }));
 /** Tính lại dự báo của một lứa và lưu lịch sử (mỗi ngày mỗi cách một dòng). */
-export async function reforecast(w: Writer, now: Date, batchId: string, actor: Actor): Promise<CropBatch> {
+export async function reforecast(w: Writer, now: Date, batchId: string, actor: Actor, known?: DayTemp[]): Promise<CropBatch> {
   const today = vnDate(now), b = await must(w.get("crop_batches", batchId), "lứa rau"), crop = await must(w.get("crops", b.crop_id), "loại rau");
   const sprays = await w.list("farm_logs", { batch_id: b.id, kind: "spray" });
-  const temps = (await w.list("weather_daily")).filter((t) => t.id <= today).map((t) => ({ date: t.id, tmin: t.tmin, tmax: t.tmax }));
+  const temps = known ?? await tempsOf(w, today), mine = (await w.get("coop_crops", `${b.cooperative_id}:${b.crop_id}`))?.learned;
   const quarantine = quarantineUntil(sprays);
   const own = await daysOf(w, b.cooperative_id, crop), days = forecastByDays(b.sown_on, own.min, own.max), heat = forecastByHeat(b.sown_on, temps, crop, GIA_DINH.futureTempFromLastDays);
+  const learned = mine ? forecastByModel(b.sown_on, new Climate(temps, GIA_DINH.futureTempFromLastDays), mine, today) : null;
   const manual = b.manual_from && b.manual_to ? { from: b.manual_from, to: b.manual_to } : null;
-  const chosen = resolveForecast({ days, heat, manual, quarantine });
+  const chosen = resolveForecast({ days, heat, manual, quarantine, learned, ownDays: own.own });
   const old = await w.list("forecasts", { batch_id: b.id, made_on: today });
-  for (const [method, win] of [["days", days], ["gdd", heat], ["manual", manual]] as const) {
+  for (const [method, win] of [["days", days], ["gdd", heat], ["learned", learned], ["manual", manual]] as const) {
     if (!win) continue;
     const f = resolveForecast({ days: win, heat: null, manual: null, quarantine });
     const row = { harvest_from: f.from, harvest_to: f.to, quarantine_until: quarantine, is_chosen: method === chosen.method, reason: method === "manual" ? b.manual_reason : null, created_by: actor.id };
@@ -203,8 +207,8 @@ export async function forecastAll(w: Writer, now: Date, weather: { date: string;
     else await w.insert("weather_daily", { id: date, tmin, tmax, source });
   }
   let changed = 0;
-  const list = await w.list("crop_batches", { status: "growing" });
-  for (const b of list) { const n = await reforecast(w, now, b.id, SYSTEM); if (n.harvest_from !== b.harvest_from || n.harvest_to !== b.harvest_to) changed++; }
+  const list = await w.list("crop_batches", { status: "growing" }), temps = await tempsOf(w, vnDate(now));
+  for (const b of list) { const n = await reforecast(w, now, b.id, SYSTEM, temps); if (n.harvest_from !== b.harvest_from || n.harvest_to !== b.harvest_to) changed++; }
   return { batches: list.length, changed, affectedOrders: await flagAffectedOrders(w, now) };
 }
 export async function farmBook(r: Reader) {

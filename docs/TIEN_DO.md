@@ -16,6 +16,7 @@ Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
 | 10. Mua sắm, bản tin, bảng tổng hợp, máy làm thay | Theo góp ý ngày 25/12/2026 | Xong trên máy |
 | 11. Thực đơn cả tuần, số liệu dễ đọc, ảnh thật | Theo góp ý thứ hai ngày 25/12/2026 | Xong trên máy |
 | 12. Mô hình tự huấn luyện cho "Nói để ghi" | Không tốn tiền, đo được đúng sai | Chạy được. **Chưa học câu nông dân thật** |
+| 13. Máy học ngày hái từ sổ HTX | Đoán theo nhiệt độ và sổ riêng từng HTX | Chạy được. **Chưa có sổ thật**, mới thử trên lứa giả định |
 
 ## Giai đoạn 8 có gì
 
@@ -65,7 +66,7 @@ Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
 
 ## Đã kiểm tra
 
-- 337 lượt kiểm thử đạt, trên bản xem thử và PostgreSQL trong ứng dụng. Chạy lại với PostgreSQL 16 cài riêng: 276 đạt.
+- 348 lượt kiểm thử đạt, trên bản xem thử và PostgreSQL trong ứng dụng. Chạy lại với PostgreSQL 16 cài riêng: 287 đạt.
 - Tin báo: đã lấy thật từ Báo Đà Nẵng ngày 25/12/2026, hai kênh, mỗi kênh 30 tin, lọc giữ tin hợp với trồng rau.
 - Đọc ảnh: thử với ảnh giấy và nhãn thuốc **tự vẽ**, điền đúng. Chưa thử ảnh chụp thật.
 - Email: gửi qua một máy chủ thư chạy ngay trên máy, từ đăng ký, xác nhận, nhận thư, tới ngừng nhận.
@@ -82,6 +83,7 @@ Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
 - Chuyển khoản thật, SePay thật (mới gửi tin giả lập đúng khuôn).
 - Đọc chữ từ ảnh chụp thật bằng điện thoại (giấy nhăn, bóng đèn, chữ mờ).
 - Mô hình "Nói để ghi" với câu nông dân nói thật, và với giọng nói thật qua micro.
+- Máy học ngày hái với sổ thật của HTX. Lệnh lấy nhiệt độ các năm cũ từ Open-Meteo mới thử bằng trạm giả, vì hôm làm đã hết lượt hỏi trong ngày.
 - AI thật: chất lượng, giá, tốc độ.
 - Email thật qua Gmail: có vào Thư rác không, có bị giới hạn không.
 - n8n thật: mẫu trong `docs/n8n` chưa nhập thử.

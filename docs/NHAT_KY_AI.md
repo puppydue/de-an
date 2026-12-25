@@ -39,3 +39,4 @@ Cột cuối để trống cho sinh viên tự điền sau khi tự kiểm tra.
 | 25/12/2026 | Nông hộ tự thêm luống; HTX tự tải logo, giấy chứng nhận | |
 | 25/12/2026 | Tìm nguồn giá rau thật và quy định logo VietGAP, OCOP | |
 | 25/12/2026 | Làm mô hình tự huấn luyện hiểu câu nói: soạn câu dạy, câu chấm, huấn luyện, so với luật | |
+| 25/12/2026 | Làm mô hình học ngày hái từ sổ cũ, thử với nhiệt độ thật và lứa giả định, sửa lỗi số ngày riêng của HTX bị nhiệt giả định đè | |

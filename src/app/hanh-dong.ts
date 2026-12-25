@@ -1,5 +1,7 @@
 "use server";
 /** Mọi nút bấm trên màn hình gọi vào đây. Hàm nghiệp vụ tự kiểm tra quyền; ở đây chỉ đọc biểu mẫu và báo kết quả. */
+import NHIET_DO from "@/config/nhiet-do-da-nang.json";
+import SO_MAU from "@/config/so-cu-mau.json";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -163,9 +165,18 @@ export const importOldBook = async (_: Result, d: FormData) => run(async (u) => 
   if (!text.trim()) fail("Hãy chọn tệp CSV hoặc dán bảng vào ô.");
   const r = await Shelf.importOldBook(getDb(), u, text), lost = r.dropped.slice(0, 8).map((x) => `dòng ${x.line}: ${x.why}`).join("; ");
   if (!r.added && !r.known) fail(`Chưa lấy được lứa nào. ${lost}`);
-  return `Đã thêm ${r.added} lứa.${r.known ? ` ${r.known} lứa đã có từ trước.` : ""}${r.dropped.length ? ` Bỏ ${r.dropped.length} dòng: ${lost}${r.dropped.length > 8 ? "…" : ""}.` : ""}`;
+  const heat = await Shelf.loadOldWeather(getDb(), u).then(() => "", (e) => { console.warn("[NHIỆT ĐỘ CŨ]", (e as Error).message); return " Chưa lấy được nhiệt độ các năm cũ, bấm nút Lấy nhiệt độ ở dưới để thử lại."; });
+  return `Đã thêm ${r.added} lứa.${r.known ? ` ${r.known} lứa đã có từ trước.` : ""}${r.dropped.length ? ` Bỏ ${r.dropped.length} dòng: ${lost}${r.dropped.length > 8 ? "…" : ""}.` : ""}${heat}`;
 });
 export const setDays = async (_: Result, d: FormData) => run(async (u) => { const use = str(d, "use") === "1"; await Shelf.setDays(getDb(), u, { cropId: str(d, "crop"), use }); return use ? "Đã dùng số ngày của HTX. Các lứa đang trồng đã tính lại." : "Đã quay về số ngày chung."; });
+
+/** Chỉ có ở bản xem thử: sổ mẫu do máy tính dựng ra, để xem mô hình chạy khi chưa có sổ thật. */
+export const sampleBook = async () => run(async (u) => { const r = await Shelf.loadSampleBook(getDb(), u, SO_MAU, NHIET_DO as unknown as { nguon: string; ngay: Record<string, number[]> }); return r.added ? `Đã nhập ${r.added} lứa mẫu (giả định).` : "Sổ mẫu đã nhập từ trước."; });
+export const loadOldWeather = async () => run(async (u) => {
+  const n = await Shelf.loadOldWeather(getDb(), u).catch((e) => { console.warn("[NHIỆT ĐỘ CŨ]", (e as Error).message); return fail("Chưa hỏi được trạm thời tiết. Kiểm tra mạng rồi thử lại sau."); });
+  return n ? `Đã lấy nhiệt độ của ${n} ngày.` : "Không có ngày nào cần lấy thêm.";
+});
+export const adoptModel = async (_: Result, d: FormData) => run(async (u) => { const m = await Shelf.adoptModel(getDb(), u, str(d, "crop")); return `Đã dùng mô hình học từ ${m.rows} lứa. Các lứa đang trồng đã tính lại.`; });
 
 /** Giọng nói: chỉ trả bản nháp về màn hình, KHÔNG lưu. */
 export async function draftVoice(text: string, as?: string) {

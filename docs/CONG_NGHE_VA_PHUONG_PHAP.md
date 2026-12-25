@@ -86,6 +86,7 @@ Không có dịch vụ nào là bắt buộc. Thiếu thì web dùng cách khác
 | --- | --- | --- | --- |
 | Báo Đà Nẵng (RSS) | Tiêu đề, tóm tắt tin nông nghiệp, có đường dẫn về trang báo | Bản tin bỏ trống phần tin | **Rồi**, 25/12/2026 |
 | Open-Meteo | Nhiệt độ, mưa, độ ẩm, gió, đất ở Đà Nẵng | Dự báo bằng cách đếm ngày hoặc số đã có | **Rồi**, 25/12/2026 |
+| NOAA GSOD, trạm 48855 | Nhiệt độ thật ở sân bay Đà Nẵng 2021–2025, để thử mô hình ngày hái | Tệp có sẵn trong dự án |
 | VietQR | Mã chuyển khoản có sẵn số tiền và mã đơn | Web tự tạo mã, không gọi ra ngoài | Chưa chuyển tiền thật |
 | SePay | Báo có tiền vào | Điều phối bấm "Đã nhận tiền" | Chưa |
 | Gmail hoặc máy chủ thư khác | Gửi email | Vẫn có thông báo trong web | Chưa. Mới gửi qua máy chủ thư chạy trên máy |
@@ -131,7 +132,7 @@ Phần này **không dùng AI**. Cùng số đầu vào thì luôn ra cùng kế
 
 ### 5.1 Dự báo ngày hái
 
-Có ba cách. Cách sau thắng cách trước.
+Có bốn cách. Thứ tự ưu tiên: HTX sửa tay, máy học từ sổ (mục 5.7b), số ngày riêng của HTX, nhiệt độ giả định, số ngày chung.
 
 1. **Đếm ngày:** ngày gieo cộng số ngày của loại rau. Cải ngọt 25–30 ngày.
 2. **Cộng nhiệt độ** (tiếng Anh: growing degree days): trời ấm rau lớn nhanh hơn.
@@ -225,6 +226,37 @@ Mỗi nhà nhận tối đa 1 tin một ngày, 3 tin một tuần, từ 8 tới 
 Đây là cách chia dữ liệu huấn luyện và kiểm tra. Tính và thử trên cùng dữ liệu thì dễ tưởng là đúng.
 
 *Tệp:* `src/domain/old-book.ts`
+
+### 5.7b Máy học ngày hái từ sổ HTX
+
+Mục 5.1 cộng nhiệt bằng số **giả định**. Ở đây máy tự tìm số đó từ sổ của từng HTX.
+
+**Dạy:**
+
+1. Ghép mỗi lứa cũ với nhiệt độ từng ngày của lứa đó.
+2. Thử nhiệt nền từ 0 tới 16 độ. Với mỗi nền, tính tổng nhiệt trung bình lúc hái.
+3. Giữ nền làm tổng bình phương số ngày lệch nhỏ nhất. Có phạt nhẹ nếu nền đi quá xa số đang có, vì sổ ít lứa dễ học nhầm.
+4. Khoảng hái sớm, muộn lấy từ các lần máy đoán lệch, bỏ 10% mỗi đầu.
+
+**Đoán:** ngày đã qua dùng nhiệt đo được. Ngày chưa tới dùng trung bình cùng mùa các năm trước.
+
+**Chấm:** học trên lứa cũ, thử trên lứa mới. Máy đứng ở ngày thứ 14 sau gieo, không được xem nhiệt của ngày sau đó. Bốn cách làm trên đúng các lứa đó.
+
+Kết quả thử khi mỗi sổ có 40 lứa (`npm run thu-ngay-hai`). Mỗi ô là **số ngày lệch trung bình**:
+
+| Giả sử rau lớn thế nào | Số ngày chung | Nhiệt giả định | Số ngày theo sổ | Máy học |
+| --- | --- | --- | --- | --- |
+| Theo nhiệt độ | 6,1 | 6,2 | 5,3 | **2,2** |
+| Theo nhiệt, nóng quá thì chậm | 5,4 | 7,8 | 4,2 | **2,4** |
+| Số ngày cố định, không theo nhiệt | 4,6 | 9,3 | **1,7** | 3,4 |
+
+Ở dòng cuối, máy học thua, và hệ thống **không đề nghị dùng** lần nào trong 80 sổ. Đó là điều cần có.
+
+**Đọc bảng này cho đúng:** nhiệt độ là số đo thật ở sân bay Đà Nẵng (NOAA, 01/2021–08/2025). Còn các lứa rau là **giả định**, do máy dựng ra. Bảng chỉ cho biết mô hình học được nếu rau lớn theo nhiệt. Nó **không** nói máy đúng bao nhiêu ngoài ruộng.
+
+**Chưa tính tới:** mưa, nắng, đất, giống rau, sâu bệnh.
+
+*Tệp:* `src/domain/harvest-model.ts`, `scripts/thu-ngay-hai.ts`. Đủ kết quả: `docs/cham/ket_qua_ngay_hai.csv`.
 
 ### 5.8 Tiền
 

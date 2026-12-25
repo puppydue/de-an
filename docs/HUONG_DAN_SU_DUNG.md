@@ -175,6 +175,16 @@ Máy **không** hái rau còn cách ly, **không** tự duyệt kế hoạch gie
 
 **Ghi số kg thật khi gom.** Hụt thì khách được hoàn tiền phần thiếu. Ghi sai thì tiền sai theo.
 
+### Cho máy học ngày hái
+
+1. Vào **Rau và sổ cũ**, nhập sổ cũ (cách làm ở mục dưới). Mỗi loại rau cần từ 12 lứa.
+2. Máy tự lấy nhiệt độ các năm đó. Nếu chưa lấy được, bấm **Lấy nhiệt độ các năm cũ**.
+3. Xem bảng so bốn cách đoán. Máy học tốt hơn hẳn thì mới có nút **Dùng máy học**.
+4. Bấm dùng thì các lứa đang trồng tính lại. Có thêm lứa mới thì hiện nút **Học lại với sổ mới nhất**.
+5. Không ưng thì bấm **Quay về số chung**.
+
+Ở bản xem thử, bấm **Dùng thử sổ mẫu (giả định)** để xem ngay.
+
 ### Nhập sổ cũ
 
 1. Trong Excel, đặt dòng đầu là: **Loại rau, Ngày gieo, Ngày hái**. Có thêm Số kg, Diện tích thì tốt.

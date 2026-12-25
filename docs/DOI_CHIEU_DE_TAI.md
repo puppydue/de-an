@@ -80,6 +80,7 @@ HTX mới gửi đăng ký ở `/hop-tac-xa/dang-ky`: vùng trồng, chứng nh�
 | Mục | Trạng thái |
 | --- | --- |
 | Nhập sổ cũ của HTX | Có, tệp CSV hoặc dán từ Excel |
+| Dự báo ngày hái bằng máy học từ sổ HTX | Có. Chưa thử với sổ thật |
 | Thống nhất tên rau, đơn vị | Có. "Mùng tơi", "mong toi" vào cùng một loại; tạ, yến đổi ra kg |
 | Bỏ lứa thiếu ngày gieo, ngày hái | Có, nói rõ bỏ dòng nào, vì sao |
 | Giữ một phần để kiểm tra dự báo | Có. Tính trên lứa cũ, thử trên khoảng 30% lứa mới nhất |

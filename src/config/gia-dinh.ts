@@ -82,6 +82,10 @@ export const GIA_DINH = {
   // ----- Sổ cũ -----
   /** Cần ít nhất bấy nhiêu lứa cũ mới đề xuất chỉnh số ngày; giữ lại phần này để kiểm tra. */
   calibrateMinRows: 8, calibrateHoldout: 0.3,
+  /** Mô hình ngày hái: cần ít nhất bấy nhiêu lứa; khi chấm thì đứng ở ngày thứ mấy sau gieo; giữ nhiệt nền gần số đang có mạnh tới đâu. */
+  learnMinRows: 12, learnStandDay: 14, learnPull: 0.5,
+  /** Lấy nhiệt độ cũ tối đa bấy nhiêu năm. */
+  weatherYears: 10,
 
   // ----- Mục tiêu trong "Chốt đề tài", mục 13. Chỉnh sau khảo sát tháng 1. -----
   targets: { onTime: 0.8, forecast: 0.7, suggested: 0.3, reorder: 0.4 },

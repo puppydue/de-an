@@ -8,5 +8,5 @@ export function AutoRefresh({ seconds = 15 }: { seconds?: number }) {
   return null;
 }
 export function CopyButton({ text, label }: { text: string; label: string }) {
-  return <button type="button" className="min-h-11 px-2 font-semibold text-la underline underline-offset-4" onClick={(e) => { const b = e.currentTarget; void navigator.clipboard?.writeText(text).then(() => { b.textContent = "Đã chép"; setTimeout(() => { b.textContent = label; }, 1500); }); }}>{label}</button>;
+  return <button type="button" className="min-h-11 px-2 font-semibold text-la lien" onClick={(e) => { const b = e.currentTarget; void navigator.clipboard?.writeText(text).then(() => { b.textContent = "Đã chép"; setTimeout(() => { b.textContent = label; }, 1500); }); }}>{label}</button>;
 }

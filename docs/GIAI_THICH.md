@@ -164,3 +164,17 @@ Món điều phối mới thêm mà chưa có công thức riêng thì dùng cá
 ## Khối kéo thử ở trang chủ có phải làm màu?
 
 Không. Nó gọi đúng các hàm tính ngày hái và cách ly thuốc của chợ (`src/domain/forecast.ts`). Kéo tới lúc chưa hết cách ly thì khóa, giống hệt nút hái của HTX. Ngày trong đó là ví dụ.
+
+## Bản tin nhà nông lấy tin ở đâu, có bịa không?
+
+Không bịa. Mỗi phần ghi nguồn và giờ lấy. Thời tiết và đất từ Open-Meteo. Tin từ RSS của Báo Đà Nẵng (RSS là danh sách tin mà báo mở sẵn cho máy đọc). Giá do người trong chợ ghi, kèm nơi thấy và ngày thấy. Nguồn nào hỏng thì phần đó để trống.
+
+*Hỏi khó:* "Sao không tự lấy giá từ mạng?" Chưa tìm được nguồn mở, có giá rau hằng ngày ở Đà Nẵng. Hiện số đoán thì nông dân có thể bán hớ.
+
+## Máy đọc ảnh giấy tờ thế nào?
+
+Ảnh vào chương trình Tesseract chạy ngay trên máy chủ, ra chữ. Hàm trong `src/domain` tìm tên, địa chỉ, số ngày cách ly trong chữ đó. Có khóa AI thì AI đọc trước. Kết quả luôn là **bản nháp**, người xem lại rồi mới gửi.
+
+## Máy làm thay có phá luật "người quyết định" không?
+
+Không. Máy chỉ làm việc đếm được: tới ngày thì mở phiếu, mọi hộ báo đủ kg thì chốt. Có hộ hụt, hoặc rau còn cách ly, thì máy dừng và gọi người. Kế hoạch gieo vẫn phải có người duyệt. Mỗi lần máy làm đều ghi vào nhật ký.

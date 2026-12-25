@@ -2,10 +2,10 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ["nodemailer", "pg", "@electric-sql/pglite", "web-push"],
+  serverExternalPackages: ["tesseract.js", "nodemailer", "pg", "@electric-sql/pglite", "web-push"],
   // Tệp tạo bảng được đọc lúc chạy, nên phải mang theo khi đưa lên máy chủ kiểu Vercel.
-  outputFileTracingIncludes: { "/*": ["./supabase/migrations/*.sql"] },
-  experimental: { serverActions: { bodySizeLimit: "1mb" } },
+  outputFileTracingIncludes: { "/*": ["./supabase/migrations/*.sql", "./node_modules/@tesseract.js-data/vie/4.0.0_best_int/*", "./node_modules/tesseract.js/**", "./node_modules/tesseract.js-core/**"] },
+  experimental: { serverActions: { bodySizeLimit: "3mb" } },
   async headers() {
     return [{ source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] }, {
       source: "/:path*",

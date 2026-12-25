@@ -52,11 +52,13 @@ flowchart LR
 | Kiểu dáng | Tailwind CSS 4.3 | Màu, khoảng cách, bố cục | Ưu tiên điện thoại, dễ giữ đồng nhất |
 | Chuyển động | CSS (theo tay cuộn, khi rê chuột), SVG | Mầm mọc, cảnh bếp, tem đung đưa | Không cần thêm thư viện, nhẹ. Máy tắt hiệu ứng thì mọi thứ đứng yên |
 | Chữ | Be Vietnam Pro, Alegreya Sans | Chữ thường và tiêu đề | Đủ dấu tiếng Việt, miễn phí, nằm sẵn trong dự án |
-| Chữ, biểu tượng | Be Vietnam Pro, Lucide | Chữ tiếng Việt rõ dấu | Nằm sẵn trong web, không tải từ nơi khác |
+| Biểu tượng | Lucide | Hình nhỏ trên nút, bảng | Nằm sẵn trong web, không tải từ nơi khác |
 | Cơ sở dữ liệu | PostgreSQL, qua PGlite 0.6 hoặc máy chủ riêng | Lưu mọi dữ liệu | Có giao dịch và phân quyền từng dòng |
 | Nối cơ sở dữ liệu ngoài | pg 8.23 | Khi khai `DATABASE_URL` | |
 | Kiểm dữ liệu AI trả về | Zod 4.6 | Sai khuôn thì bỏ | |
 | AI | Claude, thư viện `@anthropic-ai/sdk` 1.25 | Viết nháp, không bắt buộc | Xem phần 6 |
+| Đọc chữ trong ảnh | Tesseract.js 7, bộ chữ tiếng Việt | Điền giúp từ giấy tờ, nhãn thuốc, gói hạt | Chạy ngay trên máy chủ, miễn phí. Khi có khóa AI thì ảnh gửi cho AI đọc trước |
+| Biểu đồ | SVG tự viết | Cột, đường, thanh ở các bảng tổng hợp | Nhẹ, có bảng số đi kèm cho ai khó nhìn màu |
 | Email | Nodemailer 11.1 | Gửi thư qua SMTP | Dùng được Gmail và máy chủ thư khác |
 | Thông báo điện thoại | Web Push, `web-push` 4.0 | Tin hiện ở màn hình khóa | Không cần làm ứng dụng riêng |
 | Mã QR | qrcode 1.5 | Mã chuyển khoản, mã trên giỏ | |
@@ -82,7 +84,8 @@ Không có dịch vụ nào là bắt buộc. Thiếu thì web dùng cách khác
 
 | Dịch vụ | Dùng để | Không có thì sao | Đã thử thật chưa |
 | --- | --- | --- | --- |
-| Open-Meteo | Nhiệt độ, mưa ở Đà Nẵng | Dự báo bằng cách đếm ngày hoặc số đã có | **Rồi**, 25/12/2026 |
+| Báo Đà Nẵng (RSS) | Tiêu đề, tóm tắt tin nông nghiệp, có đường dẫn về trang báo | Bản tin bỏ trống phần tin | **Rồi**, 25/12/2026 |
+| Open-Meteo | Nhiệt độ, mưa, độ ẩm, gió, đất ở Đà Nẵng | Dự báo bằng cách đếm ngày hoặc số đã có | **Rồi**, 25/12/2026 |
 | VietQR | Mã chuyển khoản có sẵn số tiền và mã đơn | Web tự tạo mã, không gọi ra ngoài | Chưa chuyển tiền thật |
 | SePay | Báo có tiền vào | Điều phối bấm "Đã nhận tiền" | Chưa |
 | Gmail hoặc máy chủ thư khác | Gửi email | Vẫn có thông báo trong web | Chưa. Mới gửi qua máy chủ thư chạy trên máy |
@@ -105,7 +108,7 @@ flowchart TB
   B --> C["Công thức thuần túy<br/>src/domain"]
   B --> D["Đọc ghi dữ liệu<br/>src/data"]
   B --> E["Gọi AI<br/>src/ai"]
-  D --> F[(PostgreSQL, 42 bảng)]
+  D --> F[(PostgreSQL, 46 bảng)]
 ```
 
 | Phương pháp | Áp dụng thế nào | Được gì |
@@ -246,6 +249,18 @@ Mỗi nhà nhận tối đa 1 tin một ngày, 3 tin một tuần, từ 8 tới 
 
 Lượng = lượng một người × số người, rồi làm tròn: gam và ml tới 5; quả, tép, vắt **lên** số nguyên; muỗng tới một phần tư. *Ví dụ:* dầu ½ muỗng × 3 người = 1½ muỗng. Lượng một người là **giả định**.
 
+### 5.11 Nên gieo gì
+
+Mỗi loại rau được cộng hoặc trừ điểm theo: đúng tháng, nhiệt 7 ngày tới, mưa lớn, khách từng đặt thiếu, giá ngoài chợ, lượng cả chợ đang trồng. Từ điểm ra ba mức: **Hợp gieo**, **Cân nhắc**, **Chưa nên**, kèm lý do. Trái mùa thì không bao giờ là "Hợp gieo". Điểm là **giả định**.
+
+### 5.12 Giá ngoài chợ
+
+Lấy **giá giữa** (trung vị) của 7 ngày gần nhất, để một người ghi nhầm không làm lệch. Mũi tên so với hai tuần trước đó. Không có ai ghi thì không hiện giá.
+
+### 5.13 Chọn tin báo
+
+Giữ tin có chữ về rau, nông dân, đất, mưa bão. Bỏ tin chăn nuôi, thủy sản, rừng. Lọc bằng từ khóa nên có lúc sót hoặc lọt.
+
 ## 6. AI
 
 Nguyên tắc: **luật lọc trước, AI viết nháp, luật kiểm lại, người bấm.**
@@ -255,6 +270,9 @@ Nguyên tắc: **luật lọc trước, AI viết nháp, luật kiểm lại, ng
 | Gợi ý món | Loại món dị ứng, món hết rau | Chọn 3–5 món, viết câu giới thiệu | Bỏ món ngoài kho, bỏ câu nói chữa bệnh |
 | Nói để ghi | Gửi kèm danh sách tên rau đang có | Điền nháp | Thiếu tên thuốc, số ngày cách ly thì để trống |
 | Lời mời mua | Chọn nhà, lấy số liệu của đợt | Viết nháp | Chặn sai số kg, sai giá, hứa giảm giá |
+
+| Đọc ảnh giấy tờ, nhãn thuốc, gói hạt | Chỉ nhận ảnh JPG, PNG, WebP | Điền nháp. Không có AI thì Tesseract đọc | Ô nào không chắc thì để trống, người xem lại |
+| Tóm tắt bản tin | Gom số liệu có nguồn | Viết lại cho gọn | Có số lạ ngoài số liệu thì bỏ, dùng câu mẫu |
 
 **AI không được** chốt đơn, chia đơn cho HTX, quyết định gieo, hay chọn nhà để mời.
 
@@ -268,7 +286,7 @@ Nguyên tắc: **luật lọc trước, AI viết nháp, luật kiểm lại, ng
 
 ## 7. Tự động và bảo mật
 
-**Việc tự động:** web có đồng hồ, mỗi phút xem việc nào tới giờ. Mỗi việc trong ngày chạy một lần. Hỏng thì nửa giờ sau thử lại và báo điều phối. Bảng đầy đủ: [Tổng quan mã nguồn](TONG_QUAN_MA_NGUON.md), mục 5.21.
+**Việc tự động:** web có đồng hồ, mỗi phút xem việc nào tới giờ. Mỗi việc trong ngày chạy một lần. Hỏng thì nửa giờ sau thử lại và báo điều phối. HTX và điều phối bật thêm được phần **máy làm thay**: mở phiếu, chốt phiếu khi đủ kg, bắt đầu giao. Bảng đầy đủ: [Tổng quan mã nguồn](TONG_QUAN_MA_NGUON.md), mục 5.21.
 
 | Rủi ro | Cách chặn |
 | --- | --- |
@@ -287,10 +305,10 @@ Nguyên tắc: **luật lọc trước, AI viết nháp, luật kiểm lại, ng
 
 | Loại | Thử gì | Kết quả 25/12/2026 |
 | --- | --- | --- |
-| Công thức và nghiệp vụ | Từng công thức; cả vòng từ gieo tới trả tiền; phân quyền | 262 đạt |
-| PostgreSQL cài riêng | Chạy lại phần nghiệp vụ trên PostgreSQL 16 | 79 đạt |
-| Ngẫu nhiên | 500 bộ đơn, chia không bao giờ vượt số kg | Đạt, nằm trong 262 |
-| Nhiều người cùng lúc | 20 người đặt cùng lúc, tổng không vượt | Đạt, nằm trong 262 |
+| Công thức và nghiệp vụ | Từng công thức; cả vòng từ gieo tới trả tiền; phân quyền | 304 lượt đạt (nhiều ca chạy trên cả hai loại kho dữ liệu) |
+| PostgreSQL cài riêng | Chạy lại phần nghiệp vụ trên PostgreSQL 16 | 91 đạt |
+| Ngẫu nhiên | 500 bộ đơn, chia không bao giờ vượt số kg | Đạt, nằm trong 304 |
+| Nhiều người cùng lúc | 20 người đặt cùng lúc, tổng không vượt | Đạt, nằm trong 304 |
 | Trình duyệt thật | Máy tự mở web và bấm hết các luồng chính | Đạt |
 | Giao diện | Quét 58 trang bản xem thử: tràn, ảnh hỏng, tương phản | Không còn lỗi |
 

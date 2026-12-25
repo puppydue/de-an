@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { draftFromVoice } from "@/ai";
+import { draftFromVoice, type Reading } from "@/ai";
 import { demoDb, getDb } from "@/data";
 import type { Contact, LogKind, User } from "@/data/types";
 import { vnDate } from "@/domain/dates";
@@ -20,7 +20,11 @@ import * as Accounts from "@/services/accounts";
 import * as Admin from "@/services/admin";
 import { spendAi } from "@/services/ai-limit";
 import { trackedAi, wakeAi } from "@/services/ai-log";
-import { applyCoop, decideCoop } from "@/services/applications";
+import { APPLY_PHOTOS, applyCoop, decideCoop } from "@/services/applications";
+import * as Auto from "@/services/auto";
+import * as Bulletin from "@/services/bulletin";
+import { readPhoto as readPhotoService } from "@/services/reading";
+import * as Shop from "@/services/shop";
 import { answerComplaint as answerC, openComplaint as openC } from "@/services/complaints";
 import * as Shelf from "@/services/coop-crops";
 import * as Mail from "@/services/email";
@@ -59,7 +63,7 @@ export async function enterDemo(d: FormData) {
   const u = await db.system((r) => r.get("users", str(d, "id")));
   if (!u) redirect("/dang-nhap");
   (await cookies()).set(DEMO_COOKIE, u.id, { httpOnly: true, sameSite: "lax", path: "/" });
-  redirect(HOME[u.role]);
+  redirect(str(d, "ve") === "thanh-toan" && u.role === "household" ? "/cho/thanh-toan" : HOME[u.role]);
 }
 export async function leave() {
   const jar = await cookies();
@@ -69,22 +73,27 @@ export async function leave() {
 export async function advanceDay(): Promise<Result> { const d = demoDb(); if (!d) return { error: "Chỉ có ở bản xem thử." }; await d.shiftClock(1); await runDaily(d); revalidatePath("/", "layout"); return {}; }
 export async function resetDemo(): Promise<Result> { const d = demoDb(); if (!d) return { error: "Chỉ có ở bản xem thử." }; await d.reset(); revalidatePath("/", "layout"); return {}; }
 /** Việc làm khi chưa đăng nhập: báo lỗi bằng lời, xong thì mở phiên và chuyển trang. */
-async function enter(work: () => Promise<{ token: string; user: User }>): Promise<Result> {
+async function enter(work: () => Promise<{ token: string; user: User }>, d?: FormData, demo = false): Promise<Result> {
   let to = "";
   try {
-    if (getDb().mode !== "that") return { error: "Bản xem thử không cần tài khoản." };
+    const real = getDb().mode === "that";
+    if (!real && !demo) return { error: "Bản xem thử không cần tài khoản." };
     const r = await work();
-    await setSession(r.token); to = HOME[r.user.role];
+    if (real) await setSession(r.token); else (await cookies()).set(DEMO_COOKIE, r.user.id, { httpOnly: true, sameSite: "lax", path: "/" });
+    to = r.user.role === "household" && d && str(d, "ve") === "thanh-toan" ? "/cho/thanh-toan" : HOME[r.user.role];
   } catch (e) { if (e instanceof AppError) return { error: e.message }; console.error(e); return { error: "Có lỗi, bạn thử lại giúp nhé." }; }
   redirect(to);
 }
 const secret = (d: FormData, k: string) => String(d.get(k) ?? "");
 const same = (d: FormData) => { if (secret(d, "password") !== secret(d, "again")) fail("Hai lần gõ mật khẩu chưa giống nhau."); };
-export const signIn = async (_: Result, d: FormData) => enter(async () => { const c = await caller(); Accounts.throttle(`vao:${c.ip}`, 30, 15); return Accounts.signIn(getDb(), { phone: str(d, "phone"), password: secret(d, "password"), device: c.device }); });
+export const signIn = async (_: Result, d: FormData) => enter(async () => { const c = await caller(); Accounts.throttle(`vao:${c.ip}`, 30, 15); return Accounts.signIn(getDb(), { phone: str(d, "phone"), password: secret(d, "password"), device: c.device }); }, d, true);
 export const signUp = async (_: Result, d: FormData) => enter(async () => {
   const c = await caller(); Accounts.throttle(`dang-ky:${c.ip}`, 10, 60); same(d);
-  return Accounts.registerHousehold(getDb(), { phone: str(d, "phone"), password: secret(d, "password"), name: str(d, "name"), size: num(d, "size"), district: str(d, "district"), address: str(d, "address"), consent: d.get("consent") === "on", messages: d.get("messages") === "on", device: c.device });
-});
+  const made = await Accounts.registerHousehold(getDb(), { phone: str(d, "phone"), password: secret(d, "password"), name: str(d, "name"), size: num(d, "size"), district: str(d, "district"), address: str(d, "address"), consent: d.get("consent") === "on", messages: d.get("messages") === "on", device: c.device });
+  // Ảnh cổng nhà không bắt buộc: ảnh hỏng thì vẫn có tài khoản, khách thêm lại sau ở Nhà mình.
+  if (str(d, "gate")) try { await Shop.saveGate(getDb(), made.user, str(d, "gate")); } catch (e) { if (!(e instanceof AppError)) throw e; }
+  return made;
+}, d, true);
 export const firstSetup = async (_: Result, d: FormData) => enter(async () => {
   const c = await caller(); Accounts.throttle("thiet-lap", 10, 15); same(d);
   return Accounts.setup(getDb(), { code: str(d, "code"), name: str(d, "name"), phone: str(d, "phone"), password: secret(d, "password"), sample: d.get("sample") === "on", device: c.device });
@@ -123,7 +132,7 @@ export async function dropPush(endpoint: string) { return run(async (u) => { awa
 export const createBatch = async (_: Result, d: FormData) => run(async (u) => {
   await Farm.createBatch(getDb(), u, { cropId: str(d, "crop"), plotId: str(d, "plot"), sownOn: str(d, "sown") || undefined, areaM2: opt(d, "area"), expectedKg: opt(d, "kg"), variety: str(d, "variety"), guessOn: str(d, "guess") || null });
   return "Đã ghi lứa mới.";
-}, "/nong-ho");
+}, "/nong-ho/mua-vu");
 export const addLog = async (_: Result, d: FormData) => run(async (u) => {
   const kind = str(d, "kind") as LogKind;
   await Farm.addLog(getDb(), u, { batchId: str(d, "batch"), kind, on: str(d, "on") || undefined, pesticide: str(d, "pesticide"), quarantineDays: opt(d, "quarantine") ?? null, kg: opt(d, "kg") ?? null, note: str(d, "note"), photo: str(d, "photo") || null, source: str(d, "source") === "voice" ? "voice" : "tap", clientKey: str(d, "client_key") || null });
@@ -171,11 +180,39 @@ export async function draftVoice(text: string) {
 }
 
 // ----- Gia đình -----
-export const placeOrder = async (_: Result, d: FormData) => run(async (u) => {
-  const items = [...d.keys()].filter((k) => k.startsWith("kg:")).map((k) => ({ cropId: k.slice(3), kg: num(d, k) }));
-  await Market.placeOrder(getDb(), u, { roundId: str(d, "round"), items, dishIds: d.getAll("dish").map(String), suggestedDishIds: d.getAll("suggested").map(String) });
-  return "Đã giữ chỗ.";
-}, "/cho/don");
+/** Thanh toán giỏ: ô "kg|đợt|rau". Xong thì mở thẳng đơn để chuyển tiền. */
+export async function checkout(_: Result, d: FormData): Promise<Result & { done?: string }> {
+  let ids: string[] = [];
+  const r = await run(async (u) => {
+    const by = new Map<string, { cropId: string; kg: number }[]>();
+    for (const k of d.keys()) { const [tag, round, crop] = k.split("|"); if (tag === "kg" && round && crop) by.set(round, [...(by.get(round) ?? []), { cropId: crop, kg: num(d, k) }]); }
+    const db = getDb(), label = str(d, "ship"), note = str(d, "note"), ship = await Shop.chosenAddress(db, u, label, note);
+    ids = await Market.placeOrders(db, u, [...by].map(([roundId, items], i) => ({ roundId, items, ship, shipNote: note.slice(0, 200) || null, ...(i === 0 ? { dishIds: d.getAll("dish").map(String), suggestedDishIds: d.getAll("suggested").map(String) } : {}) })));
+    return "Đã giữ chỗ.";
+  });
+  return r.ok ? { ...r, done: ids.length === 1 ? `/cho/don/${ids[0]}?moi=1` : "/cho/don?moi=1" } : r;
+}
+export async function toggleFavorite(cropId: string): Promise<{ on: boolean } | { error: string }> { const u = await currentUser(); if (u?.role !== "household") return { error: "Đăng nhập để lưu rau yêu thích." }; try { const on = await Shop.toggleFavorite(getDb(), u, String(cropId)); revalidatePath("/cho", "layout"); return { on }; } catch (e) { return { error: e instanceof AppError ? e.message : "Chưa lưu được." }; } }
+const shipOf = (d: FormData) => ({ label: str(d, "label"), name: str(d, "name"), phone: str(d, "phone"), address: str(d, "address"), district: str(d, "district") });
+export const addAddress = async (_: Result, d: FormData) => run(async (u) => { await Shop.addAddress(getDb(), u, shipOf(d)); return "Đã lưu địa chỉ."; });
+export const dropAddress = async (_: Result, d: FormData) => run(async (u) => { await Shop.dropAddress(getDb(), u, str(d, "label")); return "Đã bỏ địa chỉ."; });
+export const saveGate = async (_: Result, d: FormData) => run(async (u) => { await Shop.saveGate(getDb(), u, str(d, "photo")); return str(d, "photo") ? "Đã lưu ảnh cổng nhà." : "Đã gỡ ảnh."; });
+export const askQuestion = async (_: Result, d: FormData) => run(async (u) => { await Shop.askQuestion(getDb(), u, str(d, "crop"), str(d, "body")); return "Đã gửi. Có trả lời, chợ báo bạn ngay."; });
+export const answerQuestion = async (_: Result, d: FormData) => run(async (u) => { const hide = str(d, "hide") === "1"; await Shop.answerQuestion(getDb(), u, str(d, "id"), str(d, "answer"), hide); return hide ? "Đã ẩn câu hỏi." : "Đã trả lời khách."; });
+
+// ----- Máy đọc ảnh, bản tin, việc máy làm thay -----
+export async function readPhoto(kind: string, dataUrl: string): Promise<Reading | { error: string }> {
+  try { return await readPhotoService(getDb(), { user: await currentUser(), ip: (await caller()).ip }, kind as Reading["kind"], String(dataUrl)); }
+  catch (e) { if (!(e instanceof AppError)) console.error("[ĐỌC ẢNH]", (e as Error).message); return { error: e instanceof AppError ? e.message : "Máy chưa đọc được ảnh này. Bạn gõ tay giúp nhé." }; }
+}
+export const addPrice = async (_: Result, d: FormData) => run(async (u) => { await Bulletin.addPrice(getDb(), u, { cropId: str(d, "crop"), price: num(d, "price"), place: str(d, "place"), on: str(d, "on") }); return "Đã ghi giá. Cảm ơn bạn đã báo cho mọi người."; });
+export const refreshNews = async () => run(async (u) => { requireRole(u, "coordinator"); const r = await Bulletin.refreshNews(getDb(), true); return `Thêm ${r.added} tin.${r.bad.length ? ` Chưa mở được: ${r.bad.join("; ")}.` : ""}`; });
+export const saveNews = async (_: Result, d: FormData) => run(async (u) => { await Settings.saveNews(getDb(), u, String(d.get("news") ?? "")); return "Đã lưu nguồn tin."; });
+export const saveAutoDeliver = async (_: Result, d: FormData) => run(async (u) => { const on = d.get("on") === "on"; await Settings.saveAutoDeliver(getDb(), u, on); return on ? "Máy sẽ tự bắt đầu giao khi rau gom đủ." : "Đã tắt."; });
+export const reportHarvest = async (_: Result, d: FormData) => run(async (u) => { const v = await Auto.reportHarvest(getDb(), u, { roundId: str(d, "round"), batchId: str(d, "batch"), kg: num(d, "kg") }); return v === "du" ? "Đã báo. Cả HTX đã đủ kg." : "Đã báo cho HTX."; });
+export const saveAuto = async (_: Result, d: FormData) => run(async (u) => { await Auto.saveAuto(getDb(), u, { start: d.get("start") === "on", finish: d.get("finish") === "on", keep: d.get("keep") === "on" }); return "Đã lưu."; });
+export const approveMany = async (_: Result, d: FormData) => run(async (u) => { const r = await Plan.approveMany(getDb(), u, d.getAll("id").map(String)); if (!r.ok) fail(r.stuck[0] ?? "Không còn dòng nào chờ duyệt."); return `Đã duyệt ${r.ok} luống, lứa mới đã vào sổ của từng hộ.${r.stuck.length ? ` ${r.stuck.length} luống chưa được: ${[...new Set(r.stuck)].join(" ")}` : ""}`; });
+export const saveCoopPhoto = async (_: Result, d: FormData) => run(async (u) => { await Admin.saveCoopPhoto(getDb(), u, str(d, "id"), str(d, "photo")); return str(d, "photo") ? "Đã đưa ảnh vườn lên trang bán." : "Đã gỡ ảnh."; });
 export const cancelOrder = async (_: Result, d: FormData) => run(async (u) => { await Market.cancelOrder(getDb(), u, str(d, "id")); return "Đã hủy đơn, rau trả lại chợ."; });
 export const chooseIssue = async (_: Result, d: FormData) => run(async (u) => {
   const r = await resolveIssue(getDb(), u, str(d, "id"), str(d, "choice") as IssueChoice);
@@ -188,7 +225,7 @@ export const saveHousehold = async (_: Result, d: FormData) => run(async (u) => 
   await Market.saveHousehold(getDb(), u, { name: str(d, "name"), phone: str(d, "phone"), address: str(d, "address"), district: str(d, "district"), delivery_note: str(d, "note"), size: num(d, "size"), meals_per_week: num(d, "meals"), tastes: d.getAll("taste").map(String), avoid: [...d.getAll("avoid").map(String), ...str(d, "avoidMore").split(/[,;\n]/)], accepts_messages: d.get("messages") === "on" }); return "Đã lưu.";
 });
 export const saveEmail = async (_: Result, d: FormData) => run(async (u) => { Accounts.throttle(`email:${u.id}`, 10, 60); return Mail.saveEmail(getDb(), u, { email: str(d, "email"), marketing: d.get("marketing") === "on" }); });
-export const addReview = async (_: Result, d: FormData) => run(async (u) => { await Market.addReview(getDb(), u, { orderId: str(d, "id"), rating: num(d, "rating"), comment: str(d, "comment") }); return "Cảm ơn bạn đã đánh giá."; });
+export const addReview = async (_: Result, d: FormData) => run(async (u) => { await Market.addReview(getDb(), u, { orderId: str(d, "id"), rating: num(d, "rating"), comment: str(d, "comment"), photo: str(d, "photo") }); return "Cảm ơn bạn đã đánh giá."; });
 export const receiveOrder = async (_: Result, d: FormData) => run(async (u) => { await Rounds.receiveOrder(getDb(), u, str(d, "id")); return "Đã xác nhận nhận rau."; });
 
 // ----- Điều phối -----
@@ -225,7 +262,7 @@ export const testAi = async () => run(async (u) => {
 export async function sendApplication(_: Result, d: FormData): Promise<Result> {
   try {
     const c = await caller(); Accounts.throttle(`htx:${c.ip}`, 5, 60);
-    await applyCoop(getDb(), { name: str(d, "name"), area: str(d, "area"), certificate: str(d, "certificate"), contact: str(d, "contact"), phone: str(d, "phone"), farmers: num(d, "farmers"), crops: str(d, "crops"), note: str(d, "note"), consent: d.get("consent") === "on" });
+    await applyCoop(getDb(), { name: str(d, "name"), area: str(d, "area"), certificate: str(d, "certificate"), contact: str(d, "contact"), phone: str(d, "phone"), farmers: num(d, "farmers"), crops: str(d, "crops"), note: str(d, "note"), consent: d.get("consent") === "on", photos: (Object.keys(APPLY_PHOTOS) as (keyof typeof APPLY_PHOTOS)[]).flatMap((k) => (str(d, `anh:${k}`) ? [{ label: APPLY_PHOTOS[k], data: str(d, `anh:${k}`) }] : [])) });
     revalidatePath("/", "layout"); return { ok: "Chợ đã nhận đăng ký. Điều phối sẽ gọi lại cho bạn." };
   } catch (e) { if (e instanceof AppError) return { error: e.message }; console.error(e); return { error: "Có lỗi, bạn thử lại giúp nhé." }; }
 }

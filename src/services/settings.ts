@@ -1,6 +1,6 @@
 /** Cài đặt điều phối sửa được ngay trên web. Chưa sửa thì lấy số giả định. */
 import { randomBytes } from "node:crypto";
-import { GIA_DINH } from "@/config/gia-dinh";
+import { GIA_DINH, NGUON_TIN } from "@/config/gia-dinh";
 import type { Database, Reader, Writer } from "@/data/db";
 import type { User } from "@/data/types";
 import { tien } from "@/domain/dates";
@@ -14,10 +14,10 @@ export interface Marketing { flows: Record<FlowId, FlowMode>; perDay: number; pe
 /** Thông tin người gửi, bắt buộc phải có trong email quảng cáo. */
 export interface MailInfo { senderName: string; address: string; replyTo: string; site: string }
 export interface Smtp { host: string; port: number; user: string; pass: string; from: string }
-export interface Settings { bank: { bin: string; account: string; name: string } | null; hotline: string; deliveryHours: string; maxUnpaidKg: number; feePercent: number; autoRound: AutoRound; marketing: Marketing; mail: MailInfo }
+export interface Settings { bank: { bin: string; account: string; name: string } | null; hotline: string; deliveryHours: string; maxUnpaidKg: number; feePercent: number; autoRound: AutoRound; /** Tới ngày giao, mọi HTX gom xong thì tự chuyển đơn sang "Đang giao". */ autoDeliver: boolean; /** Nguồn tin báo (RSS) cho bản tin nhà nông. */ news: { name: string; url: string }[]; marketing: Marketing; mail: MailInfo }
 export interface Secrets { smtp?: Smtp | null; /** Khóa ký các đường dẫn trong email. */ linkKey?: string; bankKey: string; vapid: { publicKey: string; privateKey: string } | null; setupCode: string }
 
-const DEFAULTS: Settings = { bank: null, hotline: "", deliveryHours: "", maxUnpaidKg: GIA_DINH.maxUnpaidKg, feePercent: GIA_DINH.platformFeePercent, autoRound: { on: false, harvestWeekday: 6, deliverAfterDays: 0, openDaysBefore: 6, lockHour: 18 },
+const DEFAULTS: Settings = { bank: null, hotline: "", deliveryHours: "", maxUnpaidKg: GIA_DINH.maxUnpaidKg, feePercent: GIA_DINH.platformFeePercent, autoRound: { on: false, harvestWeekday: 6, deliverAfterDays: 0, openDaysBefore: 6, lockHour: 18 }, autoDeliver: false, news: NGUON_TIN,
   marketing: { flows: { welcome: "auto", dishes: "auto", rescue: "draft", winback: "draft", plan: "auto", after: "auto" }, perDay: GIA_DINH.marketingPerDay, perWeek: GIA_DINH.marketingPerWeek, emailsPerDay: GIA_DINH.emailsPerDay }, mail: { senderName: "Chợ Luống", address: "", replyTo: "", site: "" } };
 export async function getSettings(r: Reader): Promise<Settings> {
   const v = (await r.get("settings", "chung"))?.value as Partial<Settings> | undefined, s = { ...DEFAULTS, ...v }, e = process.env;
@@ -75,5 +75,11 @@ export async function saveMarketing(db: Database, user: User, i: Marketing) {
   if (!whole(i.perDay, 1, 3) || !whole(i.perWeek, 1, 7)) fail("Mỗi nhà nhận 1 tới 3 tin mời mua một ngày, 1 tới 7 tin một tuần.");
   if (!whole(i.emailsPerDay, 0, 5000)) fail("Số email mỗi ngày từ 0 tới 5000.");
   return patchSettings(db, user, { marketing: i }, `Tin tự động: ${Object.entries(i.flows).map(([k, m]) => `${k}=${m}`).join(", ")}; mỗi nhà ${i.perDay} tin một ngày, ${i.perWeek} tin một tuần`);
+}
+export const saveAutoDeliver = (db: Database, user: User, on: boolean) => patchSettings(db, user, { autoDeliver: on }, on ? "Bật tự bắt đầu giao" : "Tắt tự bắt đầu giao");
+export async function saveNews(db: Database, user: User, raw: string) {
+  const news = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => { const [name, url] = l.split("|").map((x) => x.trim()); if (!name || !/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[^\s]*)?$/i.test(url ?? "")) fail(`Dòng "${l.slice(0, 40)}" chưa đúng. Ghi: Tên báo | https://địa-chỉ-rss`); return { name: name.slice(0, 60), url: url.slice(0, 300) }; });
+  if (news.length > 12) fail("Tối đa 12 nguồn.");
+  return patchSettings(db, user, { news }, news.length ? `Nguồn tin: ${news.map((n) => n.name).join(", ")}` : "Bỏ hết nguồn tin");
 }
 export const money = tien;

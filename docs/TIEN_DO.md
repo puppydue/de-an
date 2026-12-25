@@ -13,6 +13,7 @@ Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
 | 7. Tự động, phân quyền, số liệu | Địa chỉ có khóa, phân quyền, CSV, hướng dẫn | Xong. **Chưa đưa lên mạng thật** |
 | 8. Vận hành thật (thêm theo yêu cầu) | Từ web trống đi hết một vòng, không cần lệnh nào | Xong trên máy |
 | 9. Mời mua, email, đủ mục của bản chốt | Từng mục có trong `DOI_CHIEU_DE_TAI.md` | Xong trên máy. **Chưa gửi email thật** |
+| 10. Mua sắm, bản tin, bảng tổng hợp, máy làm thay | Theo góp ý ngày 25/12/2026 | Xong trên máy |
 
 ## Giai đoạn 8 có gì
 
@@ -39,13 +40,25 @@ Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
 - [x] Rau mau hỏng xếp trước trong phiếu hái và danh sách giao
 - [x] Kho 34 món
 
+## Giai đoạn 10 có gì
+
+- [x] Mua sắm: giỏ trượt, giỏ khi chưa đăng nhập, thanh toán, sổ địa chỉ, rau yêu thích, tìm và lọc đơn, theo dõi từng bước
+- [x] Trang chi tiết rau: đường lớn của lứa rau, sổ phun thuốc, đánh giá, hỏi HTX, chọn món theo bộ lọc
+- [x] Đăng ký theo bước, tải ảnh giấy tờ, máy đọc và điền giúp
+- [x] Bản tin nhà nông: thời tiết, đất, nên gieo gì, giá ngoài chợ, tin báo
+- [x] Bảng tổng hợp cho nông hộ, HTX, điều phối
+- [x] Máy làm thay: mở phiếu, chốt phiếu khi đủ kg, bắt đầu giao
+- [x] Máy soát hồ sơ HTX, duyệt gieo một lượt
+
 ## Đã kiểm tra
 
-- 262 kiểm thử đạt, trên bản xem thử và PostgreSQL trong ứng dụng. Phần nghiệp vụ chạy lại trên PostgreSQL 16 cài riêng: 79 đạt.
+- 304 lượt kiểm thử đạt, trên bản xem thử và PostgreSQL trong ứng dụng. Phần nghiệp vụ chạy lại trên PostgreSQL 16 cài riêng: 91 đạt.
+- Tin báo: đã lấy thật từ Báo Đà Nẵng ngày 25/12/2026, hai kênh, mỗi kênh 30 tin, lọc giữ tin hợp với trồng rau.
+- Đọc ảnh: thử với ảnh giấy và nhãn thuốc **tự vẽ**, điền đúng. Chưa thử ảnh chụp thật.
 - Email: gửi qua một máy chủ thư chạy ngay trên máy, từ đăng ký, xác nhận, nhận thư, tới ngừng nhận.
 - AI: gọi tới một máy chủ AI giả, trả lời tốt và bảy kiểu hỏng (quá tải, sai khóa, từ chối, treo, sai khuôn…). Lần nào hỏng web cũng dùng câu mẫu.
 - Thời tiết: đã lấy thật từ Open-Meteo ngày 25/12/2026, có nhiệt độ các ngày qua và 7 ngày tới ở Đà Nẵng.
-- Giao diện: 55 trang trên điện thoại và máy tính ở bản xem thử: không tràn, không ảnh hỏng, không lỗi tương phản.
+- Giao diện: các trang trên điện thoại và máy tính ở bản xem thử: không tràn, không ảnh hỏng, không lỗi tương phản.
 - Trình duyệt thật, bản xem thử: đủ 10 bước.
 - Trình duyệt thật, bản chạy thật: từ web trống, thiết lập, ghi sổ lúc mất mạng, đặt, báo tiền giả lập, khóa, tắt mở lại, hái, giao, góp ý, hoàn tiền, trả HTX, quên mật khẩu, xóa tài khoản, nạp lại sao lưu. Không có lỗi trình duyệt, không tràn ngang trên điện thoại.
 - Tắt ngang chương trình rồi mở lại: dữ liệu còn nguyên.
@@ -54,6 +67,7 @@ Cập nhật: 25/12/2026. Phiên sau đọc file này trước.
 
 - Tệp `.bat` trên máy Windows thật; đóng gói Docker; Vercel, Supabase, máy chủ thuê.
 - Chuyển khoản thật, SePay thật (mới gửi tin giả lập đúng khuôn).
+- Đọc chữ từ ảnh chụp thật bằng điện thoại (giấy nhăn, bóng đèn, chữ mờ).
 - AI thật: chất lượng, giá, tốc độ.
 - Email thật qua Gmail: có vào Thư rác không, có bị giới hạn không.
 - n8n thật: mẫu trong `docs/n8n` chưa nhập thử.

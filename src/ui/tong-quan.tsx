@@ -1,0 +1,35 @@
+/** Mảnh ghép của các trang tổng quan: ô số, danh sách việc, lịch lứa rau. */
+import { ArrowRight, CheckCheck, CircleAlert, Clock, Cog, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { addDays, diffDays, gioNgay, ngay, soKg } from "@/domain/dates";
+import { URGENCY, type Task } from "@/domain/tasks";
+import { CropPhoto } from "./photo";
+
+export const OSo = ({ label, value, note, href, Icon, tone }: { label: string; value: ReactNode; note?: ReactNode; href?: string; Icon: LucideIcon; tone?: "ot" | "nghe" }) => {
+  const body = <><span className={`grid size-10 shrink-0 place-items-center rounded-xl ${tone === "ot" ? "bg-[#fbe6e4] text-[#8f1c15]" : tone === "nghe" ? "bg-[#fcf0d3] text-[#674600]" : "bg-non text-la"}`}><Icon className="size-5" aria-hidden="true" /></span><span className="mt-3 block text-[15px] text-mo">{label}</span><b className="so-lon mt-0.5 block text-[1.65rem] leading-tight">{value}</b>{note && <span className="phu mt-0.5 block text-sm leading-snug">{note}</span>}</>;
+  return href ? <Link href={href} className="the-so o-so block">{body}</Link> : <div className="the-so">{body}</div>;
+};
+export const HangSo = ({ children }: { children: ReactNode }) => <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">{children}</div>;
+const MUC = [{ I: CircleAlert, c: "chip-ot" }, { I: Clock, c: "chip-nghe" }, { I: Clock, c: "chip-xam" }];
+/** Việc cần làm, gấp xếp trước. Hết việc thì nói rõ là hết. */
+export function ViecCanLam({ tasks, max = 6, empty = "Không có việc nào đang chờ bạn." }: { tasks: Task[]; max?: number; empty?: string }) {
+  const row = (t: Task) => { const m = MUC[t.urgency]; return <li key={t.key}><Link href={t.href} className="viec group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 rounded-xl px-3 py-3.5 sm:grid-cols-[6.4rem_1fr_auto]"><span className={`chip ${m.c} gap-1.5 justify-self-start max-sm:col-span-2`}><m.I className="size-3.5" aria-hidden="true" />{URGENCY[t.urgency]}</span><span><b className="block leading-snug font-semibold">{t.title}</b><span className="phu block text-[15px] leading-snug">{t.body}</span></span><span className="mui-ten flex items-center gap-1.5 font-semibold text-la"><span className="max-sm:sr-only">{t.action}</span><ArrowRight className="size-5" aria-hidden="true" /></span></Link></li>; };
+  return <section className="the-so" aria-labelledby="viec"><h2 id="viec" className="text-[1.3rem]">Việc cần làm{tasks.length > 0 && <span className="ml-2 align-middle text-base font-semibold text-mo">{tasks.length}</span>}</h2>{tasks.length ? <><ul className="-mx-3 mt-2 divide-y divide-vien">{tasks.slice(0, max).map(row)}</ul>{tasks.length > max && <details><summary className="lien-nho">Xem thêm {tasks.length - max} việc</summary><ul className="-mx-3 divide-y divide-vien">{tasks.slice(max).map(row)}</ul></details>}</> : <p className="mt-3 flex items-center gap-3 rounded-xl bg-non px-4 py-4 font-medium text-la-dam"><CheckCheck className="size-6 shrink-0" aria-hidden="true" />{empty}</p>}</section>;
+}
+
+export interface Luong { id: string; cropId: string; crop: string; photo: string | null; plot: string; area: number; kg: number; sownOn: string; from: string; to: string; quarantine: string | null }
+export const trangThai = (b: Pick<Luong, "from" | "to" | "quarantine" | "sownOn">, today: string): [string, string] => (b.sownOn > today ? [`Gieo ${ngay(b.sownOn)}`, "chip-xam"] : b.quarantine && b.quarantine > today ? [`Cách ly tới ${ngay(b.quarantine)}`, "chip-ot"] : b.to < today ? ["Quá lứa", "chip-ot"] : b.from <= today ? ["Hái được", ""] : [`Còn ${diffDays(b.from, today)} ngày`, "chip-xam"]);
+/** Lịch các lứa trên một dải thời gian: nhìn một lần là biết lứa nào hái trước. */
+export function LichLua({ beds, today, href, days = 35 }: { beds: Luong[]; today: string; href: string; days?: number }) {
+  const start = addDays(today, -7), total = days + 7, x = (d: string) => Math.max(0, Math.min(100, (diffDays(d, start) / total) * 100)), marks = Array.from({ length: Math.ceil(total / 7) }, (_, i) => addDays(start, i * 7));
+  return (
+    <div className="lich"><div className="lich-dong lich-dau" aria-hidden="true"><span /><span className="relative h-6">{marks.map((m) => <span key={m} className="absolute text-xs text-mo tabular-nums" style={{ left: `${x(m)}%` }}>{ngay(m)}</span>)}</span></div>
+      <ul className="relative">{[...beds].sort((a, b) => a.from.localeCompare(b.from)).map((b) => { const [t, c] = trangThai(b, today), safe = b.quarantine && b.quarantine > b.from ? (b.quarantine > b.to ? b.to : b.quarantine) : b.from; return (
+        <li key={b.id}><Link href={`${href}/${b.id}`} className="lich-dong viec rounded-xl"><span className="flex items-center gap-3"><CropPhoto id={b.cropId} photo={b.photo} className="size-11" /><span className="leading-tight"><b className="block font-semibold">{b.crop}</b><span className="phu text-sm">{b.plot}, {soKg(b.kg)}</span></span></span>
+          <span className="relative block h-9" role="img" aria-label={`Hái từ ${ngay(b.from)} đến ${ngay(b.to)}`}><i className="absolute inset-y-3.5 rounded-full bg-[#cfe0bf]" style={{ left: `${x(b.sownOn)}%`, right: `${100 - x(b.from)}%` }} />{safe > b.from && <i className="cach-ly absolute inset-y-1.5 rounded-l-md" style={{ left: `${x(b.from)}%`, right: `${100 - x(safe)}%` }} />}<i className="thanh-moc absolute inset-y-1.5 rounded-md bg-la" style={{ left: `${x(safe)}%`, width: `${Math.max(1.6, x(addDays(b.to, 1)) - x(safe))}%` }} /><i className="absolute inset-y-0 w-0.5 bg-[#c77d0a]" style={{ left: `${x(today)}%` }} /></span><span className={`chip ${c} lich-nhan justify-self-start`}>{t}</span></Link></li>); })}</ul>
+      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-mo"><li className="flex items-center gap-2"><i className="h-1.5 w-5 rounded-full bg-[#cfe0bf]" />Đang lớn</li><li className="flex items-center gap-2"><i className="h-4 w-5 rounded bg-la" />Khoảng hái</li><li className="flex items-center gap-2"><i className="cach-ly h-4 w-5 rounded" />Còn cách ly</li><li className="flex items-center gap-2"><i className="h-4 w-0.5 bg-[#c77d0a]" />Hôm nay</li></ul></div>
+  );
+}
+/** Những gì máy đã làm thay, để người dùng thấy và kiểm tra lại được. */
+export const MayDaLam = ({ rows, more }: { rows: { id: string; at: string; action: string; reason: string }[]; more?: { href: string; label: string } }) => <section className="the-so"><h2 className="flex items-center gap-2 text-[1.3rem]"><Cog className="banh-rang size-6 text-la" aria-hidden="true" />Máy đã làm thay bạn</h2>{rows.length ? <ol className="nhat-ky-may mt-3">{rows.map((a) => <li key={a.id}><b className="block font-semibold">{a.action}</b><span className="phu block text-[15px]">{a.reason}</span><span className="phu text-sm">{gioNgay(a.at)}</span></li>)}</ol> : <p className="phu mt-2">Bảy ngày qua chưa có việc tự động nào.</p>}{more && <Link href={more.href} className="lien-nho mt-1">{more.label}</Link>}</section>;

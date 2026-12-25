@@ -63,6 +63,18 @@ export const GIA_DINH = {
 
   // ----- Thời tiết: ngưỡng cảnh báo -----
   heavyRainMm: 50, coldTmin: 17, hotTmax: 36,
+  /** Nhắc ra vườn: ẩm từ 85%, nắng từ 33 độ mà mưa dưới 5 mm, gió từ 40 km/giờ. */
+  dampHumidity: 85, dryTmax: 33, dryRainMm: 5, strongWindKmh: 40,
+
+  // ----- Bản tin nhà nông -----
+  /** Giữ tin báo bấy nhiêu ngày. */
+  newsDays: 21,
+  /** Lấy tin và thời tiết mới sau bấy nhiêu phút. */
+  newsEveryMinutes: 180, weatherEveryMinutes: 60,
+  /** Người chưa đăng nhập được nhờ máy đọc ảnh bấy nhiêu lần mỗi giờ. */
+  guestReadsPerHour: 12,
+  /** Nông hộ chưa ghi sổ một lứa quá bấy nhiêu ngày thì nhắc. */
+  quietDays: 6,
 
   // ----- Sổ cũ -----
   /** Cần ít nhất bấy nhiêu lứa cũ mới đề xuất chỉnh số ngày; giữ lại phần này để kiểm tra. */
@@ -71,3 +83,15 @@ export const GIA_DINH = {
   // ----- Mục tiêu trong "Chốt đề tài", mục 13. Chỉnh sau khảo sát tháng 1. -----
   targets: { onTime: 0.8, forecast: 0.7, suggested: 0.3, reorder: 0.4 },
 } as const;
+
+/** Khoảng nhiệt trung bình ngày mỗi loại rau ưa (độ C). Giả định, chờ HTX xác nhận. Loại chưa có trong bảng thì tính từ nhiệt nền. */
+export const WARM: Record<string, readonly [number, number]> = { "cai-ngot": [15, 27], "mong-toi": [22, 34], "rau-den": [23, 34], "rau-muong": [21, 35] };
+export const warmOf = (c: { id: string; base_temp: number }): readonly [number, number] => WARM[c.id] ?? [c.base_temp + 8, c.base_temp + 22];
+/** Đất hai vùng rau: lời tả chung, chưa phải kết quả đo. Có phiếu phân tích đất thì sửa ở đây. */
+export const DAT = { ph: [5.5, 6.8] as const, note: "Rau ăn lá thường hợp đất tơi xốp, thoát nước, pH khoảng 5,5 tới 6,8 (số tham khảo chung, giả định). Muốn biết đất nhà mình, hãy gửi mẫu đi phân tích." };
+/** Nguồn tin báo mặc định. Điều phối đổi được trong Cài đặt; nguồn nào không mở được thì bản tin bỏ qua nguồn đó. */
+// Đã thử ngày 25/12/2026: hai kênh này mở được và có tin mới trong ngày.
+export const NGUON_TIN: { name: string; url: string }[] = [
+  { name: "Báo Đà Nẵng, nông nghiệp", url: "https://baodanang.vn/rss/nong-nghiep-nong-thon/nong-nghiep" },
+  { name: "Báo Đà Nẵng, nông thôn", url: "https://baodanang.vn/rss/nong-nghiep-nong-thon" },
+];

@@ -28,3 +28,8 @@ Cột cuối để trống cho sinh viên tự điền sau khi tự kiểm tra.
 | 25/12/2026 | Viết `HUONG_DAN_SU_DUNG.md`, `CONG_NGHE_VA_PHUONG_PHAP.md`, mục lục `docs/README.md` | |
 | 25/12/2026 | Làm lại hình thức website: chuyển động, tem rau, kéo thử một lứa, bảng mùa gieo | |
 | 25/12/2026 | Soạn 34 công thức nấu (giả định, chưa ai nấu thử), viết chế độ nấu từng bước | |
+| 25/12/2026 | Làm lại phần mua sắm: giỏ, thanh toán, chi tiết rau, sổ địa chỉ, theo dõi đơn | |
+| 25/12/2026 | Làm form đăng ký có tải ảnh, máy đọc chữ điền giúp (thử bằng ảnh tự vẽ) | |
+| 25/12/2026 | Làm bản tin nhà nông; tìm và thử nguồn tin Báo Đà Nẵng | |
+| 25/12/2026 | Làm bảng tổng hợp cho ba vai, phần máy làm thay, soát hồ sơ HTX | |
+| 25/12/2026 | Đọc báo cáo AgriShop lần hai, lấy thêm 6 ý tưởng, ghi rõ phần không lấy | |

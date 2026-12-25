@@ -1,9 +1,9 @@
 /* Service worker: mở được trang ghi sổ khi mất mạng, và nhận thông báo đẩy. */
-const TINH = "tinh-v1", TRANG = "trang-v1", MAT_MANG = "/mat-mang.html";
+const TINH = "tinh-v1", TRANG = "trang-v2", MAT_MANG = "/mat-mang.html";
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(TINH).then((c) => c.add(MAT_MANG)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== TINH && k !== TRANG).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 /* Chỉ cất trang ghi sổ của nông hộ. Trang của khách, tiền bạc không bao giờ cất. */
-const catDuoc = (p) => p === "/nong-ho" || p.startsWith("/nong-ho/lua/");
+const catDuoc = (p) => p === "/nong-ho/mua-vu" || p.startsWith("/nong-ho/lua/");
 self.addEventListener("message", (e) => { if (e.data && e.data.keep && catDuoc(e.data.keep)) e.waitUntil(caches.open(TRANG).then((c) => fetch(e.data.keep).then((r) => (r.ok && !r.redirected ? c.put(e.data.keep, r) : undefined))).catch(() => undefined)); });
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);

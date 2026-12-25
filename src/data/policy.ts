@@ -14,8 +14,10 @@ export function canSee<T extends TableName>(user: User, table: T, row: Tables[T]
     case "users": return r.id === user.id;
     case "farmers":
       return role === "manager" ? r.cooperative_id === user.cooperative_id : role === "farmer" && r.id === user.farmer_id;
-    case "plots": case "crop_batches": case "farm_logs": case "finance_entries": case "allocations": case "sowing_plans":
+    case "plots": case "crop_batches": case "farm_logs": case "finance_entries": case "allocations": case "sowing_plans": case "harvest_reports":
       return role === "manager" ? r.cooperative_id === user.cooperative_id : role === "farmer" && r.farmer_id === user.farmer_id;
+    case "price_reports": case "news_items": return role === "manager" || role === "farmer";
+    case "questions": return role === "manager" ? r.status !== "hidden" : role === "household" && r.household_id === user.household_id;
     case "contacts": case "commitments": case "forecasts": case "coop_crops": case "old_harvests":
       return (role === "manager" || role === "farmer") && r.cooperative_id === user.cooperative_id;
     case "harvest_tickets": case "audit_logs": case "payouts":

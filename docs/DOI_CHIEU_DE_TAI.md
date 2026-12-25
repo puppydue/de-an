@@ -113,12 +113,19 @@ Nguồn: báo cáo thực tập cơ sở "Sổ tay Nông dân số cho quản l�
 
 | Ý tưởng | Lấy không | Đổi thế nào cho hợp |
 | --- | --- | --- |
-| Lấy thời tiết mỗi ngày | Có | Thêm 7 ngày tới, chỉ nêu ngày mưa lớn, nóng, lạnh để HTX xem lại ngày hái. Không khuyên bón, tưới |
+| Lấy thời tiết mỗi ngày | Có | Thêm 7 ngày tới, độ ẩm, gió, nhiệt và nước trong đất |
+| Từ thời tiết ra lời nhắc | Có, một phần | Chỉ nhắc ra xem luống. Ngưỡng nằm ở `gia-dinh.ts`, ghi rõ giả định |
+| Bảng tổng hợp cho nông dân | Có | Trang Hôm nay: việc cần làm, rau sắp hái, thu chi, thời tiết |
+| Đánh giá, hỏi đáp có người bán trả lời | Có | Chấm điểm theo đơn đã nhận. HTX hoặc điều phối trả lời câu hỏi |
+| Giỏ hàng cho khách chưa đăng nhập | Có | Giỏ giữ trên máy khách, đăng nhập thì gộp |
+| Theo dõi từng bước của đơn | Có | Mỗi bước có ngày giờ, lấy từ nhật ký |
+| Nhãn còn hàng, sắp hết | Có | Tính theo kg còn trên luống |
 | Luật trước, AI sau | Có | Luật lọc trước, AI viết nháp, luật kiểm lại lần nữa |
 | Ghi lại mọi thay đổi số lượng | Có | Thêm "vì sao"; cơ sở dữ liệu cấm sửa nhật ký |
 | Hủy đơn trả lại số lượng, lưu giá lúc đặt | Có | Trả về số kg của lứa đang trồng |
 | Tóm tắt định kỳ | Có | Mỗi sáng thứ hai, mỗi HTX nhận tóm tắt số của mình |
 | Bán theo tồn kho đã có | Không | Rau ở đây bán khi còn trên luống |
-| Hỏi AI tự do về kỹ thuật trồng | Không | Khó kiểm chứng, lệch trọng tâm |
+| Hỏi AI tự do về kỹ thuật trồng | Không | `CLAUDE.md` đã loại; khó kiểm chứng câu trả lời |
 | Luật "độ ẩm dưới 50% thì bón phân" | Không | Báo cáo không nêu nguồn |
-| Mã giảm giá, bình luận nhiều tầng | Không | Không giúp bán rau trước khi hái |
+| Trả tiền khi nhận hàng | Không | Rau hái theo đơn, khách bỏ đơn là mất rau |
+| Mã giảm giá, bình luận nhiều tầng | Không | `CLAUDE.md` đã loại mã giảm giá; bình luận nhiều tầng không giúp bán rau |

@@ -29,10 +29,10 @@ Hai tệp `.bat` chưa được chạy thử trên máy Windows. Lỗi thì ch�
 
 1. Cửa sổ lệnh in **mã thiết lập 6 số**. Gõ mã đó trên web, đặt tên, số điện thoại, mật khẩu, bấm **Bắt đầu**.
 2. Ô nạp dữ liệu mẫu: chạy thật thì **bỏ trống**. Lỡ nạp rồi thì rất khó tách dữ liệu giả ra.
-3. **Quản lý → Cài đặt**: khai tài khoản nhận tiền, số điện thoại của chợ.
-4. **Quản lý → Loại rau và giá**: thay số giả định bằng số thật.
-5. **Quản lý → Hợp tác xã, nông hộ, luống**: thêm HTX, nông hộ, luống.
-6. **Quản lý → Người dùng, mật khẩu**: tạo tài khoản quản lý HTX. Mật khẩu tạm **chỉ hiện một lần**, chép lại ngay.
+3. **Cài đặt**: khai tài khoản nhận tiền, số điện thoại của chợ.
+4. **Loại rau và giá**: thay số giả định bằng số thật.
+5. **Hợp tác xã, nông hộ, luống**: thêm HTX, nông hộ, luống.
+6. **Người dùng, mật khẩu**: tạo tài khoản quản lý HTX. Mật khẩu tạm **chỉ hiện một lần**, chép lại ngay.
 
 ![Trang chủ](anh-huong-dan/trang-chu.jpg)
 
@@ -40,7 +40,7 @@ Hai tệp `.bat` chưa được chạy thử trên máy Windows. Lỗi thì ch�
 
 ### Đăng ký
 
-Bấm **Đăng ký**, điền tên nhà, số điện thoại, khu vực, số người ăn, địa chỉ, mật khẩu. Ô đồng ý lưu thông tin để giao rau là bắt buộc. Ô nhận gợi ý món là **tùy bạn**; không chọn thì chỉ nhận tin về đơn của mình.
+Bấm **Đăng ký**. Có 3 bước: tài khoản, nơi nhận rau, bữa ăn. Chụp thêm ảnh cổng nhà nếu nhà khó tìm; người giao chỉ thấy ảnh khi đang giao đơn của bạn. Ô đồng ý lưu thông tin để giao rau là bắt buộc. Ô nhận gợi ý món là **tùy bạn**; không chọn thì chỉ nhận tin về đơn của mình.
 
 Muốn nhận thêm qua email: bấm biểu tượng người ở góc trên → **Email**, điền địa chỉ, rồi bấm xác nhận trong thư.
 
@@ -48,7 +48,11 @@ Muốn nhận thêm qua email: bấm biểu tượng người ở góc trên →
 
 <img src="anh-huong-dan/gia-dinh-cho.jpg" width="260" alt="Trang Chợ"> <img src="anh-huong-dan/gia-dinh-mon.jpg" width="260" alt="Trang Món">
 
-**Cách 1, chọn rau:** vào **Chợ** → bấm dấu **+** → **Đặt trước**.
+**Cách 1, chọn rau:** vào **Chợ** → bấm dấu **+** → mở **Giỏ** → **Thanh toán** → **Đặt trước**. Chưa đăng nhập vẫn bỏ giỏ được; đăng nhập xong giỏ còn nguyên.
+
+<img src="anh-huong-dan/gia-dinh-chi-tiet.jpg" width="260" alt="Trang chi tiết rau"> <img src="anh-huong-dan/gia-dinh-don.jpg" width="260" alt="Đơn của tôi">
+
+Bấm vào ảnh rau để xem rau gieo ngày nào, vườn nào, đã phun gì chưa, khách khác chấm ra sao, và hỏi HTX.
 
 **Cách 2, chọn món:** vào **Món** → đánh dấu món muốn nấu. Máy cộng ra số rau theo số người. Bạn sửa rồi đặt. Chợ chỉ bán rau, thịt cá bạn tự mua.
 
@@ -71,6 +75,9 @@ Vào **Đơn** → mở đơn → quét mã bằng ứng dụng ngân hàng. S�
 
 | Bạn muốn | Làm |
 | --- | --- |
+| Xem đơn cũ, tìm đơn | **Đơn**. Có ô tìm và nút lọc theo trạng thái. Mở đơn thấy từng bước và giờ |
+| Lưu nhiều nơi nhận | **Nhà mình → Sổ địa chỉ** |
+| Lưu rau hay mua | Bấm hình trái tim trên rau |
 | Hủy đơn | Mở đơn → **Hủy đơn**. Miễn phí trước giờ khóa |
 | Thiếu rau, cần chọn | Mở đơn → **Đổi sang** rau khác, **Dời sang đợt sau**, hoặc nhận lại tiền. Không chọn thì chợ hoàn tiền phần đó |
 | Báo đã nhận | Quét mã trên giỏ, bấm **Tôi đã nhận rau** |
@@ -84,18 +91,35 @@ Vào **Đơn** → mở đơn → quét mã bằng ứng dụng ngân hàng. S�
 
 Quản lý HTX tạo tài khoản cho bạn. Lần đầu vào phải đổi mật khẩu.
 
-<img src="anh-huong-dan/nong-ho-mua-vu.jpg" width="240" alt="Trang Mùa vụ"> <img src="anh-huong-dan/nong-ho-gieo.jpg" width="240" alt="Gieo lứa mới"> <img src="anh-huong-dan/nong-ho-noi.jpg" width="240" alt="Nói để ghi">
+<img src="anh-huong-dan/nong-ho-tong-quan.jpg" width="240" alt="Trang Hôm nay"> <img src="anh-huong-dan/nong-ho-mua-vu.jpg" width="240" alt="Trang Mùa vụ"> <img src="anh-huong-dan/nong-ho-gieo.jpg" width="240" alt="Gieo lứa mới"> <img src="anh-huong-dan/nong-ho-noi.jpg" width="240" alt="Nói để ghi">
+
+**Hôm nay** là trang đầu: việc cần làm, rau sắp hái, thu chi, thời tiết.
 
 | Việc | Cách làm |
 | --- | --- |
 | Gieo rau | **Gieo lứa mới** → chọn rau → **Lưu lứa mới**. Máy báo ngay ngày hái |
 | Tưới, bón, thu hoạch | Ở lứa đó bấm nút → **Lưu** |
-| Phun thuốc | Bấm **Phun thuốc**, ghi tên thuốc và **số ngày cách ly in trên bao bì** |
+| Phun thuốc | Bấm **Phun thuốc**, ghi tên thuốc và **số ngày cách ly in trên bao bì**. Hoặc chụp nhãn, máy đọc giúp; **nhớ so lại với nhãn** |
+| Chụp gói hạt | Ở **Gieo lứa mới**, chụp gói hạt, máy chọn loại rau và tên giống |
+| Báo đã hái | Ngày hái, trang **Hôm nay** có ô báo số kg cho HTX |
 | Ghi bằng giọng nói | **Nói để ghi** → **Bấm rồi nói** → xem bản nháp → **Đúng rồi, lưu vào sổ** |
 | Chụp ảnh | **Chụp, ghi chú** |
 | Ghi tiền | **Thu chi** → số tiền, mua hoặc bán gì, của lứa nào → **Lưu khoản này** |
 | Xem giá thấp nhất nên bán | **Thu chi**, dưới mỗi lứa |
 | Xem mẫu ghi đủ một vụ | **Xem một vụ mẫu đã ghi đủ** |
+
+### Bản tin nhà nông
+
+![Bản tin nhà nông](anh-huong-dan/nong-ho-ban-tin.jpg)
+
+| Mục | Lấy từ đâu |
+| --- | --- |
+| Thời tiết, nhiệt và nước trong đất | Open-Meteo, mỗi giờ một lần. Tính cho trung tâm Đà Nẵng |
+| Nên gieo gì | Lịch mùa, thời tiết 7 ngày, sức mua trên chợ, giá ngoài chợ |
+| Giá ngoài chợ | Người trong chợ tự ghi khi đi chợ. Bấm **Vừa đi chợ về? Ghi lại giá** |
+| Tin mới | Báo Đà Nẵng, 3 tiếng một lần. Bấm vào thì mở trang báo |
+
+Máy chỉ gợi ý. Gieo gì do bạn và HTX quyết.
 
 **Còn cách ly thì không ghi thu hoạch được.** Đó là luật để rau an toàn, không phải lỗi.
 
@@ -103,13 +127,27 @@ Quản lý HTX tạo tài khoản cho bạn. Lần đầu vào phải đổi m�
 
 ## 4. Quản lý HTX
 
-<img src="anh-huong-dan/htx-tong-quan.jpg" width="240" alt="Lứa rau"> <img src="anh-huong-dan/htx-phieu.jpg" width="240" alt="Phiếu hái"> <img src="anh-huong-dan/htx-gieo.jpg" width="240" alt="Kế hoạch gieo">
+![Tổng quan HTX](anh-huong-dan/htx-tong-quan.jpg)
+
+<img src="anh-huong-dan/htx-phieu.jpg" width="240" alt="Phiếu hái"> <img src="anh-huong-dan/htx-gieo.jpg" width="240" alt="Kế hoạch gieo">
 
 ### Khai lúc đầu
 
 1. **Nông hộ và luống**: thêm hộ, thêm luống, cấp đăng nhập.
 2. Cùng trang đó, **Thông tin HTX**: phần dự phòng, hao hụt, điểm gom rau.
 3. **Rau và sổ cũ**: rau để thêm được mấy ngày, phải giao trong mấy giờ.
+
+### Để máy làm bớt
+
+![Máy làm thay](anh-huong-dan/htx-may-lam-thay.jpg)
+
+Vào **Máy làm thay**, bật việc bạn muốn:
+
+- **Tự mở phiếu hái** vào sáng ngày hái.
+- **Tự chốt phiếu** khi mọi hộ báo đủ kg. Hụt dù 0,1 kg là máy để bạn xem.
+- **Rau dư để lại trên luống** nếu hết ngày bạn chưa quyết.
+
+Máy **không** hái rau còn cách ly, **không** tự duyệt kế hoạch gieo. Việc máy làm đều ghi ở **Thay đổi**.
 
 ### Việc thường làm
 
@@ -119,8 +157,10 @@ Quản lý HTX tạo tài khoản cho bạn. Lần đầu vào phải đổi m�
 | Hứa rau cho quán ăn | **Hàng đã hứa** → ghi số kg, ngày giao. Phần này được trừ trước khi bán trên chợ |
 | Hái rau | **Phiếu hái** → **Bắt đầu hái** → hái đúng số → ghi số kg thật → **Đã gom xong** |
 | Rau chưa có người đặt | **Cứu rau** → **Chép tin này** dán vào Zalo gửi quán ăn |
-| Duyệt gieo | **Gieo** → đọc lý do → **Sửa trước khi duyệt**, **Duyệt, tạo lứa mới**, hoặc **Từ chối** |
-| Xem tiền chợ còn nợ | **Tiền chợ trả HTX** |
+| Duyệt gieo | **Gieo** → duyệt một lượt, hoặc mở **Xem lý do, sửa hoặc từ chối từng luống** |
+| Trả lời khách hỏi | **Khách hỏi** |
+| Đưa ảnh vườn lên trang bán | **Nông hộ, luống → Thông tin HTX** |
+| Xem tiền chợ còn nợ | **Tiền chợ trả** |
 
 **Ghi số kg thật khi gom.** Hụt thì khách được hoàn tiền phần thiếu. Ghi sai thì tiền sai theo.
 
@@ -131,9 +171,19 @@ Quản lý HTX tạo tài khoản cho bạn. Lần đầu vào phải đổi m�
 3. **Rau và sổ cũ → Nhập sổ**. Web nói rõ dòng nào bị bỏ, vì sao.
 4. Đủ 8 lứa một loại rau thì có phần so sánh. Thấy hợp lý thì bấm **Dùng số theo sổ**. Đổi lại được bằng **Quay về số chung**.
 
+### HTX mới xin vào chợ
+
+<img src="anh-huong-dan/htx-dang-ky.jpg" width="240" alt="HTX đăng ký">
+
+Mở **/hop-tac-xa/dang-ky**. Cần ba ảnh: **giấy đăng ký HTX**, **giấy chứng nhận** (nếu có), **ảnh vườn**. Máy đọc chữ rồi điền giúp, bạn xem lại. Chụp thẳng, đủ sáng thì đọc đúng hơn.
+
 ## 5. Điều phối
 
-<img src="anh-huong-dan/dieu-phoi-dot.jpg" width="240" alt="Đợt đặt"> <img src="anh-huong-dan/dieu-phoi-moi-mua.jpg" width="240" alt="Mời mua"> <img src="anh-huong-dan/dieu-phoi-quan-ly.jpg" width="240" alt="Quản lý">
+![Tổng quan điều phối](anh-huong-dan/dieu-phoi-tong-quan.jpg)
+
+**Tổng quan** xếp việc gấp lên đầu, có nút đi thẳng tới chỗ làm.
+
+<img src="anh-huong-dan/dieu-phoi-dot.jpg" width="240" alt="Đợt đặt"> <img src="anh-huong-dan/dieu-phoi-moi-mua.jpg" width="240" alt="Mời mua">
 
 ### Một đợt, từ đầu tới cuối
 
@@ -150,7 +200,7 @@ Web **không tự chuyển tiền**. Bấm nút chỉ là ghi sổ.
 
 ### Mời mua
 
-1. **Quản lý → Mời đúng người mua** → chọn loại rau còn dư.
+1. **Mời đúng người mua** → chọn loại rau còn dư.
 2. Xem danh sách nhà và lý do. Bỏ chọn nhà không muốn mời.
 3. **Viết nháp giúp tôi** → đọc lại, sửa → **Gửi cho … nhà**.
 
@@ -160,23 +210,26 @@ Dưới trang là **Tin tự động**. Mỗi loại chọn: tự gửi, soạn 
 
 | Việc | Ở đâu |
 | --- | --- |
-| Đổi giá, thêm rau | **Quản lý → Loại rau và giá**. Đơn cũ giữ giá cũ |
-| Thêm món, tải ảnh món | **Quản lý → Kho món** |
-| Khách quên mật khẩu | **Quản lý → Người dùng, mật khẩu**. Gọi đúng số đã đăng ký để chắc là họ, rồi mới cấp |
-| Duyệt HTX mới | **Quản lý → HTX đăng ký tham gia** |
-| Trả lời góp ý | **Quản lý → Góp ý của khách** |
-| Tự mở đợt mỗi tuần | **Quản lý → Cài đặt → Tự mở đợt mỗi tuần** |
-| Cài email, SePay | **Quản lý → Cài đặt**. Từng bước ở [Đưa lên mạng](DUA_LEN_MANG.md) |
-| Xem AI có chạy không | **Quản lý → Trợ lý AI → Thử gọi AI ngay** |
+| Đổi giá, thêm rau | **Loại rau và giá**. Đơn cũ giữ giá cũ |
+| Thêm món, tải ảnh món | **Kho món** |
+| Khách quên mật khẩu | **Người dùng, mật khẩu**. Gọi đúng số đã đăng ký để chắc là họ, rồi mới cấp |
+| Duyệt HTX mới | **HTX đăng ký**. Máy soát sẵn từng mục, bạn gọi hỏi rồi mới nhận |
+| Trả lời hoặc ẩn câu hỏi | **Khách hỏi** |
+| Tự bắt đầu giao | **Cài đặt → Tự bắt đầu giao** |
+| Đổi nguồn tin | **Cài đặt**, phần nguồn tin |
+| Trả lời góp ý | **Góp ý của khách** |
+| Tự mở đợt mỗi tuần | **Cài đặt → Tự mở đợt mỗi tuần** |
+| Cài email, SePay | **Cài đặt**. Từng bước ở [Đưa lên mạng](DUA_LEN_MANG.md) |
+| Xem AI có chạy không | **Trợ lý AI → Thử gọi AI ngay** |
 | Tải số liệu cho báo cáo | **Số liệu → Tải số liệu (CSV)** |
-| Ai đã sửa gì | **Quản lý → Nhật ký thay đổi** |
+| Ai đã sửa gì | **Nhật ký thay đổi** |
 
 ### Nên làm đều
 
 | Khi nào | Việc |
 | --- | --- |
 | Mỗi ngày | Xem chuông thông báo, mục Tiền, mục Góp ý |
-| Mỗi tuần | Tải bản sao lưu về nơi khác: **Quản lý → Việc tự động, sao lưu** |
+| Mỗi tuần | Tải bản sao lưu về nơi khác: **Việc tự động, sao lưu** |
 | Mỗi tháng | Nạp lại thử một bản sao lưu trên máy khác |
 
 ## 6. Trình bày trong 10 phút
@@ -186,7 +239,7 @@ Mở `XEM_THU.bat`. Trước khi bắt đầu, bấm **Đặt lại** ở thanh 
 | Phút | Vai | Làm | Nói |
 | --- | --- | --- | --- |
 | 0–1 | Người lạ | Mở trang chủ, kéo thử một lứa rau | Chưa hết cách ly thuốc thì không hái được |
-| 1–3 | Nông hộ | Gieo lứa mới; nói một câu để ghi | Bà con chỉ bấm hoặc nói |
+| 1–3 | Nông hộ | Nói một câu để ghi; mở **Bản tin** | Bà con chỉ bấm hoặc nói. Mỗi số đều ghi nguồn |
 | 3–5 | Gia đình | Chọn món → đặt trước → mở mã chuyển khoản | Từ món ra số kg rau |
 | 5–6 | Điều phối | Bấm **Đã nhận tiền** → **Khóa đợt và khớp đơn** | Đọc một câu lý do chia đơn |
 | 6–7 | Quản lý HTX | Phiếu hái | Hái đúng số đã đặt |

@@ -1,0 +1,24 @@
+"use client";
+import { BadgeCheck, CheckCheck, FileText, MapPin, Phone, Sprout, Trees, UserRound, Users, Warehouse } from "lucide-react";
+import Link from "next/link";
+import { useRef, useState } from "react";
+import type { Reading } from "@/ai";
+import { sendApplication } from "@/app/hanh-dong";
+import { BuocForm } from "./buoc-form";
+import { dienO, ThaAnh } from "./doc-anh";
+import { OHinh } from "./o-hinh";
+import { CropPhoto } from "./photo";
+/** HTX gửi ảnh giấy tờ, máy đọc chữ rồi điền sẵn. Mọi ô vẫn sửa được trước khi gửi. */
+export function DangKyHtx({ crops }: { crops: { id: string; name: string; photo: string | null }[] }) {
+  const root = useRef<HTMLDivElement>(null), [picked, setPicked] = useState<string[]>([]), [more, setMore] = useState("");
+  const fill = (r: Reading) => { if (r.kind !== "application") return 0; const { crops: found, ...rest } = r.draft, fresh = found.filter((n) => crops.some((c) => c.name === n) && !picked.includes(n)); if (fresh.length) setPicked([...picked, ...fresh]); return dienO(root.current?.querySelector("form") ?? null, { ...rest }) + (fresh.length ? 1 : 0); };
+  const list = [...picked, more.trim()].filter(Boolean).join(", ");
+  return (
+    <div ref={root}><BuocForm action={sendApplication} submit="Gửi đăng ký" done={<div className="py-6 text-center"><span className="mx-auto grid size-20 place-items-center rounded-full bg-non text-la"><CheckCheck className="nay size-10" aria-hidden="true" /></span><h2 className="mt-5 text-3xl">Chợ đã nhận hồ sơ</h2><p className="mx-auto mt-2 max-w-md text-mo">Máy soát giấy tờ trước, rồi người của chợ gọi lại để hỏi thêm và mở tài khoản.</p><Link href="/cach-hoat-dong" className="nut nut-vien mt-5">Xem chợ hoạt động thế nào</Link></div>} steps={[
+      { title: "Chụp giấy tờ", hint: "Máy đọc chữ trong ảnh rồi điền giúp các ô ở bước sau. Chưa có giấy thì bỏ qua, gõ tay cũng được.", body: <div className="grid gap-3 sm:grid-cols-3"><ThaAnh name="anh:dang_ky" title="Giấy đăng ký HTX" hint="Trang có tên và địa chỉ" Icon={FileText} read="application" onRead={fill} /><ThaAnh name="anh:chung_nhan" title="Giấy chứng nhận" hint="VietGAP, an toàn thực phẩm" Icon={BadgeCheck} read="application" onRead={fill} /><ThaAnh name="anh:vuon" title="Ảnh vườn" hint="Để khách thấy vườn thật" Icon={Trees} /><p className="phu text-sm sm:col-span-3">Ảnh giấy tờ chỉ người của chợ xem được. Hồ sơ không được nhận thì ảnh bị xóa.</p></div> },
+      { title: "Hợp tác xã", hint: "Ô nền xanh nhạt là máy điền, bạn xem lại giúp.", body: <div className="grid gap-4 sm:grid-cols-2"><div className="sm:col-span-2"><OHinh Icon={Warehouse} label="Tên HTX hoặc tổ hợp tác"><input className="o" name="name" required maxLength={80} /></OHinh></div><div className="sm:col-span-2"><OHinh Icon={MapPin} label="Vùng trồng" note="Thôn, xã hoặc phường"><input className="o" name="area" required maxLength={200} /></OHinh></div><OHinh Icon={Users} label="Số hộ đang trồng"><input className="o" name="farmers" type="number" inputMode="numeric" min={1} required /></OHinh><OHinh Icon={BadgeCheck} label="Chứng nhận (nếu có)"><input className="o" name="certificate" maxLength={120} placeholder="VietGAP, hạn tới…" /></OHinh>
+        <fieldset className="sm:col-span-2"><legend className="nhan">Đang trồng rau gì?</legend><div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{crops.map((c) => <label key={c.id} className="chon p-2"><CropPhoto id={c.id} photo={c.photo} className="size-11" /><span className="flex-1 leading-tight">{c.name}</span><input type="checkbox" checked={picked.includes(c.name)} onChange={() => setPicked(picked.includes(c.name) ? picked.filter((x) => x !== c.name) : [...picked, c.name])} /></label>)}</div><div className="mt-3"><OHinh Icon={Sprout} label="Loại khác"><input className="o" value={more} onChange={(e) => setMore(e.target.value)} maxLength={150} placeholder="Rau dền, ngò rí" required={!picked.length} /></OHinh></div><input type="hidden" name="crops" value={list} /></fieldset></div> },
+      { title: "Liên hệ", body: <div className="grid gap-4 sm:grid-cols-2"><OHinh Icon={UserRound} label="Người liên hệ"><input className="o" name="contact" required maxLength={80} autoComplete="name" /></OHinh><OHinh Icon={Phone} label="Số điện thoại"><input className="o" name="phone" type="tel" inputMode="tel" required autoComplete="tel" /></OHinh><label className="sm:col-span-2"><span className="nhan">Muốn nói thêm</span><textarea className="o" name="note" rows={3} maxLength={500} /></label><label className="chon items-start sm:col-span-2"><input className="mt-1" type="checkbox" name="consent" required /><span className="font-normal">Đồng ý cho chợ lưu thông tin và ảnh này để xét hồ sơ, theo <Link className="lien" href="/quyen-rieng-tu">Quyền riêng tư</Link>.</span></label></div> },
+    ]} /></div>
+  );
+}

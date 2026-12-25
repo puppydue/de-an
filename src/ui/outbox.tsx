@@ -45,13 +45,13 @@ export function Outbox({ user }: { user: string }) {
     return () => { clearInterval(t); window.removeEventListener(CHANGED, show); window.removeEventListener("online", flush); };
   }, [flush, user]);
   // Nhờ service worker cất trang Mùa vụ để mở được khi mất mạng. Cất lại mỗi lần chuyển trang, để có cả lứa vừa gieo.
-  useEffect(() => { void navigator.serviceWorker?.ready.then((r) => r.active?.postMessage({ keep: "/nong-ho" })).catch(() => undefined); }, [path]);
+  useEffect(() => { void navigator.serviceWorker?.ready.then((r) => r.active?.postMessage({ keep: "/nong-ho/mua-vu" })).catch(() => undefined); }, [path]);
   if (!list.length) return null;
   const bad = list.filter((e) => e.error), wait = list.length - bad.length;
   return (
     <section aria-label="Việc chờ gửi" className="mb-5 grid gap-2">
-      {wait > 0 && <div className="flex items-center gap-3 rounded-xl bg-[#fcf0d3] px-4 py-3 text-[#674600]"><p className="flex-1 font-semibold">{wait} việc đang giữ trong điện thoại, chờ có mạng để gửi.</p><button type="button" className="min-h-11 font-semibold underline underline-offset-4" onClick={() => void flush()}>Gửi ngay</button></div>}
-      {bad.map((e) => <div key={e.key} className="flex items-center gap-3 rounded-xl bg-[#fbe6e4] px-4 py-3 text-[#8f1c15]"><p className="flex-1"><b>Chưa ghi được một việc.</b> {e.error}</p><button type="button" className="min-h-11 font-semibold underline underline-offset-4" onClick={() => store(load().filter((x) => x.key !== e.key))}>Bỏ việc này</button></div>)}
+      {wait > 0 && <div className="flex items-center gap-3 rounded-xl bg-[#fcf0d3] px-4 py-3 text-[#674600]"><p className="flex-1 font-semibold">{wait} việc đang giữ trong điện thoại, chờ có mạng để gửi.</p><button type="button" className="min-h-11 font-semibold lien-sang" onClick={() => void flush()}>Gửi ngay</button></div>}
+      {bad.map((e) => <div key={e.key} className="flex items-center gap-3 rounded-xl bg-[#fbe6e4] px-4 py-3 text-[#8f1c15]"><p className="flex-1"><b>Chưa ghi được một việc.</b> {e.error}</p><button type="button" className="min-h-11 font-semibold lien-sang" onClick={() => store(load().filter((x) => x.key !== e.key))}>Bỏ việc này</button></div>)}
     </section>
   );
 }

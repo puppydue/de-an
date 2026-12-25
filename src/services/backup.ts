@@ -6,6 +6,7 @@ import { GIA_DINH } from "@/config/gia-dinh";
 import type { Database } from "@/data/db";
 import type { State } from "@/data/demo";
 import { TABLE_NAMES } from "@/data/types";
+import { NO_AUTO } from "@/domain/auto";
 
 export async function dump(db: Database): Promise<Buffer> {
   const at = (await db.now()).toISOString();
@@ -23,5 +24,11 @@ export async function saveBackup(db: Database, dir: string): Promise<string> {
 export function readBackup(file: string): State {
   const x = JSON.parse(gunzipSync(fs.readFileSync(file)).toString("utf8")) as { ung_dung?: string; ban?: number; tables: Partial<State> };
   if (x.ung_dung !== "cho-luong" || x.ban !== 1) throw new Error("Tệp này không phải bản sao lưu của Chợ Luống.");
-  return Object.fromEntries(TABLE_NAMES.map((t) => [t, x.tables[t] ?? []])) as unknown as State;
+  const s = Object.fromEntries(TABLE_NAMES.map((t) => [t, x.tables[t] ?? []])) as unknown as State;
+  // Bản sao lưu từ trước khi có các cột này.
+  s.cooperatives = s.cooperatives.map((c) => ({ ...c, photo_id: c.photo_id ?? null, auto: c.auto ?? { ...NO_AUTO } }));
+  s.households = s.households.map((h) => ({ ...h, favorites: h.favorites ?? [], addresses: h.addresses ?? [], gate_photo: h.gate_photo ?? null }));
+  s.coop_applications = s.coop_applications.map((a) => ({ ...a, photos: a.photos ?? [] }));
+  s.reviews = s.reviews.map((r) => ({ ...r, photo_id: r.photo_id ?? null }));
+  return s;
 }

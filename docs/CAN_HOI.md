@@ -79,3 +79,12 @@ Bạn yêu cầu web chạy như thật, nên tôi thêm các phần dưới đ�
 - 34 công thức nấu ở `src/data/recipes.ts` là gợi ý, chưa ai nấu thử. Bạn nấu thử vài món rồi sửa lượng và số phút được không?
 - Trang chủ giải thích VietGAP và hữu cơ bằng lời, không dùng logo chứng nhận. Muốn hiện logo hay số giấy thì cần HTX đồng ý và đưa giấy thật.
 - 23 món chưa có ảnh riêng đang dùng đĩa vẽ với ảnh rau thật ở giữa. Chụp được món nào thì điều phối tải lên ở **Quản lý → Kho món**.
+
+## Bản tin, ảnh giấy tờ, máy làm thay
+
+- **Nguồn tin:** đang lấy tiêu đề và tóm tắt ngắn từ RSS của Báo Đà Nẵng, có tên báo và đường dẫn. Tôi chưa thấy trang điều khoản riêng cho RSS. Trước khi chạy thật, hãy gửi thư hỏi báo có đồng ý không.
+- **Giá ngoài chợ:** giá trong bản xem thử là giả định. Ai sẽ ghi giá mỗi ngày: HTX hay bạn?
+- **Khoảng nhiệt mỗi loại rau ưa, điểm "Hợp gieo", ngưỡng ẩm và gió:** tôi tự đặt. Hỏi HTX hoặc cán bộ khuyến nông rồi sửa ở `gia-dinh.ts`.
+- **Đất:** pH 5,5 tới 6,8 là số tham khảo chung, chưa có nguồn. Có phiếu phân tích đất của HTX thì thay vào.
+- **Giấy tờ HTX phải nộp:** đang xin giấy đăng ký HTX, giấy chứng nhận (nếu có), ảnh vườn. Hỏi người am hiểu luật xem cần thêm giấy an toàn thực phẩm không.
+- **Máy làm thay** mặc định tắt. HTX dùng quen rồi hãy bật.

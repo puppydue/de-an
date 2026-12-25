@@ -1,33 +1,30 @@
+import { Banknote, HeartHandshake, Sprout, Store } from "lucide-react";
 import Link from "next/link";
 import { getDb } from "@/data";
-import { soKg, thuNgay, vnDate } from "@/domain/dates";
-import { farmBook } from "@/services/farm";
+import { MAU } from "@/domain/chart";
+import { diffDays, ngay, soKg, thuNgay, tien } from "@/domain/dates";
+import { getBulletin } from "@/services/bulletin";
+import { coopHome } from "@/services/dashboard";
 import { ownNotices } from "@/services/notices";
 import { requireUser } from "@/services/session";
-import { leftoversByBatch, loadSupply } from "@/services/supply";
-import { weatherAhead } from "@/services/weather";
-import { BatchHead } from "@/ui/batch";
+import { Bang, CotChong, Khung, ThanhNgang } from "@/ui/bieu-do";
 import { Notices } from "@/ui/notices";
-import { Empty, Title } from "@/ui/shell";
+import { HangSo, LichLua, MayDaLam, OSo, ViecCanLam } from "@/ui/tong-quan";
 import { Weather } from "@/ui/weather";
-export const metadata = { title: "Lứa rau" };
+export const metadata = { title: "Tổng quan HTX" };
 export default async function Page() {
-  const u = await requireUser("manager"), db = getDb(), today = vnDate(await db.now());
-  const x = await db.read(u, async (r) => ({ k: await farmBook(r), notices: await ownNotices(r, u, true), coop: (await r.get("cooperatives", u.cooperative_id!))! }));
-  // Tính chung cả chợ rồi chỉ giữ lại các lứa của HTX này.
-  const s = await db.system(async (r) => { const all = await loadSupply(r), own = all.batches.filter((b) => b.batch.cooperative_id === u.cooperative_id); return { own, left: (await leftoversByBatch(r, all, today)).filter((l) => l.batch.cooperative_id === u.cooperative_id) }; });
-  const ahead = await db.system(async (r) => weatherAhead(r, await db.now()));
-  const live = x.k.batches.filter((b) => b.status === "growing");
+  const u = await requireUser("manager"), db = getDb(), [h, b, news] = await Promise.all([coopHome(db, u), getBulletin(db, u, false), db.read(u, (r) => ownNotices(r, u, true))]), next = h.tickets.filter((t) => t.status !== "gathered").at(-1), kinds = [...new Map(h.ahead.flatMap((w) => w.crops).map((c) => [c.id, c.name])).entries()].map(([id, name]) => ({ id, name, kg: h.ahead.reduce((s, w) => s + (w.crops.find((c) => c.id === id)?.kg ?? 0), 0) })).sort((a, c) => c.kg - a.kg);
+  // Tối đa ba loại có màu riêng, còn lại gộp thành "Loại khác" để khỏi rối màu.
+  const main = kinds.length > 4 ? kinds.slice(0, 3) : kinds.slice(0, 4), series = [...main.map((k, i) => ({ key: k.id, name: k.name, color: MAU[i] as string })), ...(kinds.length > main.length ? [{ key: "khac", name: "Loại khác", rest: true }] : [])], week = (d: string) => `${ngay(d)}`;
   return (
-    <><Title note={`${live.length} lứa đang trồng. Phần dự phòng ${Math.round(x.coop.reserve_rate * 100)}% không đem bán.`}>{x.coop.name}</Title>
-      <Notices list={x.notices} max={3} /><Weather ahead={ahead} />
-      <div className="mb-5 grid gap-2 sm:grid-cols-2 lg:hidden"><Link href="/htx/rau" className="nut nut-vien">Rau và sổ cũ</Link><Link href="/htx/da-hua" className="nut nut-vien">Hàng đã hứa cho khách sỉ</Link><Link href="/htx/nong-ho" className="nut nut-vien">Nông hộ và luống</Link><Link href="/htx/tien" className="nut nut-vien">Tiền chợ trả HTX</Link></div>
-      <div className="grid gap-4 md:grid-cols-2">{live.map((b) => {
-        const y = s.own.find((o) => o.batch.id === b.id)!, left = s.left.find((l) => l.batch.id === b.id)?.kg ?? 0;
-        return <article key={b.id} className="the"><BatchHead b={b} crop={x.k.cropName(b.crop_id)} photo={x.k.cropPhoto(b.crop_id)} place={`${x.k.farmerName(b.farmer_id)}, ${x.k.plotName(b.plot_id).toLowerCase()}`} today={today} />
-          <dl className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-nen p-3 text-center text-sm"><div><dt>Đã hứa sỉ</dt><dd className="text-lg font-bold">{soKg(y.committedKg)}</dd></div><div><dt>{y.round ? "Khách đặt*" : "Đơn đã khớp"}</dt><dd className="text-lg font-bold">{soKg(y.round ? Math.round((y.leftKg - left) * 1000) / 1000 : y.allocatedKg)}</dd></div><div><dt>Còn bán</dt><dd className="text-lg font-bold">{soKg(y.round ? left : y.leftKg)}</dd></div></dl>
-          <p className="phu mt-1">{y.round ? `Đang bán ở ${y.round.name}, hái ${thuNgay(y.round.harvest_on)}. *Tạm tính, chốt khi khóa đợt.` : "Chưa vào đợt đang mở nào."}</p>
-          <Link href={`/htx/lua/${b.id}`} className="nut nut-vien mt-3 w-full">Sửa dự báo, xem sổ</Link></article>;
-      })}</div>{!live.length && <Empty>HTX chưa có lứa nào đang trồng.</Empty>}</>
+    <><div className="mb-6"><p className="phu">{thuNgay(h.today)}</p><h1>{h.coop.name}</h1></div>
+      <Notices list={news} max={2} />
+      <HangSo><OSo Icon={Sprout} label="Rau đang trồng" value={soKg(h.growing)} note={`${h.beds.length} lứa, ${h.farmers.length} hộ`} href="/htx/lua" /><OSo Icon={Store} label="Còn bán được" value={soKg(h.left)} note={next ? `Phiếu gần nhất hái ${thuNgay(next.on)}` : `Đã trừ dự phòng ${Math.round(h.coop.reserve_rate * 100)}%`} href="/htx/phieu" /><OSo Icon={HeartHandshake} label="Sắp hái chưa ai đặt" value={soKg(h.rescueKg)} note={h.rescueKg ? "Nên gọi khách sỉ" : "Không có rau dư"} href="/htx/cuu-rau" tone={h.rescueKg ? "nghe" : undefined} /><OSo Icon={Banknote} label="Tiền rau đã giao qua chợ" value={tien(h.sales)} note={`Chợ đã trả ${tien(h.paid)}`} href="/htx/tien" /></HangSo>
+      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_350px] lg:items-start"><div className="grid gap-5"><ViecCanLam tasks={h.tasks} />
+        <Khung title="Bốn tuần tới hái được gì?" note="Theo dự báo của từng lứa, chưa trừ phần dự phòng" table={<Bang head={["Tuần từ", ...kinds.map((k) => k.name)]} rows={h.ahead.map((w) => [week(w.week), ...kinds.map((k) => soKg(w.crops.find((c) => c.id === k.id)?.kg ?? 0))])} />}><CotChong title="Rau hái được bốn tuần tới" fmt="kg" series={series} data={h.ahead.map((w, i) => ({ label: i ? week(w.week) : "Tuần này", full: `Tuần từ ${week(w.week)}`, values: Object.fromEntries(series.map((s) => [s.key, w.crops.filter((c) => (s.key === "khac" ? !main.some((m) => m.id === c.id) : c.id === s.key)).reduce((t, c) => t + c.kg, 0)])) }))} /></Khung>
+        <Khung title="Rau đã hái đi đâu?" note="8 tuần gần nhất" table={<Bang head={["Tuần từ", "Bán qua chợ", "Khách sỉ", "Không bán được"]} rows={h.weeks.map((w) => [week(w.week), soKg(w.market), soKg(w.bulk), soKg(w.unsold)])} />}><CotChong title="Rau đã hái đi đâu" fmt="kg" series={[{ key: "market", name: "Bán qua chợ" }, { key: "bulk", name: "Khách sỉ" }, { key: "unsold", name: "Không bán được", rest: true }]} data={h.weeks.map((w) => ({ label: week(w.week), full: `Tuần từ ${week(w.week)}`, values: { market: w.market, bulk: w.bulk, unsold: w.unsold } }))} /></Khung>
+        <Khung title="Từng hộ đang có bao nhiêu rau?" action={<Link href="/htx/nong-ho" className="lien-nho">Nông hộ</Link>} table={<Bang head={["Hộ", "Lứa", "Đang trồng", "Dự kiến cũ", "Hái thật", "Ghi sổ gần nhất"]} rows={h.farmers.map((f) => [f.name, f.beds, soKg(f.kg), soKg(f.planned), soKg(f.actual), f.last ? ngay(f.last) : "chưa"])} />}><ThanhNgang fmt="kg" rows={[...h.farmers].sort((a, c) => c.kg - a.kg).slice(0, 6).map((f) => ({ key: f.id, name: f.name, value: f.kg, note: `${f.beds} lứa. ${f.last ? diffDays(h.today, f.last) > 6 ? `Chưa ghi sổ ${diffDays(h.today, f.last)} ngày` : `Ghi sổ ngày ${ngay(f.last)}` : "Chưa ghi sổ lần nào"}` }))} /></Khung></div>
+        <div className="grid gap-5"><MayDaLam rows={h.auto} more={{ href: "/htx/tu-dong", label: "Chọn việc máy làm thay" }} /><Weather sky={b.sky} notes={b.notes} /><Link href="/htx/ban-tin" className="nut nut-vien">Mở bản tin nhà nông</Link></div></div>
+      {h.beds.length > 0 && <Khung className="mt-5" title="Lịch các lứa" note={`${h.beds.length} lứa đang trồng, lứa hái sớm xếp trên`} action={<Link href="/htx/lua" className="lien-nho">Mở lứa rau</Link>}><LichLua beds={h.beds.slice(0, 12)} today={h.today} href="/htx/lua" /></Khung>}</>
   );
 }

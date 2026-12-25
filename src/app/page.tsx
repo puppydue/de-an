@@ -46,7 +46,7 @@ export default async function Home() {
 
       <section id="soi-tem" className="gan-la"><div className="khung py-16 lg:py-28"><SoiTem qr={<Qr text={`${siteUrl()}/cach-hoat-dong`} label="Mã QR mẫu" className="size-20 shrink-0" />} />
         <h3 className="mt-20 font-dau text-3xl font-extrabold lg:text-4xl">Đọc giấy chứng nhận thế nào?</h3><div className="mt-6 grid gap-4 lg:grid-cols-3">{GIAY.map(({ Icon, t, d }) => <article key={t} className="giay hien rounded-3xl bg-white p-7 ring-1 ring-vien"><Icon className="size-10 text-[#4f9136]" strokeWidth={1.7} aria-hidden="true" /><h4 className="mt-4 font-dau text-3xl font-extrabold">{t}</h4><p className="phu-giay mt-2 text-mo">{d}</p></article>)}</div>
-        <p className="mt-5 max-w-prose text-mo">Giấy của từng hợp tác xã trên chợ do họ tự khai. Chợ chưa kiểm tra lại với nơi cấp. <Link href="/hop-tac-xa" className="font-semibold text-la underline underline-offset-4">Xem từng hợp tác xã</Link></p></div></section>
+        <p className="mt-5 max-w-prose text-mo">Giấy của từng hợp tác xã trên chợ do họ tự khai. Chợ chưa kiểm tra lại với nơi cấp. <Link href="/hop-tac-xa" className="font-semibold text-la lien">Xem từng hợp tác xã</Link></p></div></section>
 
       <section className="bg-rung py-16 text-white lg:py-24"><h2 className="tieu-de khung mb-10 lg:mb-8">Chuyện một giỏ rau</h2><ChuyenGioRau /></section>
 

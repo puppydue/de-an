@@ -7,7 +7,7 @@ import { SERVER_ONLY, TABLE_NAMES, type TableName, type Tables, type User } from
 
 export type State = { [T in TableName]: Tables[T][] };
 interface Saved { version: number; clockOffsetDays: number; tables: State }
-const VERSION = 3;
+const VERSION = 4;
 
 /** Bản demo: giữ dữ liệu trong bộ nhớ, chép ra tệp để tắt máy mở lại vẫn còn. */
 export class DemoDatabase implements Database {

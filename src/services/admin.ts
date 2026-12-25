@@ -1,6 +1,7 @@
 /** Quản lý danh mục: HTX, nông hộ, luống (điều phối và HTX); loại rau, món (điều phối). */
 import type { Database, Writer } from "@/data/db";
 import type { Crop, User } from "@/data/types";
+import { NO_AUTO } from "@/domain/auto";
 import { isMedicalClaim } from "@/domain/dishes";
 import { insertUser } from "./accounts";
 import { audit, fail, must, newId, requireRole } from "./core";
@@ -23,7 +24,7 @@ export async function saveCoop(db: Database, user: User, i: { id: string; name: 
     if (!id) {
       requireRole(user, "coordinator");
       const made = newId("HTX");
-      await w.insert("cooperatives", { id: made, ...row, active: true });
+      await w.insert("cooperatives", { id: made, ...row, active: true, photo_id: null, auto: { ...NO_AUTO } });
       await audit(w, now, user, { entity: "cooperative", entity_id: made, cooperative_id: made, action: "Thêm HTX", reason: row.name });
       return made;
     }
@@ -114,5 +115,16 @@ export async function saveDish(db: Database, user: User, i: DishInput) {
     if (i.photo) await w.update("dishes", id, { photo_id: await savePhoto(w, now, user, "dish", id, i.photo) });
     await audit(w, now, user, { entity: "dish", entity_id: id, action: old ? "Sửa món" : "Thêm món", reason: `${row.name}${row.approved ? ", đã duyệt" : ", chưa duyệt"}` });
     return id;
+  });
+}
+
+/** Ảnh vườn của HTX, hiện công khai trên trang bán. */
+export async function saveCoopPhoto(db: Database, user: User, wanted: string, photo: string) {
+  const id = coopOf(user, wanted), now = await db.now();
+  return db.write(async (w) => {
+    const c = await must(w.get("cooperatives", id), "HTX");
+    if (photo) await w.update("cooperatives", id, { photo_id: await savePhoto(w, now, user, "coop", id, photo) });
+    else { await w.update("cooperatives", id, { photo_id: null }); if (c.photo_id) await w.remove("photos", c.photo_id); }
+    await audit(w, now, user, { entity: "cooperative", entity_id: id, cooperative_id: id, action: photo ? "Đổi ảnh vườn" : "Gỡ ảnh vườn", reason: c.name });
   });
 }

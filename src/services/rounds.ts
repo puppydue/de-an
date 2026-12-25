@@ -141,10 +141,12 @@ async function finishRound(w: Writer, now: Date, roundId: string) {
 
 export async function startHarvest(db: Database, user: User, ticketId: string) {
   requireRole(user, "manager");
-  const now = await db.now(), today = vnDate(now);
-  return db.write(async (w) => {
-    const t = await must(w.get("harvest_tickets", ticketId), "phiếu hái"), round = (await w.get("sale_rounds", t.round_id))!;
-    requireOwn(user, t);
+  const now = await db.now();
+  return db.write(async (w) => { requireOwn(user, await must(w.get("harvest_tickets", ticketId), "phiếu hái")); await startTicket(w, now, user, ticketId); });
+}
+/** Mở phiếu hái. Quản lý bấm, hoặc máy làm thay khi quản lý đã bật trong "Máy làm thay". */
+export async function startTicket(w: Writer, now: Date, user: Actor, ticketId: string) {
+    const today = vnDate(now), t = await must(w.get("harvest_tickets", ticketId), "phiếu hái"), round = (await w.get("sale_rounds", t.round_id))!;
     if (t.status !== "new") fail("Phiếu này đã bắt đầu rồi.");
     if (today < round.harvest_on) fail(`Chưa tới ngày hái (${thuNgay(round.harvest_on)}).`);
     const allocs = await w.list("allocations", { round_id: round.id, cooperative_id: t.cooperative_id, status: "active" });
@@ -152,16 +154,16 @@ export async function startHarvest(db: Database, user: User, ticketId: string) {
     await w.update("harvest_tickets", t.id, { status: "harvesting" });
     await audit(w, now, user, { entity: "harvest_ticket", entity_id: t.id, cooperative_id: t.cooperative_id, action: "Bắt đầu hái", reason: round.name });
     for (const id of new Set(allocs.map((a) => a.preorder_id))) { const o = (await w.get("preorders", id))!; if (o.status === "matched") await move(w, now, user, o, "harvesting", "HTX bắt đầu hái"); }
-  });
 }
 
 /** HTX báo số kg hái được của từng lứa. Hụt thì đơn đặt sau chịu thiếu trước và được hoàn tiền. */
 export async function finishHarvest(db: Database, user: User, ticketId: string, actual: Record<string, number>) {
   requireRole(user, "manager");
-  const now = await db.now(), today = vnDate(now);
-  return db.write(async (w) => {
-    const t = await must(w.get("harvest_tickets", ticketId), "phiếu hái"), names = await nameMaps(w);
-    requireOwn(user, t);
+  const now = await db.now();
+  return db.write(async (w) => { requireOwn(user, await must(w.get("harvest_tickets", ticketId), "phiếu hái")); await finishTicket(w, now, user, ticketId, actual); });
+}
+export async function finishTicket(w: Writer, now: Date, user: Actor, ticketId: string, actual: Record<string, number>) {
+    const today = vnDate(now), t = await must(w.get("harvest_tickets", ticketId), "phiếu hái"), names = await nameMaps(w);
     if (t.status !== "harvesting") fail("Hãy bấm bắt đầu hái trước.");
     const allocs = await w.list("allocations", { round_id: t.round_id, cooperative_id: t.cooperative_id, status: "active" }), orders = new Map((await w.list("preorders", { id: allocs.map((a) => a.preorder_id) })).map((o) => [o.id, o]));
     for (const batchId of new Set(allocs.map((a) => a.batch_id))) {
@@ -191,13 +193,14 @@ export async function finishHarvest(db: Database, user: User, ticketId: string, 
     await w.update("harvest_tickets", t.id, { status: "gathered", gathered_at: now.toISOString() });
     for (const id of orders.keys()) await closeIfEmpty(w, now, id);
     await finishRound(w, now, t.round_id);
-  });
 }
 
 export async function startDelivery(db: Database, user: User, roundId: string) {
   requireRole(user, "coordinator");
   const now = await db.now();
-  return db.write(async (w) => {
+  return db.write((w) => deliverRound(w, now, user, roundId));
+}
+export async function deliverRound(w: Writer, now: Date, user: Actor, roundId: string) {
     const round = await must(w.get("sale_rounds", roundId), "đợt đặt"), tickets = await w.list("harvest_tickets", { round_id: roundId });
     if (round.status !== "matched") fail("Đợt này chưa khớp hoặc đã xong.");
     if (tickets.some((t) => t.status !== "gathered")) fail("Còn HTX chưa gom xong rau.");
@@ -211,7 +214,6 @@ export async function startDelivery(db: Database, user: User, roundId: string) {
     }
     await finishRound(w, now, roundId);
     return n;
-  });
 }
 /** Xác nhận đã nhận: chính gia đình đó (sau khi quét QR) hoặc điều phối. */
 export async function receiveOrder(db: Database, user: User, orderId: string) {

@@ -4,7 +4,7 @@ import type { Database, Writer } from "@/data/db";
 import type { User } from "@/data/types";
 import { addDays, grams, isDate, kgOf, mondayOf, ngay, vnDate } from "@/domain/dates";
 import { harvestWeekOf, inSeason, planSowing, plotProblem, type SowPlot } from "@/domain/sowing";
-import { audit, fail, must, newId, notify, requireOwn, requireRole, type Actor } from "./core";
+import { AppError, audit, fail, must, newId, notify, requireOwn, requireRole, type Actor } from "./core";
 import { insertBatch } from "./farm";
 
 async function sowPlots(w: Writer, coopId: string): Promise<SowPlot[]> {
@@ -69,9 +69,18 @@ export async function approveSowing(db: Database, user: User, i: { id: string; a
     const batchId = await insertBatch(w, now, user, { cropId: p.crop_id, plotId: i.plotId, sownOn: i.sowOn, areaM2: i.areaM2 }, `HTX duyệt kế hoạch gieo ${p.id}`);
     await w.update("sowing_plans", p.id, { status: "approved", batch_id: batchId, area_m2: i.areaM2, sow_on: i.sowOn, plot_id: i.plotId, farmer_id: plot.farmerId, harvest_week: harvestWeekOf(crop, i.sowOn) });
     await audit(w, now, user, { entity: "sowing_plan", entity_id: p.id, cooperative_id: p.cooperative_id, action: edited ? "Sửa và duyệt kế hoạch gieo" : "Duyệt kế hoạch gieo", reason: `${crop.name}, ${i.areaM2} m², ${plot.name} của ${plot.farmerName}; tạo lứa ${batchId}` });
-    await notify(w, now, { farmer_id: plot.farmerId, kind: "to_sow", ref: p.id, title: `Gieo ${crop.name.toLowerCase()} ngày ${ngay(i.sowOn)}`, body: `HTX đã duyệt: ${plot.name}, ${i.areaM2} m². Lứa mới đã có sẵn trong sổ của bạn.`, link: "/nong-ho" });
+    await notify(w, now, { farmer_id: plot.farmerId, kind: "to_sow", ref: p.id, title: `Gieo ${crop.name.toLowerCase()} ngày ${ngay(i.sowOn)}`, body: `HTX đã duyệt: ${plot.name}, ${i.areaM2} m². Lứa mới đã có sẵn trong sổ của bạn.`, link: "/nong-ho/mua-vu" });
     return batchId;
   });
+}
+/** Quản lý xem cả bảng, bỏ chọn dòng không ưng rồi duyệt một lượt. Dòng nào vướng luật thì để lại và nói vì sao. */
+export async function approveMany(db: Database, user: User, ids: string[]) {
+  requireRole(user, "manager");
+  if (!ids.length) fail("Hãy chọn ít nhất một dòng.");
+  const plans = await db.read(user, (r) => r.list("sowing_plans", { id: ids.slice(0, 60), status: "proposed" })), stuck: string[] = [];
+  let ok = 0;
+  for (const p of plans.sort((a, b) => a.sow_on.localeCompare(b.sow_on))) try { await approveSowing(db, user, { id: p.id, areaM2: p.area_m2, sowOn: p.sow_on, plotId: p.plot_id! }); ok++; } catch (e) { if (!(e instanceof AppError)) throw e; stuck.push(e.message); }
+  return { ok, stuck };
 }
 /** HTX chấm đề xuất có hợp lý không, để đo phần kế hoạch gieo khi chưa chờ được hết một vụ. */
 export async function judgeSowing(db: Database, user: User, id: string, verdict: string, note: string) {

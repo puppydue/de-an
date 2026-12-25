@@ -9,4 +9,4 @@ run() { if [ "$(id -u)" = 0 ]; then su postgres -s /bin/bash -c "$*"; else bash 
 trap 'run "$PG_BIN/pg_ctl -D $D/data -m immediate stop" >/dev/null 2>&1 || true; rm -rf "$D"' EXIT
 run "$PG_BIN/initdb -D $D/data -U postgres -A trust --locale=C.UTF-8 -E UTF8" >/dev/null
 run "$PG_BIN/pg_ctl -D $D/data -w -l $D/log -o '-p 54329 -k $D -c listen_addresses=127.0.0.1 -c fsync=off' start" >/dev/null
-TEST_DATABASE_URL="postgres://postgres@127.0.0.1:54329/postgres" npx vitest run nghiep-vu van-hanh tai-khoan tiep-thi "$@"
+TEST_DATABASE_URL="postgres://postgres@127.0.0.1:54329/postgres" npx vitest run nghiep-vu van-hanh tai-khoan tiep-thi mua-sam "$@"

@@ -2,11 +2,9 @@
 /** Các khối tương tác của website: đếm giờ khóa đơn, chọn món. */
 import { Shuffle } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { hoaDau } from "@/domain/dates";
-import { ACT_LABEL, type Act } from "@/domain/recipe";
+import { useEffect, useState } from "react";
 import { SoNguoi } from "./bep";
-import { DiaMon } from "./luong";
+import { mauRau } from "./mau-rau";
 import { Photo } from "./photo";
 
 /** Đếm tới giờ khóa đơn. `now` là giờ của máy chủ, vì bản xem thử có thể tua ngày. */
@@ -16,25 +14,19 @@ export function DemGio({ until, now }: { until: string; now: number }) {
   const s = Math.max(0, Math.floor((Date.parse(until) - t) / 1000)), parts: [number, string][] = [[Math.floor(s / 86400), "ngày"], [Math.floor(s / 3600) % 24, "giờ"], [Math.floor(s / 60) % 60, "phút"], [s % 60, "giây"]];
   return <div className="grid grid-cols-4 gap-1.5" role="timer" aria-label="Còn lại tới giờ khóa đơn">{parts.map(([n, l]) => <span key={l} className="rounded-xl bg-rung py-2 text-center text-white"><b key={n} className="so-lat block text-2xl leading-none tabular-nums">{String(n).padStart(2, "0")}</b><span className="mt-1 block text-xs text-white/80">{l}</span></span>)}</div>;
 }
-export interface MonChon { id: string; name: string; intro: string; photo: string | null; hasPhoto: boolean; crop: string; cropName: string; grams: number; price: number; tags: string[]; minutes: number; acts: Act[] }
-const KIEU = ["canh", "xào", "luộc", "lẩu", "gỏi", "chay"];
-/** Hôm nay nấu gì: lọc theo kiểu, bốc món, xem các bước, đổi số người. */
-export function HomNayNauGi({ dishes }: { dishes: MonChon[] }) {
-  const [kind, setKind] = useState(""), [id, setId] = useState(dishes[0]?.id), [size, setSize] = useState(4), [spin, setSpin] = useState(false), list = dishes.filter((d) => !kind || d.tags.includes(kind)), d = list.find((x) => x.id === id) ?? list[0], timer = useRef<ReturnType<typeof setInterval>>(undefined);
-  useEffect(() => () => clearInterval(timer.current), []);
+export interface MonChon { id: string; name: string; intro: string; photo: string | null; hasPhoto: boolean; crop: string; cropName: string; grams: number; price: number; minutes: number }
+/** Hôm nay nấu gì: nửa ảnh món, nửa màu của loại rau. Bấm món ở hàng dưới, hoặc để máy bốc giúp. */
+export function HomNayNauGi({ dishes, tong }: { dishes: MonChon[]; tong: number }) {
+  const list = dishes.filter((d) => d.photo || d.hasPhoto), [id, setId] = useState(list[0]?.id), [size, setSize] = useState(4), d = list.find((x) => x.id === id) ?? list[0];
   if (!d) return null;
-  const pick = () => { if (spin || list.length < 2) return; const target = list.filter((x) => x.id !== d.id)[Math.floor(Math.random() * (list.length - 1))]; if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setId(target.id); let n = 0; setSpin(true); timer.current = setInterval(() => { n++; if (n < 9) setId(list[(list.indexOf(d) + n) % list.length].id); else { clearInterval(timer.current); setId(target.id); setSpin(false); } }, 95); };
+  const at = list.indexOf(d), [nen, chu] = mauRau(d.crop), ke = Array.from({ length: Math.min(5, list.length - 1) }, (_, i) => list[(at + i + 1) % list.length]), boc = () => { const x = list.filter((y) => y.id !== d.id); setId(x[Math.floor(Math.random() * x.length)].id); };
   return (
-    <div>
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Kiểu món">{["", ...KIEU].map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className="kieu">{k ? hoaDau(k) : "Món nào cũng được"}</button>)}</div>
-      <div className="mt-6 grid overflow-clip rounded-3xl bg-white shadow-[0_24px_60px_-30px_#4d102966] lg:grid-cols-[1.1fr_1fr]">
-        <div className="relative min-h-72 overflow-clip sm:min-h-[420px]"><div key={d.id} className={`absolute inset-0 ${spin ? "" : "anh-ra"}`}>{d.photo || d.hasPhoto ? <Photo id={d.id} photo={d.photo} className="size-full" sizes="(min-width: 1024px) 640px, 100vw" /> : <DiaMon crop={d.crop} tags={d.tags} className="size-full" />}</div>
-          <button type="button" onClick={pick} className="nut nut-ma absolute bottom-5 left-5 shadow-lg" aria-disabled={spin}><Shuffle className={`size-5 ${spin ? "animate-spin" : ""}`} aria-hidden="true" />Bốc món khác</button></div>
-        <div className="flex flex-col p-6 sm:p-9"><div aria-live={spin ? "off" : "polite"}><h3 className="font-dau text-4xl leading-none font-extrabold">{d.name}</h3><p className="mt-3 text-lg text-mo">{d.intro}</p></div>
-          <ol className="mt-6 flex flex-wrap gap-2" aria-label="Các bước">{d.acts.map((a, i) => <li key={`${d.id}${i}`} className="buoc-nho flex items-center gap-2 rounded-full bg-nen py-1.5 pr-4 pl-1.5 font-medium" style={{ animationDelay: `${i * 70}ms` }}><span className="grid size-7 place-items-center rounded-full bg-la text-sm text-white">{i + 1}</span>{ACT_LABEL[a]}</li>)}</ol>
-          <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-7"><SoNguoi value={size} onChange={setSize} /><p className="leading-tight"><b key={d.grams * size} className="nay inline-block text-2xl">{(d.grams * size).toLocaleString("vi-VN")} g</b><span className="block text-mo">{d.cropName}, khoảng {(Math.round((d.grams * size * d.price) / 1e6) * 1000).toLocaleString("vi-VN")}đ</span></p></div>
-          <Link href={`/mon/${d.id}?nguoi=${size}`} className="nut mui-ten mt-5">Xem cách nấu, {d.minutes} phút</Link></div>
-      </div>
-    </div>
+    <section className="nau-nay" style={{ background: nen, color: chu }}>
+      <div key={d.id} className="nau-anh"><Photo id={d.id} photo={d.photo} className="size-full" sizes="(min-width: 1024px) 55vw, 100vw" /></div>
+      <div className="nau-chu"><h2>Hôm nay nấu gì?</h2>
+        <div key={d.id} className="nau-mon" aria-live="polite"><p>{d.name}</p><span>{d.intro}</span></div>
+        <dl><div><dt>Nấu trong</dt><dd>{d.minutes} phút</dd></div><div><dt>{d.cropName}</dt><dd>{(d.grams * size).toLocaleString("vi-VN")} g</dd></div><div><dt>Tiền rau</dt><dd>{(Math.round((d.grams * size * d.price) / 1e6) * 1000).toLocaleString("vi-VN")}đ</dd></div></dl>
+        <div className="flex flex-wrap items-center gap-3"><SoNguoi value={size} onChange={setSize} /><Link href={`/mon/${d.id}?nguoi=${size}`} className="nut nau-nut">Xem cách nấu</Link><button type="button" onClick={boc} className="loc-mon"><Shuffle className="size-4.5" aria-hidden="true" />Bốc món khác</button></div>
+        <div className="nau-ke"><ul>{ke.map((x) => <li key={x.id}><button type="button" onClick={() => setId(x.id)} aria-label={x.name}><Photo id={x.id} photo={x.photo} decorative className="size-full" sizes="140px" /></button></li>)}</ul><Link href="/mon">Cả {tong} món</Link></div></div></section>
   );
 }

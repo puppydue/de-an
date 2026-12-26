@@ -8,7 +8,7 @@ import { loadHang } from "@/services/shelf";
 import { DauTrang } from "./dau-trang";
 import { DemoBar } from "./demo-bar";
 import { GioNut } from "./gio";
-import { Logo } from "./logo";
+import { BoRau, Logo } from "./logo";
 import { HienDan } from "./hien";
 import { TopNav } from "./nav";
 import { Photo } from "./photo";
@@ -32,14 +32,12 @@ export async function Site({ children, noi }: { children: ReactNode; /** Đầu 
       </DauTrang>
       <main>{children}</main>
       <HienDan />
-      <footer className="relative isolate mt-20 overflow-clip bg-rung text-white"><Photo id="luong" decorative className="!absolute inset-0 -z-10 size-full opacity-25" sizes="100vw" />
-        <div className="khung grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
-          <div><Logo light /><p className="mt-4 max-w-sm text-white/90">Sàn đặt trước rau an toàn, nối các hợp tác xã với gia đình ở Đà Nẵng.</p>{hotline && <p className="mt-3">Gọi chợ: <a className="font-semibold lien-sang" href={`tel:${hotline.replace(/\s/g, "")}`}>{hotline}</a></p>}</div>
-          <nav aria-label="Mua rau"><p className="font-semibold">Mua rau</p><ul className="mt-2">{LINKS.map(([h, l]) => <li key={h}><Link className="flex min-h-10 items-center text-white/90 hover:text-white" href={h}>{l}</Link></li>)}</ul></nav>
-          <nav aria-label="Dành cho người bán"><p className="font-semibold">Khác</p><ul className="mt-2"><li><Link className="flex min-h-10 items-center text-white/90 hover:text-white" href="/dang-nhap">Nông hộ và hợp tác xã</Link></li>{[["/hop-tac-xa/dang-ky", "HTX đăng ký tham gia"], ["/dieu-khoan", "Điều khoản mua bán"], ["/quyen-rieng-tu", "Quyền riêng tư"], ["/nguon-anh", "Nguồn ảnh"]].map(([h, l]) => <li key={h}><Link className="flex min-h-10 items-center text-white/90 hover:text-white" href={h}>{l}</Link></li>)}</ul></nav>
-        </div>
-        <Link href="/" aria-hidden="true" tabIndex={-1} className="chan-chu">Rau Ni</Link>
-        <p className="khung py-5 text-sm text-white/90">Đề án tốt nghiệp ngành Thương mại điện tử.{demo ? " Tên người, số kg, giá và ngày hái trong bản này là giả định." : ""}</p>
+      <footer className="chan-trang"><div className="khung-rong chan-luoi">
+        <div><BoRau className="chan-bo" lat="var(--color-ma)" /><p className="chan-cau">Đặt rau từ khi còn trên luống</p><p className="mt-4 max-w-sm text-white/85">Rau Ni nối các hợp tác xã rau với gia đình ở Đà Nẵng.</p>{hotline && <p className="mt-3">Gọi chợ: <a className="font-semibold lien-sang" href={`tel:${hotline.replace(/\s/g, "")}`}>{hotline}</a></p>}</div>
+        <nav aria-label="Mua rau"><p>Mua rau</p><ul>{LINKS.map(([h, l]) => <li key={h}><Link href={h}>{l}</Link></li>)}</ul></nav>
+        <nav aria-label="Dành cho người bán"><p>Người bán</p><ul>{[["/dang-nhap", "Nông hộ, hợp tác xã vào đây"], ["/hop-tac-xa/dang-ky", "Đăng ký hợp tác xã"]].map(([h, l]) => <li key={h}><Link href={h}>{l}</Link></li>)}</ul></nav>
+        <nav aria-label="Thông tin"><p>Thông tin</p><ul>{[["/dieu-khoan", "Điều khoản mua bán"], ["/quyen-rieng-tu", "Quyền riêng tư"], ["/nguon-anh", "Nguồn ảnh"]].map(([h, l]) => <li key={h}><Link href={h}>{l}</Link></li>)}</ul></nav></div>
+        <p className="khung-rong chan-cuoi">Đề án tốt nghiệp ngành Thương mại điện tử.{demo ? " Tên người, số kg, giá và ngày hái trong bản này là giả định." : ""}</p>
       </footer>
     </>
   );

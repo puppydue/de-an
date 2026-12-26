@@ -21,7 +21,7 @@ export function refreshNews(db: Database, force = false, get: typeof fetch = fet
     if (!x.s.news.length || process.env.TAT_MANG === "1" || (!force && x.last && real.getTime() - Date.parse(x.last.at) < GIA_DINH.newsEveryMinutes * 60000)) return { added: 0, bad: [] };
     const bad: string[] = [], from = new Date(real.getTime() - GIA_DINH.newsDays * 86400000).toISOString(), found = (await Promise.all(x.s.news.map(async (src): Promise<NewsItem[]> => {
       try {
-        const res = await get(src.url, { signal: AbortSignal.timeout(12000), headers: { "User-Agent": "ChoLuong/1.0 (RSS reader)", Accept: "application/rss+xml, application/xml, text/xml" }, cache: "no-store" });
+        const res = await get(src.url, { signal: AbortSignal.timeout(12000), headers: { "User-Agent": "RauNi/1.0 (RSS reader)", Accept: "application/rss+xml, application/xml, text/xml" }, cache: "no-store" });
         if (!res.ok) throw new Error(String(res.status));
         const items = parseRss(await res.text());
         if (!items.length) throw new Error("không có tin");
@@ -70,7 +70,7 @@ async function pricesFromNews(db: Database, items: NewsItem[], get: typeof fetch
   const crops = await db.system((r) => r.list("crops", { active: true })), have = new Set((await db.system((r) => r.list("price_reports"))).map((p) => p.source_url));
   let added = 0;
   for (const n of items.filter((x) => (x.topic === "gia" || /giá/i.test(x.title)) && !have.has(x.url)).slice(0, 4)) try {
-    const res = await get(n.url, { signal: AbortSignal.timeout(12000), headers: { "User-Agent": "ChoLuong/1.0 (RSS reader)", Accept: "text/html" }, cache: "no-store" });
+    const res = await get(n.url, { signal: AbortSignal.timeout(12000), headers: { "User-Agent": "RauNi/1.0 (RSS reader)", Accept: "text/html" }, cache: "no-store" });
     if (!res.ok) continue;
     const found = pricesInText(plain((await res.text()).slice(0, 1_500_000)), crops), on = vnDate(n.published_at), at = (await db.now()).toISOString();
     if (!found.length) continue;

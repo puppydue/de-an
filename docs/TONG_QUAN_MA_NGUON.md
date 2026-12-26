@@ -652,6 +652,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `logo-htx.tsx` | Logo HTX, chưa có thì hiện chữ cái đầu | `LogoHtx` |
 | `logo.tsx` | Logo Rau Ni: bó rau buộc lạt | `BoRau`, `Logo` |
 | `luong.tsx` | Ảnh loại rau thay cho món chưa có ảnh | `DiaMon` |
+| `mau-rau.ts` | Màu nền, màu chữ đi với từng loại rau | `mauRau` |
 | `metrics.tsx` | Danh sách chỉ số | `MetricList` |
 | `mo-theo-neo.tsx` | Mở sẵn mục theo dấu # trên đường dẫn | `MoTheoNeo` |
 | `mua-lai.tsx` | Rau hay mua, một chạm vào giỏ | `MuaLai` |
@@ -679,7 +680,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `site-cards.tsx` | Thẻ rau, món trên website | `DishTile` |
 | `site.tsx` | Khung website công khai: đầu trang, chân trang | `Site` |
 | `so-tay.tsx` | Sổ tay bằng hình: dòng thời gian, đời lứa rau, thanh dự báo, lịch sử thay đổi, vòng đếm ngày | `DauViec`, `SoTay`, `DoiLuaRau`, `CacLanBao`, `LichSu`, `VongHai` |
-| `soi-tem.tsx` | Tem rau trên ảnh thật, bấm từng dòng để hiểu | `SoiTem` |
+| `soi-tem.tsx` | Tem rau cỡ lớn ở trang chủ, tự đi qua từng dòng | `SoiTem` |
 | `sow-form.tsx` | Ô ghi lứa mới | `SowForm` |
 | `thanh-toan.tsx` | Trang thanh toán | `ThanhToan` |
 | `theo-bo-rau.tsx` | Trang Cách hoạt động: đi theo một bó rau | `TheoBoRau` |
@@ -693,7 +694,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `voice.tsx` | Ghi bằng giọng nói | `VoiceNote` |
 | `canh.ts` | Vẽ vườn 3D bằng WebGL: đất, cây, dây, thẻ, trời | `xLuong`, `moVuon` |
 | `cuon-canh.ts` | Cuộn theo cảnh bằng chuột, phím, ngón tay | `useCuonCanh` |
-| `luong-rau.tsx` | Các cột ảnh rau mở ra khi rê chuột | `LuongRau` |
+| `luong-rau.tsx` | Sạp rau ở trang chủ: ảnh, thẻ giá, số kg còn | `LuongRau` |
 | `san-khau.tsx` | Khung chứa vườn: ảnh chờ, biển số kg, tạm dừng khi khuất, thay bằng ảnh khi máy không vẽ được | `SanKhau` |
 | `vu-rau.tsx` | Trang chủ: sáu đoạn chữ chạy theo tay cuộn, thước ngày | `VuRau` |
 | `vuon-dung.tsx` | Vườn đứng ở một cảnh, mở đầu trang con | `VuonDung` |

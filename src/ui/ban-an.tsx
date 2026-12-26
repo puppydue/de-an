@@ -4,16 +4,17 @@ import { Clock, Search, Shuffle, X } from "lucide-react";
 import Link from "next/link";
 import { useState, ViewTransition } from "react";
 import { hoaDau } from "@/domain/dates";
+import { mauRau } from "./mau-rau";
 import { Photo } from "./photo";
 export interface MonAn { id: string; name: string; intro: string; photo: string | null; coAnh: boolean; crop: string; cropName: string; minutes: number; steps: number; tags: string[]; grams: number }
 export interface RauMon { id: string; name: string; photo: string | null; con: string | null }
 const khongDau = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/gi, "d").toLowerCase();
-const KIEU = ["canh", "xào", "luộc", "gỏi", "lẩu"], NEN: Record<string, [string, string]> = { "cai-ngot": ["#ffd326", "#1f1b1d"], "mong-toi": ["#14592f", "#fff"], "rau-den": ["#7a1640", "#fff"], "rau-muong": ["#dcebc9", "#1f1b1d"] };
+const KIEU = ["canh", "xào", "luộc", "gỏi", "lẩu"];
 const kieuCua = (d: MonAn) => KIEU.find((k) => d.tags.includes(k)) ?? "khác";
 
 export function ThucDonRau({ list, rau, dau }: { list: MonAn[]; rau: RauMon[]; dau?: string }) {
   const [loai, setLoai] = useState(dau ?? rau[0]?.id), [phut, setPhut] = useState(0), [q, setQ] = useState(""), [tro, setTro] = useState<string | null>(null), key = khongDau(q.trim());
-  const ra = list.filter((d) => (key ? [d.name, d.cropName, ...d.tags].some((t) => khongDau(t).includes(key)) : d.crop === loai) && (!phut || d.minutes <= phut)), nhom = [...KIEU, "khác"].map((k) => [k, ra.filter((d) => kieuCua(d) === k)] as const).filter(([, x]) => x.length), noi = ra.find((d) => d.id === tro) ?? ra.find((d) => d.coAnh || d.photo) ?? ra[0], [nen, chu] = NEN[loai] ?? ["#14592f", "#fff"];
+  const ra = list.filter((d) => (key ? [d.name, d.cropName, ...d.tags].some((t) => khongDau(t).includes(key)) : d.crop === loai) && (!phut || d.minutes <= phut)), nhom = [...KIEU, "khác"].map((k) => [k, ra.filter((d) => kieuCua(d) === k)] as const).filter(([, x]) => x.length), noi = ra.find((d) => d.id === tro) ?? ra.find((d) => d.coAnh || d.photo) ?? ra[0], [nen, chu] = mauRau(loai);
   const boc = () => { const x = ra.filter((d) => d.id !== noi?.id); if (x.length) setTro(x[Math.floor(Math.random() * x.length)].id); };
   return (
     <div className="bang-mon" style={{ background: nen, color: chu }}>

@@ -77,6 +77,7 @@ Tham khảo thêm: [nhãn thùng nông sản xưa](https://creativepro.com/scann
 | Trang | Điểm nhấn |
 | --- | --- |
 | Trang chủ | Vườn chạy theo tay cuộn, thước ngày của vụ, bốn cột rau mở ra khi rê chuột |
+| Trang chủ, dưới mảnh vườn | Sạp rau: ảnh chiếm phần lớn màn hình, giá treo như thẻ giá ngoài chợ. Tem rau cỡ lớn tự đi qua từng dòng. Món ăn nửa ảnh, nửa màu của loại rau |
 | Rau tuần này | Vườn có biển số kg, đồng hồ đếm tới giờ khóa đơn |
 | Nấu gì | Chọn rau trong tủ, ra bảng thực đơn kiểu quán cơm. Mỗi lúc chỉ thấy món của một loại rau, màu nền đổi theo rau |
 | Cách hoạt động | Đi theo một bó rau: sợi lạt vẽ dần theo tay cuộn, qua luống, giữ phần, chia đơn, hái, giao, mâm cơm |
@@ -130,6 +131,7 @@ Chữ lớn nhô lên từng chữ, ảnh mở rộng ra, các ô hiện lần l
 | Cách vẽ đất, cây, dây, trời | `src/ui/vuon/canh.ts` |
 | Nhịp lăn chuột, vuốt tay | `src/domain/cuon.ts`, `src/ui/vuon/cuon-canh.ts` |
 | Logo | `src/ui/logo.tsx`, `src/app/icon.svg` |
+| Trang chủ dưới mảnh vườn, chân trang | `src/app/trang-chu.css`, `src/ui/vuon/luong-rau.tsx`, `src/ui/soi-tem.tsx`, `src/ui/tuong-tac.tsx` |
 | Trang Cách hoạt động | `src/ui/theo-bo-rau.tsx`, `src/app/theo-bo.css`, `src/domain/soi-lat.ts` |
 | Bảng món theo rau | `src/ui/ban-an.tsx` |
 | Trang làm việc của bốn vai | `src/app/viec.css`, `src/ui/shell.tsx` |

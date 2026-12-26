@@ -6,6 +6,7 @@ import "./globals.css";
 import "./vuon.css";
 import "./viec.css";
 import "./theo-bo.css";
+import "./trang-chu.css";
 import "./giao.css";
 
 export const metadata: Metadata = { title: { default: "Rau Ni, đặt rau từ khi còn trên luống", template: "%s, Rau Ni" }, description: "Đặt rau từ khi còn trên luống" };

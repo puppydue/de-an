@@ -19,5 +19,5 @@ export async function GET(_: Request, { params }: { params: Promise<{ bang: stri
   } else if (bang === "cau-that") {
     rows = [["Câu nói", "Việc", "Máy đoán", "Ngày"], ...(await voiceSamples(db, u)).map((x) => [x.text, KIND_VN[x.kind], KIND_VN[x.guess], x.created_at.slice(0, 10)])];
   } else return new Response("Không có bảng này", { status: 404 });
-  return new Response(toCsv(rows), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="cho-luong-${bang}.csv"`, "Cache-Control": "no-store" } });
+  return new Response(toCsv(rows), { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="rau-ni-${bang}.csv"`, "Cache-Control": "no-store" } });
 }

@@ -13,7 +13,7 @@ export function SoiTem({ qr }: { qr: React.ReactNode }) {
   const [on, setOn] = useState(3);
   return (
     <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
-      <figure className="hien"><div className="ban-tem relative overflow-clip rounded-[2rem]"><Photo id="bo-rau" decorative className="!absolute inset-0 size-full" sizes="(min-width: 1024px) 620px, 100vw" />
+      <figure className="hien"><div className="ban-tem relative overflow-clip rounded-3xl"><Photo id="bo-rau" decorative className="!absolute inset-0 size-full" sizes="(min-width: 1024px) 620px, 100vw" />
         <div className="tem-giay"><span className="day-tem" aria-hidden="true" /><div className="flex items-start justify-between gap-3 border-b-2 border-[#23422f] pb-[3cqw]"><div><p className="text-[2.9cqw] leading-tight font-semibold tracking-wide text-[#3c5a47]">CHỢ LUỐNG</p><p className="font-dau text-[8cqw] leading-none font-black">Rau muống</p><p className="mt-[1.2cqw] text-[3.4cqw] leading-tight">Khối lượng <b>0,5 kg</b></p></div>{qr}</div>
           <ul>{DONG.map((d, i) => <li key={d.k}><button type="button" aria-pressed={on === i} onClick={() => setOn(i)} className="dong-giay"><span>{d.k}</span><b>{d.v}</b></button></li>)}</ul><p className="pt-[2cqw] text-[2.7cqw] leading-tight text-[#3c5a47]">Tem ví dụ. Quét mã để xem sổ của lứa rau.</p></div></div>
         <figcaption className="phu mt-3 text-sm">Ảnh dựng: tem ví dụ đặt lên ảnh bó rau muống thật.</figcaption></figure>

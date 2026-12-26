@@ -1,6 +1,6 @@
 "use client";
 /** Các khối tương tác của website: đếm giờ khóa đơn, chọn món. */
-import { ArrowRight, Shuffle } from "lucide-react";
+import { Shuffle } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { hoaDau } from "@/domain/dates";
@@ -27,13 +27,13 @@ export function HomNayNauGi({ dishes }: { dishes: MonChon[] }) {
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Kiểu món">{["", ...KIEU].map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className="kieu">{k ? hoaDau(k) : "Món nào cũng được"}</button>)}</div>
-      <div className="mt-6 grid overflow-clip rounded-[2rem] bg-white shadow-[0_24px_60px_-30px_#0d3b2666] lg:grid-cols-[1.1fr_1fr]">
+      <div className="mt-6 grid overflow-clip rounded-3xl bg-white shadow-[0_24px_60px_-30px_#4d102966] lg:grid-cols-[1.1fr_1fr]">
         <div className="relative min-h-72 overflow-clip sm:min-h-[420px]"><div key={d.id} className={`absolute inset-0 ${spin ? "" : "anh-ra"}`}>{d.photo || d.hasPhoto ? <Photo id={d.id} photo={d.photo} className="size-full" sizes="(min-width: 1024px) 640px, 100vw" /> : <DiaMon crop={d.crop} tags={d.tags} className="size-full" />}</div>
           <button type="button" onClick={pick} className="nut nut-ma absolute bottom-5 left-5 shadow-lg" aria-disabled={spin}><Shuffle className={`size-5 ${spin ? "animate-spin" : ""}`} aria-hidden="true" />Bốc món khác</button></div>
         <div className="flex flex-col p-6 sm:p-9"><div aria-live={spin ? "off" : "polite"}><h3 className="font-dau text-4xl leading-none font-extrabold">{d.name}</h3><p className="mt-3 text-lg text-mo">{d.intro}</p></div>
           <ol className="mt-6 flex flex-wrap gap-2" aria-label="Các bước">{d.acts.map((a, i) => <li key={`${d.id}${i}`} className="buoc-nho flex items-center gap-2 rounded-full bg-nen py-1.5 pr-4 pl-1.5 font-medium" style={{ animationDelay: `${i * 70}ms` }}><span className="grid size-7 place-items-center rounded-full bg-la text-sm text-white">{i + 1}</span>{ACT_LABEL[a]}</li>)}</ol>
           <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-7"><SoNguoi value={size} onChange={setSize} /><p className="leading-tight"><b key={d.grams * size} className="nay inline-block text-2xl">{(d.grams * size).toLocaleString("vi-VN")} g</b><span className="block text-mo">{d.cropName}, khoảng {(Math.round((d.grams * size * d.price) / 1e6) * 1000).toLocaleString("vi-VN")}đ</span></p></div>
-          <Link href={`/mon/${d.id}?nguoi=${size}`} className="nut mui-ten mt-5">Xem cách nấu, {d.minutes} phút<ArrowRight className="size-5" aria-hidden="true" /></Link></div>
+          <Link href={`/mon/${d.id}?nguoi=${size}`} className="nut mui-ten mt-5">Xem cách nấu, {d.minutes} phút</Link></div>
       </div>
     </div>
   );

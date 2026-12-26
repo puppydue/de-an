@@ -105,7 +105,7 @@ Số trên trang hiện lấy từ dữ liệu giả định. **Đừng đưa v�
 - [ ] Khảo sát 30 gia đình về bữa ăn
 - [ ] Xin sổ cũ của HTX rồi nhập ở `/htx/rau`
 - [ ] Thay số giả định bằng số thật
-- [ ] Kiểm tra tên "Chợ Luống" đã có ai dùng chưa
+- [ ] Kiểm tra tên "Rau Ni" đã có ai dùng chưa
 - [ ] Hỏi thầy về phạm vi, về việc dùng sổ tay của thầy, và về chỗ khác bản chốt ở mục 11
 - [ ] Chạy thật 4 tuần
 

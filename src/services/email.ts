@@ -43,7 +43,7 @@ export async function saveMail(db: Database, user: User, i: MailInfo & { host: s
   requireRole(user, "coordinator");
   const site = i.site.trim().replace(/\/+$/, ""), replyTo = i.replyTo.trim() ? cleanEmail(i.replyTo) ?? fail("Email nhận trả lời chưa đúng.") : "";
   if (site && !/^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(site)) fail("Địa chỉ web phải có dạng https://ten-mien.vn");
-  await patchSettings(db, user, { mail: { senderName: i.senderName.trim().slice(0, 60) || "Chợ Luống", address: i.address.trim().slice(0, 200), replyTo, site } }, "Sửa thông tin người gửi email");
+  await patchSettings(db, user, { mail: { senderName: i.senderName.trim().slice(0, 60) || "Rau Ni", address: i.address.trim().slice(0, 200), replyTo, site } }, "Sửa thông tin người gửi email");
   if (process.env.SMTP_HOST) return;
   const host = i.host.trim().toLowerCase(), old = (await getSecrets(db)).smtp;
   if (!host) { if (old) await saveSecrets(db, () => ({ smtp: null })); return; }
@@ -80,7 +80,7 @@ export async function saveEmail(db: Database, user: User, i: { email: string; ma
     if (sentLately.length >= 3) fail("Chợ vừa gửi mấy thư xác nhận. Hãy xem hộp thư, cả mục Thư rác, hoặc thử lại sau một giờ.");
     await w.update("households", h.id, { email, email_verified_at: null, ...consent });
     if (!smtp && db.mode === "that") return "Đã lưu email. Chợ chưa bật gửi thư, khi bật bạn bấm lưu lại để nhận thư xác nhận.";
-    await queue(w, now, { household_id: h.id, kind: "verify", to_addr: email, subject: subjectOf("Xác nhận email của bạn", false), content: { heading: "Xác nhận email của bạn", lines: ["Có người vừa khai địa chỉ này để nhận tin về đơn rau ở Chợ Luống.", `Đúng là bạn thì bấm nút dưới đây trong ${VERIFY_DAYS} ngày. Không phải bạn thì bỏ qua thư này, chợ sẽ không gửi gì thêm.`], button: { label: "Xác nhận email", url: `${site(s)}/xac-nhan-email/${sign("v", h.id, `${email} ${now.getTime() + VERIFY_DAYS * 24 * HOUR}`)}` } } });
+    await queue(w, now, { household_id: h.id, kind: "verify", to_addr: email, subject: subjectOf("Xác nhận email của bạn", false), content: { heading: "Xác nhận email của bạn", lines: ["Có người vừa khai địa chỉ này để nhận tin về đơn rau ở Rau Ni.", `Đúng là bạn thì bấm nút dưới đây trong ${VERIFY_DAYS} ngày. Không phải bạn thì bỏ qua thư này, chợ sẽ không gửi gì thêm.`], button: { label: "Xác nhận email", url: `${site(s)}/xac-nhan-email/${sign("v", h.id, `${email} ${now.getTime() + VERIFY_DAYS * 24 * HOUR}`)}` } } });
     return "Đã gửi thư xác nhận. Mở thư và bấm nút trong đó.";
   });
 }
@@ -196,10 +196,10 @@ export async function testMail(db: Database, user: User, to: string, send?: Send
   if (db.mode === "demo" && !send) fail("Bản xem thử không gửi thư thật.");
   const addr = cleanEmail(to) ?? fail("Email nhận thử chưa đúng."), smtp = await getSmtp(db), s = await db.system(getSettings), now = await db.now();
   if (!smtp && !send) fail("Chưa khai máy chủ thư.");
-  const content: EmailContent = { heading: "Thư gửi thử", lines: ["Bạn đọc được thư này nghĩa là Chợ Luống đã gửi email được."] }, { html, text } = renderEmail(content, senderOf(s, smtp), false);
+  const content: EmailContent = { heading: "Thư gửi thử", lines: ["Bạn đọc được thư này nghĩa là Rau Ni đã gửi email được."] }, { html, text } = renderEmail(content, senderOf(s, smtp), false);
   let error: string | null = null;
-  try { await (send ?? smtpSender(smtp!))({ from: `"${s.mail.senderName.replace(/["\\\r\n]/g, "")}" <${smtp?.from ?? "cho@example.com"}>`, to: addr, subject: "Thư gửi thử từ Chợ Luống", text, html, headers: {} }); } catch (e) { error = mailError(e); }
-  await db.write(async (w) => { const id = await queue(w, now, { household_id: null, kind: "test", to_addr: addr, subject: "Thư gửi thử từ Chợ Luống", content }); await w.update("emails", id, error ? { status: "failed", error } : { status: "sent", sent_at: now.toISOString() }); });
+  try { await (send ?? smtpSender(smtp!))({ from: `"${s.mail.senderName.replace(/["\\\r\n]/g, "")}" <${smtp?.from ?? "cho@example.com"}>`, to: addr, subject: "Thư gửi thử từ Rau Ni", text, html, headers: {} }); } catch (e) { error = mailError(e); }
+  await db.write(async (w) => { const id = await queue(w, now, { household_id: null, kind: "test", to_addr: addr, subject: "Thư gửi thử từ Rau Ni", content }); await w.update("emails", id, error ? { status: "failed", error } : { status: "sent", sent_at: now.toISOString() }); });
   if (error) fail(error);
 }
 /** Khách bấm nút trong thư, hoặc bấm tin trong ứng dụng. Trả về trang cần mở. */

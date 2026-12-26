@@ -45,7 +45,7 @@ export async function decideCoop(db: Database, user: User, i: { id: string; ok: 
     const u = await insertUser(w, now, { name: a.contact, role: "manager", cooperative_id: coop });
     await w.update("coop_applications", a.id, { status: "approved", answer: i.answer.trim().slice(0, 300) || null, cooperative_id: coop, decided_at: now.toISOString() });
     await audit(w, now, user, { entity: "cooperative", entity_id: coop, cooperative_id: coop, action: "Nhận HTX mới", reason: `${a.name}, từ đơn ${a.id}` });
-    await notify(w, now, { cooperative_id: coop, kind: "coop_welcome", ref: coop, title: "Chào mừng HTX tham gia Chợ Luống", body: "Việc đầu tiên: ghi điểm gom rau, thêm nông hộ và luống. Sau đó nông hộ ghi lứa đang trồng.", link: "/htx/nong-ho" });
+    await notify(w, now, { cooperative_id: coop, kind: "coop_welcome", ref: coop, title: "Chào mừng HTX tham gia Rau Ni", body: "Việc đầu tiên: ghi điểm gom rau, thêm nông hộ và luống. Sau đó nông hộ ghi lứa đang trồng.", link: "/htx/nong-ho" });
     return { userId: u.id, phone: a.phone };
   });
   return made && db.mode === "that" ? issuePassword(db, user, made.userId, made.phone) : null;

@@ -1,6 +1,6 @@
 @echo off
 cd /d "%~dp0"
-title Cho Luong - BAN XEM THU
+title Rau Ni - BAN XEM THU
 where node >nul 2>nul
 if errorlevel 1 (
   echo May chua co Node.js. Vao https://nodejs.org tai ban LTS, cai xong roi bam lai tep nay.

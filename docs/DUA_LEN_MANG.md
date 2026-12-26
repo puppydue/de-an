@@ -1,4 +1,4 @@
-# Đưa Chợ Luống lên mạng
+# Đưa Rau Ni lên mạng
 
 Trên máy bạn, web đã chạy đủ. Đưa lên mạng để người khác vào được, để SePay báo tiền, và để điện thoại nhận thông báo (điện thoại chỉ cho khi địa chỉ là `https`).
 
@@ -92,7 +92,7 @@ Tạo chuỗi ngẫu nhiên:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Tệp `docs/n8n/cho-luong.json` là mẫu n8n cho cách này, không bắt buộc. Cách A và B không cần n8n.
+Tệp `docs/n8n/rau-ni.json` là mẫu n8n cho cách này, không bắt buộc. Cách A và B không cần n8n.
 
 ## D. Nhận tiền
 

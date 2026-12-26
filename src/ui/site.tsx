@@ -23,7 +23,7 @@ export async function Site({ children, noi }: { children: ReactNode; /** Đầu 
       <DemoBar />
       <DauTrang noi={noi}>
         <div className="khung flex h-16 items-center gap-6 max-sm:gap-3">
-          <Link href="/" aria-label="Chợ Luống, về trang chủ" className="flex min-h-11 shrink-0 items-center"><Logo /></Link>
+          <Link href="/" aria-label="Rau Ni, về trang chủ" className="flex min-h-11 shrink-0 items-center"><Logo /></Link>
           <TopNav items={menu} />
           <span className="ml-auto" />{shop && <GioNut hang={hang} canOrder={!!u} />}<Link href={u ? go : "/dang-nhap"} className="nut -ml-1 rounded-full px-4 text-[15px] whitespace-nowrap sm:-ml-1" style={{ minHeight: 44 }}>{label}</Link>
           <details className="group relative lg:hidden"><summary aria-label="Mở menu" className="grid size-11 list-none place-items-center rounded-lg [&::-webkit-details-marker]:hidden"><Menu className="size-6" aria-hidden="true" /></summary>
@@ -38,7 +38,7 @@ export async function Site({ children, noi }: { children: ReactNode; /** Đầu 
           <nav aria-label="Mua rau"><p className="font-semibold">Mua rau</p><ul className="mt-2">{LINKS.map(([h, l]) => <li key={h}><Link className="flex min-h-10 items-center text-white/90 hover:text-white" href={h}>{l}</Link></li>)}</ul></nav>
           <nav aria-label="Dành cho người bán"><p className="font-semibold">Khác</p><ul className="mt-2"><li><Link className="flex min-h-10 items-center text-white/90 hover:text-white" href="/dang-nhap">Nông hộ và hợp tác xã</Link></li>{[["/hop-tac-xa/dang-ky", "HTX đăng ký tham gia"], ["/dieu-khoan", "Điều khoản mua bán"], ["/quyen-rieng-tu", "Quyền riêng tư"], ["/nguon-anh", "Nguồn ảnh"]].map(([h, l]) => <li key={h}><Link className="flex min-h-10 items-center text-white/90 hover:text-white" href={h}>{l}</Link></li>)}</ul></nav>
         </div>
-        <Link href="/" aria-hidden="true" tabIndex={-1} className="chan-chu">Chợ Luống</Link>
+        <Link href="/" aria-hidden="true" tabIndex={-1} className="chan-chu">Rau Ni</Link>
         <p className="khung py-5 text-sm text-white/90">Đề án tốt nghiệp ngành Thương mại điện tử.{demo ? " Tên người, số kg, giá và ngày hái trong bản này là giả định." : ""}</p>
       </footer>
     </>

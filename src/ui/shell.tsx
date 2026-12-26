@@ -26,7 +26,7 @@ export async function Shell({ user, children }: { user: User; children: ReactNod
       <DemoBar />
       <header className={`khong-in sticky top-0 z-30 border-b border-vien bg-white ${shop ? "" : "lg:hidden"}`}>
         <div className={`flex h-16 items-center gap-2 lg:gap-5 ${shop ? "khung" : "px-4 sm:px-6"}`}>
-          <Link href="/" aria-label="Chợ Luống, về trang chủ" className="flex min-h-11 shrink-0 items-center"><Logo /></Link>
+          <Link href="/" aria-label="Rau Ni, về trang chủ" className="flex min-h-11 shrink-0 items-center"><Logo /></Link>
           {shop && <TopNav items={items} />}
           <Chuong unread={unread} />
           {shop && <GioNut hang={hang} canOrder />}
@@ -35,7 +35,7 @@ export async function Shell({ user, children }: { user: User; children: ReactNod
       </header>
       {shop ? <main className="lam-chinh khung">{children}</main> : (
         <div className="lam-khung">
-          <aside className="khong-in cot-lam"><div className="cot-trong"><div className="flex items-center pb-4"><Link href="/" aria-label="Chợ Luống, về trang chủ" className="flex min-h-11 items-center pl-2"><Logo light /></Link><Chuong unread={unread} toi /></div>
+          <aside className="khong-in cot-lam"><div className="cot-trong"><div className="flex items-center pb-4"><Link href="/" aria-label="Rau Ni, về trang chủ" className="flex min-h-11 items-center pl-2"><Logo light /></Link><Chuong unread={unread} toi /></div>
             <div className="cot-muc"><SideNav items={items} more={more} /></div>
             <div className="cot-nguoi"><Link href="/tai-khoan" className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1.5 hover:bg-white/10"><span className="chu-cai" aria-hidden="true">{user.name.trim().split(/\s+/).at(-1)![0]}</span><span className="min-w-0 leading-tight"><b className="block truncate font-semibold">{user.name}</b><span className="block text-sm text-white/75">{VAI[user.role]}</span></span></Link><Leave toi /></div></div></aside>
           <main className="lam-chinh">{children}</main>

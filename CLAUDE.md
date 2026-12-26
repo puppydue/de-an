@@ -1,4 +1,4 @@
-# Chợ Luống
+# Rau Ni
 
 Nền tảng thương mại điện tử kết nối cung – cầu rau an toàn giữa các hợp tác xã (HTX) và hộ gia đình tại Đà Nẵng. Đây là đề án tốt nghiệp của một sinh viên TMĐT, không phải dân lập trình chuyên.
 

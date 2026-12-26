@@ -11,19 +11,19 @@ import { NO_AUTO } from "@/domain/auto";
 export async function dump(db: Database): Promise<Buffer> {
   const at = (await db.now()).toISOString();
   const tables = await db.system(async (r) => { const out: Record<string, unknown[]> = {}; for (const t of TABLE_NAMES) out[t] = t === "sessions" ? [] : await r.list(t); return out; });
-  return gzipSync(JSON.stringify({ ung_dung: "cho-luong", ban: 1, luc: at, tables }));
+  return gzipSync(JSON.stringify({ ung_dung: "rau-ni", ban: 1, luc: at, tables }));
 }
 export async function saveBackup(db: Database, dir: string): Promise<string> {
-  const folder = path.join(dir, "sao-luu"), name = `cho-luong-${(await db.now()).toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-")}.json.gz`;
+  const folder = path.join(dir, "sao-luu"), name = `rau-ni-${(await db.now()).toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-")}.json.gz`;
   fs.mkdirSync(folder, { recursive: true, mode: 0o700 });
   fs.writeFileSync(path.join(folder, `${name}.tam`), await dump(db), { mode: 0o600 });
   fs.renameSync(path.join(folder, `${name}.tam`), path.join(folder, name));
-  for (const old of fs.readdirSync(folder).filter((f) => /^cho-luong-.*\.json\.gz$/.test(f)).sort().slice(0, -GIA_DINH.backupsKept)) fs.unlinkSync(path.join(folder, old));
+  for (const old of fs.readdirSync(folder).filter((f) => /^(?:rau-ni|cho-luong)-.*\.json\.gz$/.test(f)).sort().slice(0, -GIA_DINH.backupsKept)) fs.unlinkSync(path.join(folder, old));
   return name;
 }
 export function readBackup(file: string): State {
   const x = JSON.parse(gunzipSync(fs.readFileSync(file)).toString("utf8")) as { ung_dung?: string; ban?: number; tables: Partial<State> };
-  if (x.ung_dung !== "cho-luong" || x.ban !== 1) throw new Error("Tệp này không phải bản sao lưu của Chợ Luống.");
+  if (!["rau-ni", "cho-luong"].includes(x.ung_dung ?? "") || x.ban !== 1) throw new Error("Tệp này không phải bản sao lưu của Rau Ni.");
   const s = Object.fromEntries(TABLE_NAMES.map((t) => [t, x.tables[t] ?? []])) as unknown as State;
   // Bản sao lưu từ trước khi có các cột này.
   s.cooperatives = s.cooperatives.map((c) => ({ ...c, photo_id: c.photo_id ?? null, auto: c.auto ?? { ...NO_AUTO } }));

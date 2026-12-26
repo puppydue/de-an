@@ -11,7 +11,7 @@ export function BanAn({ list }: { list: MonAn[] }) {
   const ray = useRef<HTMLUListElement>(null), di = (d: number) => ray.current?.scrollBy({ left: d * Math.min(ray.current.clientWidth * 0.8, 900), behavior: "smooth" });
   return (
     <div className="ban-an"><ul ref={ray} aria-label="Món có ảnh" tabIndex={0}>{list.map((d, i) => <li key={d.id}><Link href={`/mon/${d.id}`} className="dia"><ViewTransition name={`mon-${d.id}`} share="anh-di"><span className="dia-anh"><Photo id={d.id} photo={d.photo} decorative priority={i < 2} className="size-full" sizes="(min-width: 1024px) 560px, 82vw" /></span></ViewTransition><span className="dia-chu"><b>{d.name}</b><span><Clock className="size-4.5" aria-hidden="true" />{d.minutes} phút</span></span></Link></li>)}</ul>
-      <div className="khung mt-5 flex justify-end gap-2 max-sm:hidden"><button type="button" aria-label="Món trước" onClick={() => di(-1)} className="nut nut-mo size-13 !px-0"><ArrowLeft className="size-6" aria-hidden="true" /></button><button type="button" aria-label="Món sau" onClick={() => di(1)} className="nut nut-ma size-13 !px-0"><ArrowRight className="size-6" aria-hidden="true" /></button></div></div>
+      <div className="khung mt-5 flex justify-end gap-2 max-sm:hidden"><button type="button" aria-label="Món trước" onClick={() => di(-1)} className="nut nut-mo size-13 !px-0"><ArrowLeft className="size-6" aria-hidden="true" /></button><button type="button" aria-label="Món sau" onClick={() => di(1)} className="nut nut-ma size-13 !px-0"></button></div></div>
   );
 }
 export function ThucDonDai({ list, rau, dau }: { list: MonAn[]; rau: { id: string; name: string }[]; dau?: string }) {

@@ -33,7 +33,7 @@ Vụ mẫu 28 ngày (phun ngày 12, cách ly 7 ngày) là **giả định**.
 
 Chỉ học cách làm. Không chép hình, chữ hay mã của ai.
 
-## Nét riêng của Chợ Luống
+## Nét riêng của Rau Ni
 
 - **Vườn của chợ:** bốn loại rau đúng loại chợ bán. Lá cắt từ ảnh thật của dự án. Riêng lá rau muống mượn hình lá mồng tơi, đổi màu.
 - **Mép đất:** các phần của trang nối nhau bằng đường lượn như mặt luống.

@@ -1,6 +1,6 @@
 # Công nghệ và phương pháp
 
-Hệ thống Chợ Luống làm bằng gì, tính toán ra sao, vì sao chọn vậy. Cập nhật 26/12/2026.
+Hệ thống Rau Ni làm bằng gì, tính toán ra sao, vì sao chọn vậy. Cập nhật 26/12/2026.
 
 Cách dùng từng màn hình: [Hướng dẫn sử dụng](HUONG_DAN_SU_DUNG.md). Từng tệp code: [Tổng quan mã nguồn](TONG_QUAN_MA_NGUON.md).
 
@@ -19,7 +19,7 @@ Cách dùng từng màn hình: [Hướng dẫn sử dụng](HUONG_DAN_SU_DUNG.md
 
 ## 1. Nhìn toàn hệ thống
 
-Chợ Luống là sàn đặt trước rau an toàn, nối các hợp tác xã (HTX) với gia đình ở Đà Nẵng. Khách đặt khi rau còn trên luống. HTX hái đúng số đã đặt. Đơn cũ giúp tính vụ sau gieo bao nhiêu.
+Rau Ni là sàn đặt trước rau an toàn, nối các hợp tác xã (HTX) với gia đình ở Đà Nẵng. Khách đặt khi rau còn trên luống. HTX hái đúng số đã đặt. Đơn cũ giúp tính vụ sau gieo bao nhiêu.
 
 | Người dùng | Làm gì trên web |
 | --- | --- |

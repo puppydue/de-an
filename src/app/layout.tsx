@@ -6,7 +6,7 @@ import "./globals.css";
 import "./vuon.css";
 import "./viec.css";
 
-export const metadata: Metadata = { title: { default: "Chợ Luống", template: "%s · Chợ Luống" }, description: "Đặt trước rau an toàn từ các hợp tác xã ở Đà Nẵng." };
+export const metadata: Metadata = { title: { default: "Rau Ni, đặt rau từ khi còn trên luống", template: "%s, Rau Ni" }, description: "Đặt rau từ khi còn trên luống" };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff" };
 export const dynamic = "force-dynamic";
 

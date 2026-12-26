@@ -7,7 +7,7 @@ Dán **prompt trọn bộ** để làm hết hệ thống trong một lần. Cá
 Chọn chế độ Auto hoặc Accept edits (không chọn Plan, vì Plan sẽ dừng chờ duyệt).
 
 ```
-Đọc CLAUDE.md, docs/DAC_TA.md và docs/PROMPT_TUNG_BUOC.md. Hãy xây TRỌN BỘ hệ thống Chợ Luống, làm liên tục từ giai đoạn 1 đến giai đoạn 7, không dừng chờ tôi duyệt.
+Đọc CLAUDE.md, docs/DAC_TA.md và docs/PROMPT_TUNG_BUOC.md. Hãy xây TRỌN BỘ hệ thống Rau Ni, làm liên tục từ giai đoạn 1 đến giai đoạn 7, không dừng chờ tôi duyệt.
 
 Cách làm:
 - Làm đúng thứ tự. Mỗi giai đoạn phải đạt mục "Xong khi" rồi mới sang giai đoạn sau.

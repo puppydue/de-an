@@ -4,7 +4,7 @@ Viết để bạn tự trình bày trước hội đồng. Mỗi giai đoạn: 
 
 ## Một câu tóm tắt
 
-Rau dễ hỏng nên phải bán trước khi hái. Chợ Luống cho gia đình đặt rau còn trên luống, gom đơn, chia cho nhiều HTX, hái đúng số đã đặt, rồi dùng đơn đó để gợi ý vụ sau gieo gì.
+Rau dễ hỏng nên phải bán trước khi hái. Rau Ni cho gia đình đặt rau còn trên luống, gom đơn, chia cho nhiều HTX, hái đúng số đã đặt, rồi dùng đơn đó để gợi ý vụ sau gieo gì.
 
 ## Giai đoạn 1: Khung và dữ liệu
 
@@ -167,7 +167,7 @@ Không. Cuộn xuống là đi hết một vụ rau, và mỗi cảnh là một 
 
 *Hỏi khó:* "Có làm web chậm không?" Trang chủ tải khoảng 700 KB ở bản xem thử. Cuộn qua khỏi vườn thì ngừng vẽ. Máy không vẽ được thì hiện ảnh chụp sẵn. Chưa đo trên điện thoại thật.
 
-*Hỏi khó:* "Ý tưởng lấy ở đâu?" Học cách kể chuyện theo tay cuộn từ vài website nông nghiệp, ghi ở `THIET_KE_GIAO_DIEN.md`. Nội dung mảnh vườn là của riêng Chợ Luống.
+*Hỏi khó:* "Ý tưởng lấy ở đâu?" Học cách kể chuyện theo tay cuộn từ vài website nông nghiệp, ghi ở `THIET_KE_GIAO_DIEN.md`. Nội dung mảnh vườn là của riêng Rau Ni.
 
 ## Vườn ở trang chính của nông hộ có thật không?
 

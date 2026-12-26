@@ -1,5 +1,5 @@
 "use client";
-import { ArrowRight, Home, MapPin, MapPinPlus, ShieldCheck } from "lucide-react";
+import { Home, MapPin, MapPinPlus, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -29,7 +29,7 @@ export function ThanhToan({ hang, home, addresses, districts, note }: { hang: Ha
         {lines.map((l) => <input key={khoa(l)} type="hidden" name={`kg|${khoa(l)}`} value={l.kg} />)}{gio.dishes.map((d) => <input key={d} type="hidden" name="dish" value={d} />)}{gio.suggested.map((d) => <input key={d} type="hidden" name="suggested" value={d} />)}
         <h2>Tóm tắt</h2><dl className="mt-3 grid gap-2"><div className="flex justify-between"><dt className="text-mo">Tiền rau</dt><dd className="tabular-nums">{tien(total)}</dd></div><div className="flex justify-between border-t border-vien pt-3 text-xl font-bold"><dt>Tổng</dt><dd className="tabular-nums">{tien(total)}</dd></div></dl>
         <label className="mt-4 block"><span className="nhan">Dặn người giao</span><input className="o" name="note" maxLength={200} defaultValue={note} placeholder="Ví dụ: gửi bác bảo vệ" /></label>
-        <div className="mt-4"><Submit disabled={!ready && !ship} className="nut mui-ten min-h-14 w-full rounded-full text-lg">{rounds.length > 1 ? `Đặt trước ${rounds.length} đơn` : "Đặt trước"}<ArrowRight className="size-5" aria-hidden="true" /></Submit></div>
+        <div className="mt-4"><Submit disabled={!ready && !ship} className="nut mui-ten min-h-14 w-full rounded-full text-lg">{rounds.length > 1 ? `Đặt trước ${rounds.length} đơn` : "Đặt trước"}</Submit></div>
         <p className="phu mt-3 flex gap-2 text-sm"><ShieldCheck className="size-5 shrink-0 text-la" aria-hidden="true" />Đặt xong có mã QR chuyển khoản. Chưa chuyển tiền tới giờ khóa thì đơn tự hủy, không mất gì.</p>
       </ActionForm>
     </div>

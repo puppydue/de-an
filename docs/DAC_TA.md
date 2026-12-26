@@ -1,4 +1,4 @@
-# Đặc tả nghiệp vụ Chợ Luống
+# Đặc tả nghiệp vụ Rau Ni
 
 Mọi con số trong ví dụ là **giả định** để kiểm tra công thức, chưa phải số thật của HTX.
 

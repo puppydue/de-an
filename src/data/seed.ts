@@ -110,7 +110,7 @@ export function buildSeed(now: Date): State {
     ...farmers.map((f) => ({ id: `u-${f.id}`, name: f.name, role: "farmer" as const, cooperative_id: f.cooperative_id, farmer_id: f.id, household_id: null, auth_user_id: null, active: true, created_at: vnTime(d(-40), 8) })),
     ...cooperatives.map((c) => ({ id: `u-${c.id}`, name: `Quản lý ${c.name}`, role: "manager" as const, cooperative_id: c.id, farmer_id: null, household_id: null, auth_user_id: null, active: true, created_at: vnTime(d(-40), 8) })),
     ...households.map((g) => ({ id: `u-${g.id}`, name: g.name, role: "household" as const, cooperative_id: null, farmer_id: null, household_id: g.id, auth_user_id: null, active: true, created_at: vnTime(d(-40), 8) })),
-    { id: "u-dieu-phoi", name: "Điều phối Chợ Luống", role: "coordinator", cooperative_id: null, farmer_id: null, household_id: null, auth_user_id: null, active: true, created_at: vnTime(d(-40), 8) },
+    { id: "u-dieu-phoi", name: "Điều phối Rau Ni", role: "coordinator", cooperative_id: null, farmer_id: null, household_id: null, auth_user_id: null, active: true, created_at: vnTime(d(-40), 8) },
   ];
 
   const sale_rounds: State["sale_rounds"] = [

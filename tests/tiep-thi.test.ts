@@ -58,7 +58,7 @@ describe("phép tính thuần", () => {
   });
   it("email: nhãn [QC], thông tin người gửi ngay trước phần từ chối, chống chèn mã", () => {
     expect(subjectOf("Rau\r\nBcc: ai@do.vn", true)).toBe("[QC] Rau Bcc: ai@do.vn");
-    const s = { name: "Chợ Luống", address: "1 Đường A, Đà Nẵng", phone: "0905000000", email: "cho@cho.vn", site: "https://cho.vn" }, m = renderEmail({ heading: "<script>x</script>", lines: ["Chào"], button: { label: "Xem", url: "https://cho.vn/e/1" }, why: "Hay mua", optOut: "https://cho.vn/bo-nhan/1" }, s, true);
+    const s = { name: "Rau Ni", address: "1 Đường A, Đà Nẵng", phone: "0905000000", email: "cho@cho.vn", site: "https://cho.vn" }, m = renderEmail({ heading: "<script>x</script>", lines: ["Chào"], button: { label: "Xem", url: "https://cho.vn/e/1" }, why: "Hay mua", optOut: "https://cho.vn/bo-nhan/1" }, s, true);
     expect(m.html).not.toContain("<script>"); for (const t of ["1 Đường A", "0905000000", "cho@cho.vn", "Ngừng nhận tin", "quyền từ chối mọi tin quảng cáo"]) { expect(m.html).toContain(t); expect(m.text).toContain(t); }
     expect(m.text.indexOf("1 Đường A")).toBeLessThan(m.text.indexOf("quyền từ chối")); expect(m.text.trim().endsWith("https://cho.vn/bo-nhan/1")).toBe(true);
     expect(renderEmail({ heading: "Đơn", lines: [] }, s, false).text).not.toContain("quảng cáo");
@@ -110,8 +110,8 @@ describe.each(BENCHES)("trên %s", (_, open) => {
   });
   it("email: phải xác nhận trước, tin mời mua cần đồng ý riêng, ngừng là ngừng ngay và có thư báo lại", async () => {
     const out: OutMail[] = [], send = async (m: OutMail) => { out.push(m); }, u = HOME(b, 3), hid = u.household_id!, home = async () => (await b.db.system((r) => r.get("households", hid)))!;
-    await patchSettings(b.db, COORD(b), { hotline: "0905111222", mail: { senderName: "Chợ Luống", address: "1 Đường A, Đà Nẵng", replyTo: "cho@chothu.vn", site: "https://chothu.vn" } }, "thử");
-    if (b.db.mode === "that") await saveMail(b.db, COORD(b), { senderName: "Chợ Luống", address: "1 Đường A, Đà Nẵng", replyTo: "cho@chothu.vn", site: "https://chothu.vn", host: "localhost", port: 2525, user: "cho@chothu.vn", pass: "", from: "" });
+    await patchSettings(b.db, COORD(b), { hotline: "0905111222", mail: { senderName: "Rau Ni", address: "1 Đường A, Đà Nẵng", replyTo: "cho@chothu.vn", site: "https://chothu.vn" } }, "thử");
+    if (b.db.mode === "that") await saveMail(b.db, COORD(b), { senderName: "Rau Ni", address: "1 Đường A, Đà Nẵng", replyTo: "cho@chothu.vn", site: "https://chothu.vn", host: "localhost", port: 2525, user: "cho@chothu.vn", pass: "", from: "" });
     await b.db.write(async (w) => { await w.update("households", hid, { accepts_messages: true }); });
     await expect(saveEmail(b.db, u, { email: "sai", marketing: true })).rejects.toThrow(/chưa đúng/);
     await saveEmail(b.db, u, { email: "Nha4@chothu.vn", marketing: true });
@@ -190,7 +190,7 @@ describe("gửi thư thật qua một máy chủ thư chạy ngay trên máy nà
   beforeAll(async () => {
     smtp = new SMTPServer({ authOptional: true, disabledCommands: ["STARTTLS", "AUTH"], onRcptTo: (a, _s, cb) => cb(a.address.startsWith("khong-co") ? Object.assign(new Error("no such user"), { responseCode: 550 }) : null), onData(stream, s, cb) { let raw = ""; stream.on("data", (c: Buffer) => { raw += c.toString("utf8"); }); stream.on("end", () => { got.push({ from: (s.envelope.mailFrom as { address: string }).address, to: s.envelope.rcptTo.map((r) => r.address), raw }); cb(); }); } });
     await new Promise<void>((ok) => smtp.listen(0, "127.0.0.1", ok)); port = (smtp.server.address() as AddressInfo).port;
-    b = await BENCHES.at(-1)![1](); await saveMail(b.db, COORD(b), { senderName: "Chợ Luống", address: "1 Đường A", replyTo: "cho@chothu.vn", site: "https://chothu.vn", host: "localhost", port, user: "cho@chothu.vn", pass: "", from: "" });
+    b = await BENCHES.at(-1)![1](); await saveMail(b.db, COORD(b), { senderName: "Rau Ni", address: "1 Đường A", replyTo: "cho@chothu.vn", site: "https://chothu.vn", host: "localhost", port, user: "cho@chothu.vn", pass: "", from: "" });
   });
   afterAll(() => new Promise<void>((ok) => smtp.close(() => ok())));
   it("thư gửi thử tới nơi, đúng người gửi, tiêu đề tiếng Việt", async () => { await testMail(b.db, COORD(b), "an@chothu.vn"); expect(got).toHaveLength(1); expect(got[0]).toMatchObject({ from: "cho@chothu.vn", to: ["an@chothu.vn"] }); expect(got[0].raw).toMatch(/Subject: =\?UTF-8/i); });

@@ -9,7 +9,7 @@ import { dataDir, openReal } from "@/data/open";
 import { readBackup } from "@/services/backup";
 (async () => {
   const file = process.argv[2];
-  if (!file || !fs.existsSync(file)) throw new Error("Hãy ghi đường dẫn tệp sao lưu, ví dụ: npm run khoi-phuc -- .data/sao-luu/cho-luong-20260101-0200.json.gz");
+  if (!file || !fs.existsSync(file)) throw new Error("Hãy ghi đường dẫn tệp sao lưu, ví dụ: npm run khoi-phuc -- .data/sao-luu/rau-ni-20260101-0200.json.gz");
   const state = readBackup(file), dir = path.join(dataDir(), "csdl");
   if (!process.env.DATABASE_URL?.trim() && fs.existsSync(dir)) {
     const old = openReal(); await old.system(async () => undefined); await old.end(); // mở thử để chắc web đã tắt

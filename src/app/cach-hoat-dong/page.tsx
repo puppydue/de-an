@@ -1,4 +1,4 @@
-import { ArrowRight, Hand, WandSparkles } from "lucide-react";
+import { Hand, WandSparkles } from "lucide-react";
 import Link from "next/link";
 import { DienThoai } from "@/ui/dien-thoai";
 import { DuongDi, LichLua } from "@/ui/duong-di";
@@ -23,9 +23,9 @@ export default async function Page() {
       <section className="bg-rung py-16 text-white lg:py-24"><div className="khung"><h2 className="tieu-de mb-7 max-w-3xl">Mỗi người một màn hình riêng</h2><VaiTro /></div></section>
       <section className="khung py-16 lg:py-24"><h2 className="tieu-de max-w-3xl">Chưa hết thuốc thì không ai hái được</h2><p className="mt-3 mb-8 max-w-prose text-lg text-mo">So hai trường hợp để thấy một lần phun thuốc đẩy ngày hái lùi ra sao.</p><LichLua /></section>
 
-      <section className="gan-la"><div className="khung py-16 lg:py-24"><h2 className="tieu-de mb-8 max-w-3xl">Máy làm, người quyết</h2><div className="grid gap-5 lg:grid-cols-2">{([["Máy tự làm", WandSparkles, MAY, "chup-vuon"], ["Luôn chờ người bấm", Hand, NGUOI, "nongdan"]] as const).map(([t, Icon, list, photo]) => <div key={t} className="hien overflow-clip rounded-[2rem] bg-white ring-1 ring-vien"><Photo id={photo} decorative className="h-44 w-full sm:h-56" sizes="(min-width: 1024px) 620px, 100vw" /><div className="p-6 sm:p-8"><h3 className="flex items-center gap-3 text-2xl"><Icon className="size-7 text-la" aria-hidden="true" />{t}</h3><ul className="mt-3 divide-y divide-vien">{list.map((x) => <li key={x} className="py-3">{x}</li>)}</ul></div></div>)}</div></div></section>
+      <section className="gan-la"><div className="khung py-16 lg:py-24"><h2 className="tieu-de mb-8 max-w-3xl">Máy làm, người quyết</h2><div className="grid gap-5 lg:grid-cols-2">{([["Máy tự làm", WandSparkles, MAY, "chup-vuon"], ["Luôn chờ người bấm", Hand, NGUOI, "nongdan"]] as const).map(([t, Icon, list, photo]) => <div key={t} className="hien overflow-clip rounded-3xl bg-white ring-1 ring-vien"><Photo id={photo} decorative className="h-44 w-full sm:h-56" sizes="(min-width: 1024px) 620px, 100vw" /><div className="p-6 sm:p-8"><h3 className="flex items-center gap-3 text-2xl"><Icon className="size-7 text-la" aria-hidden="true" />{t}</h3><ul className="mt-3 divide-y divide-vien">{list.map((x) => <li key={x} className="py-3">{x}</li>)}</ul></div></div>)}</div></div></section>
 
-      <section className="mx-auto max-w-3xl px-5 pt-16 lg:pt-24"><h2 className="mb-4">Câu hỏi thường gặp</h2><div className="divide-y divide-vien border-y border-vien">{QA.map(([q, a]) => <details key={q} className="hoi-dap"><summary className="flex min-h-15 items-center py-3 text-lg font-medium">{q}</summary><p className="pb-5 text-mo">{a}</p></details>)}</div><Link href="/rau" className="nut mt-8">Xem rau tuần này<ArrowRight className="size-5" aria-hidden="true" /></Link></section>
+      <section className="mx-auto max-w-3xl px-5 pt-16 lg:pt-24"><h2 className="mb-4">Câu hỏi thường gặp</h2><div className="divide-y divide-vien border-y border-vien">{QA.map(([q, a]) => <details key={q} className="hoi-dap"><summary className="flex min-h-15 items-center py-3 text-lg font-medium">{q}</summary><p className="pb-5 text-mo">{a}</p></details>)}</div><Link href="/rau" className="nut mt-8">Xem rau tuần này</Link></section>
     </Site>
   );
 }

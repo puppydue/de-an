@@ -19,7 +19,7 @@ self.addEventListener("fetch", (e) => {
     } catch { return (await caches.match(u.pathname)) || (await caches.match(MAT_MANG)); }
   })());
 });
-self.addEventListener("push", (e) => { let d = {}; try { d = e.data.json(); } catch { /* gói rỗng */ } e.waitUntil(self.registration.showNotification(d.title || "Chợ Luống", { body: d.body || "", icon: "/icon-192.png", badge: "/icon-192.png", tag: d.tag, data: { link: d.link || "/thong-bao" } })); });
+self.addEventListener("push", (e) => { let d = {}; try { d = e.data.json(); } catch { /* gói rỗng */ } e.waitUntil(self.registration.showNotification(d.title || "Rau Ni", { body: d.body || "", icon: "/icon-192.png", badge: "/icon-192.png", tag: d.tag, data: { link: d.link || "/thong-bao" } })); });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   const to = new URL(e.notification.data.link, location.origin);

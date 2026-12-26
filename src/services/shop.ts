@@ -104,7 +104,7 @@ export async function answerQuestion(db: Database, user: User, id: string, raw: 
     const q = await must(w.get("questions", id), "câu hỏi"), crop = (await nameMaps(w)).crop(q.crop_id);
     if (hide) { await w.update("questions", id, { status: "hidden" }); await audit(w, now, user, { entity: "question", entity_id: id, action: "Ẩn câu hỏi", reason: answer || "Không phù hợp" }); return; }
     if (q.status !== "open") fail("Câu này đã có người trả lời.");
-    const by = user.role === "manager" ? (await must(w.get("cooperatives", user.cooperative_id!), "HTX")).name : "Chợ Luống";
+    const by = user.role === "manager" ? (await must(w.get("cooperatives", user.cooperative_id!), "HTX")).name : "Rau Ni";
     await w.update("questions", id, { answer, answered_by: by, cooperative_id: user.cooperative_id, status: "answered", answered_at: now.toISOString() });
     await audit(w, now, user, { entity: "question", entity_id: id, cooperative_id: user.cooperative_id, action: "Trả lời khách", reason: `Câu hỏi về ${crop.toLowerCase()}` });
     await notify(w, now, { household_id: q.household_id, kind: "answer", ref: id, title: `${by} đã trả lời bạn`, body: answer.slice(0, 120), link: `/rau/${q.crop_id}#hoi-dap` });

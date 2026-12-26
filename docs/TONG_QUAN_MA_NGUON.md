@@ -1,4 +1,4 @@
-# Chợ Luống — Tài liệu tổng thể mã nguồn
+# Rau Ni — Tài liệu tổng thể mã nguồn
 
 > **Dành cho người và cho AI.** Khi cần sửa lỗi hay thêm tính năng, gửi cho AI (Claude, ChatGPT, Gemini…):
 > 1. **Toàn bộ tệp này**,
@@ -9,7 +9,7 @@
 >
 > Mẫu câu gửi AI:
 > ```
-> Đây là tài liệu dự án Chợ Luống (đính kèm TONG_QUAN_MA_NGUON.md).
+> Đây là tài liệu dự án Rau Ni (đính kèm TONG_QUAN_MA_NGUON.md).
 > Lỗi: <dán nguyên văn>. Lúc đó tôi đang: <vai nào, bấm nút gì, trang nào>.
 > Theo tài liệu, lỗi này liên quan tệp <...>; nội dung tệp đó như sau: <dán tệp>.
 > Hãy chỉ ra nguyên nhân và đưa đoạn code sửa, giữ nguyên quy ước của dự án (mục 10).
@@ -38,7 +38,7 @@ Các thay đổi lớn: bản 1 (7 giai đoạn theo đặc tả, có bản xem 
 
 ## 1. Dự án làm gì
 
-**Chợ Luống** là sàn đặt trước rau an toàn, nối các hợp tác xã (HTX) với gia đình ở **Đà Nẵng**. Đề án tốt nghiệp ngành Thương mại điện tử.
+**Rau Ni** là sàn đặt trước rau an toàn, nối các hợp tác xã (HTX) với gia đình ở **Đà Nẵng**. Đề án tốt nghiệp ngành Thương mại điện tử.
 
 - **Gia đình** đặt rau còn đang trên luống, hoặc chọn món rồi máy tính ra số rau. Chuyển khoản bằng mã QR.
 - **Nông hộ** ghi sổ bằng nút to hoặc giọng nói. Mất mạng vẫn ghi được.

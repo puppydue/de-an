@@ -1,4 +1,4 @@
--- Chợ Luống: cấu trúc bảng, ràng buộc và phân quyền.
+-- Rau Ni: cấu trúc bảng, ràng buộc và phân quyền.
 -- Ứng dụng GHI qua máy chủ (kết nối bằng DATABASE_URL). Người đăng nhập chỉ có quyền ĐỌC, và chỉ đọc phần của mình.
 
 create table public.cooperatives (

@@ -18,7 +18,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
   if (!x) notFound();
   const owner = u?.household_id === x.householdId && u.role === "household", may = owner || u?.role === "coordinator";
   return (
-    <><DemoBar /><header className="border-b border-vien bg-white"><div className="mx-auto flex h-16 max-w-2xl items-center px-4"><Link href="/" aria-label="Chợ Luống, về trang chủ"><Logo /></Link></div></header>
+    <><DemoBar /><header className="border-b border-vien bg-white"><div className="mx-auto flex h-16 max-w-2xl items-center px-4"><Link href="/" aria-label="Rau Ni, về trang chủ"><Logo /></Link></div></header>
       <main className="mx-auto grid max-w-2xl gap-5 px-4 py-6"><div><h1>Giỏ rau này từ đâu?</h1><LuoiSo className="mt-4" so={[["Mã đơn", x.orderId], ["Ngày giao", ThuNgay(x.round.deliver_on)], ["Trạng thái", ORDER_LABEL[x.status]]]} /></div>
         {x.status === "delivering" && (may ? <ActionForm action={receiveOrder} hidden={{ id: x.orderId }}><Submit>{owner ? "Tôi đã nhận rau" : "Xác nhận đã giao"}</Submit></ActionForm> : <p className="the">Đăng nhập bằng tài khoản đã đặt đơn này để xác nhận đã nhận. <Link className="lien" href="/">Đăng nhập</Link></p>)}
         {x.status === "delivered" && owner && <Link className="nut" href={`/cho/don/${x.orderId}`}>Đánh giá và đặt lại</Link>}

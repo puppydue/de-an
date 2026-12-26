@@ -1,4 +1,3 @@
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { getDb } from "@/data";
 import { farmBook } from "@/services/farm";
@@ -21,7 +20,7 @@ export default async function Page() {
           <article key={b.id} className="the-so">
             <BatchHead b={b} crop={k.cropName(b.crop_id)} photo={k.cropPhoto(b.crop_id)} place={k.plotName(b.plot_id)} today={today} />
             {b.sown_on <= today && <QuickLog batchId={b.id} today={today} />}
-            <Link href={`/nong-ho/lua/${b.id}`} className="nut nut-vien mui-ten mt-4 w-full">Xem sổ của lứa này<ArrowRight className="size-5" aria-hidden="true" /></Link>
+            <Link href={`/nong-ho/lua/${b.id}`} className="nut nut-vien mui-ten mt-4 w-full">Xem sổ của lứa này</Link>
           </article>
         ))}
       </div>

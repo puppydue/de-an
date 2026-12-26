@@ -102,6 +102,21 @@ Tham khảo thêm: [nhãn thùng nông sản xưa](https://creativepro.com/scann
 | Phiếu hái | Như tờ phiếu giấy có răng cưa | Quen mắt |
 | Đợt đặt | Đường đi: mở đơn, khóa, hái, giao | Biết đợt đang ở đoạn nào |
 
+## Điện thoại và máy tính bảng
+
+| Chỗ | Làm thế nào |
+| --- | --- |
+| Thanh dưới | Nổi trên trang, ô vàng trượt theo mục đang mở. Nút tròn ở giữa là việc hay làm nhất: gia đình mở **Giỏ**, nông hộ **Nói để ghi** |
+| Website | Cũng có thanh dưới. Đọc xuống thì tự ẩn, kéo lên thì hiện lại |
+| Giỏ hàng, mục Thêm | Trượt từ dưới lên, nắm tay nắm kéo xuống là đóng |
+| Sạp rau ở trang chủ | Vuốt ngang, ảnh trôi nhẹ theo tay |
+| Nói để ghi | Nút tròn lớn, có sóng lan khi máy đang nghe |
+| iPad dọc | Bốn con số một hàng, bốn loại rau một hàng, các bước của đơn nằm ngang |
+| Điện thoại xoay ngang | Thanh dưới thu nhỏ, cảnh vườn bớt chữ |
+| Máy có tai thỏ | Nội dung tự tránh |
+
+Tệp: `src/app/cam-ung.css`, `BottomNav` trong `src/ui/nav.tsx`, `src/ui/keo-dong.tsx`. Đã xem trên trình duyệt giả lập iPhone, iPad, Android nhỏ. **Chưa** cầm máy thật.
+
 ## Khối tự hiện khi lướt tới
 
 Chữ lớn nhô lên từng chữ, ảnh mở rộng ra, các ô hiện lần lượt. Mỗi khối chỉ chạy một lần. Tệp `src/ui/hien.tsx`.

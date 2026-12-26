@@ -2,15 +2,18 @@
 import { ArrowLeft, BadgeCheck, BadgePlus, LandPlot, Search, BookOpen, Bot, CalendarRange, ChartColumn, ClipboardList, Cog, CookingPot, FileClock, HeartHandshake, House, LayoutDashboard, LayoutGrid, Megaphone, MessageCircleQuestion, MessageSquareWarning, Mic, Newspaper, NotebookPen, Phone, Receipt, Salad, Scale, ServerCog, Settings, ShoppingBasket, Sprout, Store, Tag, Users, Wallet, Warehouse, Truck, Plug, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { anhTrang, moiTrang, mucCha, theCua, THUOC, type Muc } from "./muc";
 import type { Role } from "@/data/types";
+import { GioGiua } from "./gio";
+import { KeoDong } from "./keo-dong";
 import { Photo } from "./photo";
 const ICON: Record<string, LucideIcon> = {
   "/nong-ho": LayoutDashboard, "/nong-ho/mua-vu": Sprout, "/nong-ho/ban-tin": Newspaper, "/nong-ho/noi": Mic, "/nong-ho/gieo": BadgePlus, "/nong-ho/nhat-ky": NotebookPen, "/nong-ho/thu-chi": Wallet, "/nong-ho/ban-hang": Store, "/nong-ho/danh-ba": Phone, "/nong-ho/vu-mau": BookOpen, "/nong-ho/luong": LandPlot, "/htx/gioi-thieu": BadgeCheck, "/cho/thuc-don": CookingPot,
   "/htx": LayoutDashboard, "/htx/lua": Sprout, "/htx/phieu": ClipboardList, "/htx/cuu-rau": HeartHandshake, "/htx/gieo": CalendarRange, "/htx/so-lieu": ChartColumn, "/htx/da-hua": Store, "/htx/rau": NotebookPen, "/htx/nong-ho": Users, "/htx/tien": Wallet, "/htx/hoi-dap": MessageCircleQuestion, "/htx/ban-tin": Newspaper, "/htx/tu-dong": Cog, "/htx/thay-doi": FileClock,
-  "/cho": ShoppingBasket, "/cho/mon": CookingPot, "/cho/don": Receipt, "/cho/goi-tuan": CalendarRange, "/cho/nha-minh": House,
+  "/rau": Sprout, "/mon": CookingPot, "/cach-hoat-dong": BookOpen, "/hop-tac-xa": Warehouse,
+  "/cho": Store, "/cho/mon": CookingPot, "/cho/don": Receipt, "/cho/goi-tuan": CalendarRange, "/cho/nha-minh": House,
   "/dieu-phoi": LayoutDashboard, "/dieu-phoi/dot": ClipboardList, "/dieu-phoi/cuu-rau": HeartHandshake, "/dieu-phoi/so-sanh": Scale, "/dieu-phoi/so-lieu": ChartColumn, "/dieu-phoi/thay-doi": FileClock, "/dieu-phoi/tien": Wallet, "/dieu-phoi/gop-y": MessageSquareWarning, "/dieu-phoi/hoi-dap": MessageCircleQuestion, "/dieu-phoi/tiep-thi": Megaphone, "/dieu-phoi/ban-tin": Newspaper,
   "/dieu-phoi/quan-ly/htx": Warehouse, "/dieu-phoi/quan-ly/dang-ky-htx": BadgePlus, "/dieu-phoi/quan-ly/rau": Tag, "/dieu-phoi/quan-ly/mon": Salad, "/dieu-phoi/quan-ly/nguoi-dung": Users, "/dieu-phoi/quan-ly/cai-dat": Settings, "/dieu-phoi/quan-ly/tro-ly": Bot, "/dieu-phoi/quan-ly/may-chu": ServerCog, "/dieu-phoi/giao": Truck, "/dieu-phoi/quan-ly/ket-noi": Plug,
 };
@@ -37,17 +40,21 @@ export function TheTrang() { const path = usePathname(), g = theCua(path); retur
 export function AnhDau() { return <Photo id={anhTrang(usePathname())} decorative priority className="dau-anh !absolute" sizes="(min-width: 1024px) 900px, 100vw" />; }
 const useActive = (items: Muc[]) => { const real = usePathname(), path = theCua(real)?.[0][0] ?? THUOC[real] ?? (real.startsWith("/nong-ho/lua/") ? "/nong-ho/mua-vu" : real); return [...items].sort((a, b) => b[0].length - a[0].length).find(([h]) => path === h || path.startsWith(h + "/"))?.[0]; };
 
-/** Điện thoại: thanh dưới, như một ứng dụng. Vai làm việc có thêm nút "Thêm" mở mọi mục còn lại. */
-export function BottomNav({ role, items, more }: { role: Role; items: Muc[]; more: [string, Muc[]][] }) {
-  const all = [...items, ...more.flatMap(([, x]) => x)], active = useActive(all), box = useRef<HTMLDialogElement>(null), path = usePathname(), inMore = !!active && !items.some(([h]) => h === active);
-  useEffect(() => { box.current?.close(); }, [path]);
-  const cell = "flex h-16 w-full flex-col items-center justify-center gap-1 text-[13px] font-medium text-mo aria-[current=page]:text-la";
+/** Điện thoại, máy tính bảng: thanh nổi ở dưới. Nút giữa là việc hay làm nhất: gia đình mở giỏ, nông hộ nói để ghi. `an`: tự ẩn khi đọc xuống, hiện lại khi kéo lên. */
+export function BottomNav({ role, items, more = [], gio, an }: { role: Role | null; items: Muc[]; more?: [string, Muc[]][]; gio?: boolean; an?: boolean }) {
+  const noi = role === "farmer", chinh = noi ? items.slice(0, 3) : items, them: [string, Muc[]][] = noi ? [["Bán rau", items.slice(3)], ...more] : more, all = [...items, ...more.flatMap(([, x]) => x)], active = useActive(all), box = useRef<HTMLDialogElement>(null), o = useRef<HTMLElement>(null), path = usePathname(), coThem = them.length > 0, giua = gio || noi;
+  const nut: ("giua" | "them" | Muc)[] = [...chinh, ...(coThem ? ["them" as const] : [])]; if (giua) nut.splice(2, 0, "giua");
+  const at = nut.findIndex((x) => (x === "them" ? !!active && !chinh.some(([h]) => h === active) && !(noi && active === "/nong-ho/noi") : x !== "giua" && x[0] === active));
+  useEffect(() => { box.current?.close(); o.current?.removeAttribute("data-an"); }, [path]);
+  useEffect(() => { if (!an) return; let y = scrollY; const f = () => { const d = scrollY - y; if (Math.abs(d) < 9) return; o.current?.toggleAttribute("data-an", d > 0 && scrollY > 160 && scrollY + innerHeight < document.documentElement.scrollHeight - 60); y = scrollY; }; addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, [an]);
+  const Icon = ({ h }: { h: string }) => { const I = ICON[h] ?? BookOpen; return <I aria-hidden="true" />; };
   return (
-    <nav aria-label="Mục chính" className="khong-in fixed inset-x-0 bottom-0 z-30 border-t border-vien bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
-      <ul className={`mx-auto grid max-w-xl ${items.length + (more.length ? 1 : 0) === 4 ? "grid-cols-4" : "grid-cols-5"}`}>{items.map(([href, label]) => { const I = ICON[href] ?? BookOpen, on = active === href; return <li key={href}><Link href={href} aria-current={on ? "page" : undefined} className={cell}><span className={`grid h-7 w-12 place-items-center rounded-full transition-colors ${on ? "bg-non" : ""}`}><I className="size-5.5" strokeWidth={on ? 2.3 : 1.8} aria-hidden="true" /></span><span className="max-w-full truncate px-0.5 whitespace-nowrap">{label === "Kế hoạch gieo" ? "Gieo" : label}</span></Link></li>; })}
-        {more.length > 0 && <li><button type="button" className={cell} aria-current={inMore ? "page" : undefined} onClick={() => box.current?.showModal()}><span className={`grid h-7 w-12 place-items-center rounded-full ${inMore ? "bg-non" : ""}`}><LayoutGrid className="size-5.5" strokeWidth={1.8} aria-hidden="true" /></span>Thêm</button></li>}</ul>
-      {more.length > 0 && <dialog ref={box} aria-label="Các mục khác" className="ngan-keo ngan-duoi" onClick={(e) => { if (e.target === e.currentTarget) box.current?.close(); }}><div className="px-5 pt-3 pb-8"><div className="flex items-center"><h2 className="flex-1">Các mục khác</h2><button type="button" aria-label="Đóng" className="grid size-11 place-items-center rounded-full hover:bg-nen" onClick={() => box.current?.close()}><X className="size-6" aria-hidden="true" /></button></div>
-        <div className="mt-3"><TimMuc all={moiTrang(role)} /></div>{more.map(([g, list]) => <section key={g} className="mt-3"><h3 className="phu mb-2 text-sm">{g}</h3><ul className="grid grid-cols-3 gap-2">{list.map(([href, label]) => { const I = ICON[href] ?? BookOpen; return <li key={href}><Link href={href} aria-current={active === href ? "page" : undefined} className="grid h-full min-h-20 content-center justify-items-center gap-1.5 rounded-2xl bg-nen p-2 text-center text-sm leading-tight font-medium aria-[current=page]:bg-non aria-[current=page]:text-la-dam"><I className="size-6 text-la" aria-hidden="true" />{label}</Link></li>; })}</ul></section>)}</div></dialog>}
+    <nav ref={o} aria-label="Mục chính" className="khong-in dock">
+      <ul style={{ gridTemplateColumns: `repeat(${nut.length}, 1fr)`, "--so": nut.length, "--vt": at } as CSSProperties}>{at >= 0 && <li aria-hidden="true" className="dock-vet"><i /></li>}{nut.map((x) => x === "giua" ? <li key="giua">{gio ? <GioGiua /> : <Link href="/nong-ho/noi" className="dock-giua" aria-current={active === "/nong-ho/noi" ? "page" : undefined}><i><Mic aria-hidden="true" /></i><span>Nói để ghi</span></Link>}</li>
+        : x === "them" ? <li key="them"><button type="button" aria-current={nut[at] === "them" ? "page" : undefined} onClick={() => box.current?.showModal()}><LayoutGrid aria-hidden="true" /><span>Thêm</span></button></li>
+        : <li key={x[0]}><Link href={x[0]} aria-current={active === x[0] ? "page" : undefined}><Icon h={x[0]} /><span>{x[1] === "Kế hoạch gieo" ? "Gieo" : x[1]}</span></Link></li>)}</ul>
+      {coThem && role && <dialog ref={box} aria-label="Các mục khác" className="ngan-keo ngan-duoi" onClick={(e) => { if (e.target === e.currentTarget) box.current?.close(); }}><KeoDong box={box} /><div className="px-5 pb-8"><div className="flex items-center"><h2 className="flex-1">Các mục khác</h2><button type="button" aria-label="Đóng" className="grid size-11 place-items-center rounded-full hover:bg-nen" onClick={() => box.current?.close()}><X className="size-6" aria-hidden="true" /></button></div>
+        <div className="mt-3"><TimMuc all={moiTrang(role)} /></div>{them.map(([g, list]) => <section key={g} className="mt-4"><h3 className="phu mb-2 text-sm">{g}</h3><ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">{list.map(([href, label]) => <li key={href}><Link href={href} aria-current={active === href ? "page" : undefined} className="o-them"><Icon h={href} />{label}</Link></li>)}</ul></section>)}</div></dialog>}
     </nav>
   );
 }

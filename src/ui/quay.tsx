@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, ViewTransition } from "react";
 import { conLai } from "@/domain/basket";
 import { ngay, thuNgay, tien } from "@/domain/dates";
-import { moGio, ThanhGio, ThemGio, TimRau, useGio, type Hang } from "./gio";
+import { moGio, ThemGio, TimRau, useGio, type Hang } from "./gio";
 import { Photo } from "./photo";
 
 export interface Rau { id: string; name: string; price: number; photo: string | null; /** null = chưa mở đặt. */ hang: Hang | null; from: string | null; to: string | null; coops: string[]; rating: { mean: number; n: number } | null; fav: boolean; times: number; dishes: string[] }
@@ -43,9 +43,8 @@ export function Quay({ list, hang, guest, note }: { list: Rau[]; hang: Hang[]; g
       </div>
       {note && <p className="phu mb-4">{note}</p>}
       <p className="sr-only" role="status">{found.length} loại rau</p>
-      {found.length ? <ul key={loc + xep} className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">{found.map((r) => <TheRauBan key={r.id} r={r} guest={guest} />)}</ul>
+      {found.length ? <ul key={loc + xep} className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4">{found.map((r) => <TheRauBan key={r.id} r={r} guest={guest} />)}</ul>
         : <div className="rounded-3xl bg-white px-6 py-12 text-center ring-1 ring-vien"><p className="text-lg font-semibold">Không thấy rau nào khớp</p><button type="button" className="nut nut-vien mt-4" onClick={() => { setQ(""); setLoc("tat-ca"); }}><X className="size-5" aria-hidden="true" />Bỏ lọc</button></div>}
-      <ThanhGio hang={hang} />
     </section>
   );
 }

@@ -32,7 +32,7 @@ export function VoiceNote({ today, crops, plots, batches, ai, lua = "" }: { lua?
   const d = out?.draft;
   return (
     <div className="grid gap-5">
-      <button type="button" onClick={listen} className={`nut w-full ${on ? "nut-ot" : ""}`} style={{ minHeight: 96, fontSize: 20 }}><Mic className="size-7" aria-hidden="true" />{on ? "Đang nghe… bấm để dừng" : "Bấm rồi nói"}</button>
+      <button type="button" onClick={listen} className="mic" data-nghe={on || undefined}><i><Mic aria-hidden="true" /></i><span>{on ? "Đang nghe… bấm để dừng" : "Bấm rồi nói"}</span></button>
       <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); setCho([]); setDem([0, 0]); send(text); }}>
         <label><span className="nhan">Hoặc gõ câu của bạn</span><textarea className="o" rows={2} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} placeholder={SAMPLES[0]} /></label>
         <button className="nut" disabled={busy || !text.trim()}>{busy ? "Đang hiểu câu nói…" : "Điền nháp"}</button>

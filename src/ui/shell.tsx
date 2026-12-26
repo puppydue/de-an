@@ -41,7 +41,7 @@ export async function Shell({ user, children }: { user: User; children: ReactNod
           <main className="lam-chinh">{children}</main>
         </div>
       )}
-      <HienDan /><BottomNav role={user.role} items={items} more={more} />
+      <HienDan /><BottomNav role={user.role} items={items} more={more} gio={shop} />
     </div>
   );
 }

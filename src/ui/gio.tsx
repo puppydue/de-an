@@ -1,12 +1,13 @@
 "use client";
 /** Giỏ hàng: giữ trong máy của khách, chưa đăng nhập cũng chọn được, đăng nhập xong vẫn còn. Giá và số kg còn lại luôn lấy mới từ chợ. */
-import { ArrowRight, Heart, Minus, Plus, ShoppingBasket, Trash2, X } from "lucide-react";
+import { Heart, Minus, Plus, ShoppingBasket, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 import { toggleFavorite } from "@/app/hanh-dong";
 import { dongGio as dong, khoa, maxOf, r1, type Hang } from "@/domain/basket";
 import { soKg, thuNgay, tien } from "@/domain/dates";
+import { KeoDong } from "./keo-dong";
 import { CropPhoto } from "./photo";
 
 export { khoa, maxOf, r1, type Hang } from "@/domain/basket";
@@ -43,6 +44,7 @@ export function bayVaoGio(from: Element | null) {
   document.body.append(c);
   const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
   const fly = c.animate([{ transform: "scale(1)" }, { transform: `translate(${dx * 0.45}px, ${Math.min(dy, 0) * 0.55 - 70}px) scale(.72) rotate(70deg)`, offset: 0.45 }, { transform: `translate(${dx}px, ${dy}px) scale(.12) rotate(200deg)`, opacity: 0.7 }], { duration: 720, easing: "cubic-bezier(.45,.1,.4,1)" });
+  navigator.vibrate?.(12);
   fly.onfinish = () => { c.remove(); to.animate([{ transform: "scale(1)" }, { transform: "scale(1.28) rotate(-8deg)" }, { transform: "scale(1)" }], { duration: 380, easing: "cubic-bezier(.3,1.7,.5,1)" }); };
   fly.oncancel = () => c.remove();
 }
@@ -50,7 +52,7 @@ export function bayVaoGio(from: Element | null) {
 const nho = "grid size-11 shrink-0 place-items-center rounded-full transition-colors disabled:opacity-35 nhun";
 export function Stepper({ value, max, onChange, label, step = 0.5 }: { value: number; max: number; onChange: (n: number) => void; label: string; step?: number }) {
   return (
-    <div className="flex shrink-0 items-center justify-between gap-1 rounded-full bg-nen p-0.5" role="group" aria-label={`Số kg ${label}`}>
+    <div className="cong-tru flex shrink-0 items-center justify-between gap-1 rounded-full bg-nen p-0.5" role="group" aria-label={`Số kg ${label}`}>
       <button type="button" className={`${nho} bg-white ring-1 ring-vien hover:bg-non`} aria-label={`Bớt ${label}`} disabled={value <= 0} onClick={() => onChange(r1(Math.max(0, value - step)))}><Minus className="size-5" aria-hidden="true" /></button>
       <output className="min-w-14 overflow-clip text-center font-semibold tabular-nums"><span key={value} className="so-lat inline-block">{soKg(value)}</span></output>
       <button type="button" className={`${nho} bg-la text-white hover:bg-la-dam`} aria-label={`Thêm ${label}`} disabled={value >= max} onClick={() => onChange(r1(Math.min(max, value + step)))}><Plus className="size-5" aria-hidden="true" /></button>
@@ -62,7 +64,7 @@ export function ThemGio({ h, step = 0.5, first = 1 }: { h: Hang; step?: number; 
   const { gio, set } = useGio(), max = maxOf(h.left), kg = Math.min(gio.kg[khoa(h)] ?? 0, max), box = useRef<HTMLDivElement>(null);
   if (max <= 0) return <p className="grid min-h-12 place-items-center rounded-full bg-[#eceeec] text-[15px] font-medium text-[#46504a]">Hết chỗ đặt</p>;
   return <div ref={box}>{kg > 0 ? <Stepper label={h.name.toLowerCase()} value={kg} max={max} step={step} onChange={(n) => { if (n > kg) bayVaoGio(box.current); set(khoa(h), n); }} />
-    : <button type="button" className="nut w-full rounded-full px-3 text-[15px]" style={{ minHeight: 48 }} aria-label={`Thêm ${h.name.toLowerCase()} vào giỏ`} onClick={() => { bayVaoGio(box.current); set(khoa(h), Math.min(first, max)); }}><Plus className="size-5" aria-hidden="true" /><span>Thêm<span className="max-sm:hidden"> vào giỏ</span></span></button>}</div>;
+    : <button type="button" className="nut w-full rounded-full px-3 text-[15px]" style={{ minHeight: 48 }} aria-label={`Thêm ${h.name.toLowerCase()} vào giỏ`} onClick={() => { bayVaoGio(box.current); set(khoa(h), Math.min(first, max)); }}><Plus className="size-5" aria-hidden="true" /><span>Thêm<span className="max-xl:hidden"> vào giỏ</span></span></button>}</div>;
 }
 export function TimRau({ cropId, name, on: init, guest, className = "" }: { cropId: string; name: string; on: boolean; guest?: boolean; className?: string }) {
   const [on, setOn] = useState(init), [busy, start] = useTransition();
@@ -77,9 +79,9 @@ export function GioNut({ hang, canOrder }: { hang: Hang[]; canOrder: boolean }) 
   useEffect(() => { box.current?.close(); }, [path]);
   return (
     <>
-      <button type="button" data-gio onClick={moGio} aria-label={`Giỏ rau, ${lines.length} loại`} className="relative grid size-11 shrink-0 place-items-center rounded-full bg-non text-la-dam transition-colors hover:bg-[#d7e8c8]"><ShoppingBasket className="size-5.5" aria-hidden="true" />{lines.length > 0 && <span key={lines.length} className="nay absolute -top-1 -right-1 grid h-5.5 min-w-5.5 place-items-center rounded-full bg-la px-1 text-xs font-bold text-white ring-2 ring-white">{lines.length}</span>}</button>
+      <button type="button" data-gio onClick={moGio} aria-label={`Giỏ rau, ${lines.length} loại`} className="gio-dau relative grid size-11 shrink-0 place-items-center rounded-full bg-non text-la-dam transition-colors hover:bg-[#d7e8c8]"><ShoppingBasket className="size-5.5" aria-hidden="true" />{lines.length > 0 && <span key={lines.length} className="nay absolute -top-1 -right-1 grid h-5.5 min-w-5.5 place-items-center rounded-full bg-la px-1 text-xs font-bold text-white ring-2 ring-white">{lines.length}</span>}</button>
       <dialog ref={box} aria-label="Giỏ rau của bạn" className="ngan-keo" onClick={(e) => { if (e.target === e.currentTarget) box.current?.close(); }}>
-        <div className="flex h-full flex-col">
+        <KeoDong box={box} /><div className="flex h-full min-h-0 flex-1 flex-col">
           <div className="flex items-center gap-3 border-b border-vien px-5 py-3"><h2 className="flex-1">Giỏ rau</h2><button type="button" aria-label="Đóng giỏ" className="grid size-11 place-items-center rounded-full hover:bg-nen" onClick={() => box.current?.close()}><X className="size-6" aria-hidden="true" /></button></div>
           <div className="flex-1 overflow-y-auto px-5 py-4">
             {!lines.length && <div className="grid h-full place-content-center justify-items-center gap-2 text-center"><span className="grid size-24 place-items-center rounded-full bg-non text-la"><ShoppingBasket className="lay size-11" strokeWidth={1.6} aria-hidden="true" /></span><p className="mt-2 text-lg font-semibold">Giỏ đang trống</p><p className="phu max-w-60">Thêm vài loại rau còn trên luống, vườn sẽ hái đúng số bạn đặt.</p><Link href={canOrder ? "/cho" : "/rau"} className="nut mt-3">Xem rau tuần này</Link></div>}
@@ -91,11 +93,10 @@ export function GioNut({ hang, canOrder }: { hang: Hang[]; canOrder: boolean }) 
     </>
   );
 }
-/** Thanh giỏ dính ở đáy màn hình điện thoại khi đang xem chợ. */
-export function ThanhGio({ hang }: { hang: Hang[] }) {
-  const { gio } = useGio(), lines = dongGio(gio, hang);
-  if (!lines.length) return null;
-  return <button type="button" onClick={moGio} className="thanh-gio fixed inset-x-3 bottom-[calc(4.6rem+env(safe-area-inset-bottom))] z-20 flex min-h-14 items-center gap-3 rounded-2xl bg-rung px-4 text-left text-white shadow-xl lg:hidden"><ShoppingBasket className="size-6 text-ma" aria-hidden="true" /><span className="flex-1 leading-tight font-semibold">{lines.length} loại, {soKg(r1(lines.reduce((s, l) => s + l.kg, 0)))}</span><b className="tabular-nums">{tien(lines.reduce((s, l) => s + l.kg * l.price, 0))}</b><ArrowRight className="size-5 text-ma" aria-hidden="true" /></button>;
+/** Nút giỏ ở giữa thanh dưới của điện thoại: có số loại và tổng tiền. */
+export function GioGiua() {
+  const { gio } = useGio(), so = Object.values(gio.kg).filter((x) => x > 0).length;
+  return <button type="button" data-gio onClick={moGio} className="dock-giua" aria-label={`Giỏ rau, ${so} loại`}><i><ShoppingBasket aria-hidden="true" />{so > 0 && <em key={so} className="nay">{so}</em>}</i><span>Giỏ</span></button>;
 }
 /** Bọc một món hàng để ảnh trong đó bay được vào giỏ. */
 export const MonHang = ({ children, className = "", as: As = "div" }: { children: ReactNode; className?: string; as?: "div" | "li" | "article" }) => <As data-hang className={className}>{children}</As>;

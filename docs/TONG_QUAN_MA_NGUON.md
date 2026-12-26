@@ -644,10 +644,11 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `form.tsx` | Khung biểu mẫu và nút gửi, hiện lỗi; câu báo khi biểu mẫu biến mất | `Submit`, `Flash`, `ActionForm` |
 | `ghi-gia.tsx` | Ghi giá ngoài chợ | `GhiGia`, `DanBangGia` |
 | `ghim-nha.tsx` | Nút ghim vị trí nhà | `GhimNha` |
-| `gio.tsx` | Giỏ hàng trượt | `useGio`, `dongGio`, `moGio`, `bayVaoGio`, `Stepper`, `ThemGio`, `TimRau`, `GioNut`, `ThanhGio`, `MonHang` |
+| `gio.tsx` | Giỏ hàng trượt | `useGio`, `dongGio`, `moGio`, `bayVaoGio`, `Stepper`, `ThemGio`, `TimRau`, `GioNut`, `GioGiua`, `MonHang` |
 | `hien.tsx` | Khối tự hiện khi lướt tới | `HienDan`, `ChuHien` |
 | `htx-ke.tsx` | Trang Hợp tác xã: câu chuyện một đợt rau, phép tính thử | `MotDot`, `TinhUe` |
 | `invite-composer.tsx` | Ô soạn lời mời, chọn nhà | `InviteComposer` |
+| `keo-dong.tsx` | Tay nắm kéo xuống để đóng tấm trượt trên điện thoại | `KeoDong` |
 | `log-list.tsx` | Danh sách việc đã ghi | `LogList` |
 | `logo-htx.tsx` | Logo HTX, chưa có thì hiện chữ cái đầu | `LogoHtx` |
 | `logo.tsx` | Logo Rau Ni: bó rau buộc lạt | `BoRau`, `Logo` |

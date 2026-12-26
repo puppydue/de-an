@@ -317,6 +317,10 @@ Tệp `src/domain/vuon.ts`. Trang chủ có 6 cảnh, đánh số 0 tới 5. Cu�
 
 **Xếp luống:** loại còn nhiều kg nhất nằm giữa. Độ dày của luống = 0,45 + 0,55 × (kg còn ÷ kg của loại nhiều nhất).
 
+**Lăn một nhịp:** bàn di chuột gửi cả tràng tín hiệu yếu dần sau một lần vuốt. Máy chỉ nhận nhịp mới khi bạn đã ngừng tay 0,15 giây, hoặc lăn mạnh hẳn lên. Nhờ vậy một lần vuốt không nhảy qua hai cảnh. Tệp `src/domain/cuon.ts`.
+
+**Vườn của từng hộ:** chiều cao cây = 0,12 + 0,88 × (số ngày đã trồng ÷ số ngày từ gieo tới hái). Lứa hái trước nằm giữa, nhiều nhất 7 luống.
+
 Kiểm thử bảo đảm vườn **không bao giờ** hiện cảnh hái khi dây cách ly còn căng.
 
 ## 6. AI
@@ -389,11 +393,11 @@ Nguyên tắc: **luật lọc trước, AI viết nháp, luật kiểm lại, ng
 
 | Loại | Thử gì | Kết quả 26/12/2026 |
 | --- | --- | --- |
-| Công thức và nghiệp vụ | Từng công thức; cả vòng từ gieo tới trả tiền; phân quyền | 356 lượt đạt (nhiều ca chạy trên cả hai loại kho dữ liệu) |
-| PostgreSQL cài riêng | Chạy lại trên PostgreSQL 16 | 295 đạt |
-| Ngẫu nhiên | 500 bộ đơn, chia không bao giờ vượt số kg | Đạt, nằm trong 356 |
-| Nhiều người cùng lúc | 20 người đặt cùng lúc, tổng không vượt | Đạt, nằm trong 356 |
-| Trình duyệt thật | Máy tự mở web và bấm hết các luồng chính | 33 mục đạt |
+| Công thức và nghiệp vụ | Từng công thức; cả vòng từ gieo tới trả tiền; phân quyền | 371 lượt đạt (nhiều ca chạy trên cả hai loại kho dữ liệu) |
+| PostgreSQL cài riêng | Chạy lại trên PostgreSQL 16 | 310 đạt |
+| Ngẫu nhiên | 500 bộ đơn, chia không bao giờ vượt số kg | Đạt, nằm trong 371 |
+| Nhiều người cùng lúc | 20 người đặt cùng lúc, tổng không vượt | Đạt, nằm trong 371 |
+| Trình duyệt thật | Máy tự mở web và bấm hết các luồng chính | 35 mục đạt |
 | Giao diện | Quét website và bốn vai: tràn ngang, ảnh hỏng, tương phản. Thử vườn khi tắt hiệu ứng, khi không có 3D, khi tắt JavaScript | Đạt |
 
 Chạy lại:

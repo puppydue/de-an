@@ -15,9 +15,9 @@
 > Hãy chỉ ra nguyên nhân và đưa đoạn code sửa, giữ nguyên quy ước của dự án (mục 10).
 > ```
 
-Phiên bản tài liệu: bản 5.0, ngày 26/12/2026. Mục lục mọi tài liệu: `docs/README.md`. Tài liệu khác trong `docs/`: `HUONG_DAN_SU_DUNG.md` (cách dùng từng vai), `CONG_NGHE_VA_PHUONG_PHAP.md` (công nghệ, công thức), `DAC_TA.md` (yêu cầu gốc), `DOI_CHIEU_DE_TAI.md` (từng mục của bản Chốt đề tài), `THIET_KE_GIAO_DIEN.md` (web học từ đâu, nét riêng), `GIAI_THICH.md` (giải thích để bảo vệ), `DUA_LEN_MANG.md` (đưa lên mạng), `CAN_HOI.md` (chỗ cần bạn quyết định), `TIEN_DO.md` (đã làm, chưa thử), `NGUON_ANH.md` (nguồn ảnh), `Y_TUONG_SAU.md`, `NHAT_KY_AI.md`.
+Phiên bản tài liệu: bản 5.1, ngày 26/12/2026. Mục lục mọi tài liệu: `docs/README.md`. Tài liệu khác trong `docs/`: `HUONG_DAN_SU_DUNG.md` (cách dùng từng vai), `CONG_NGHE_VA_PHUONG_PHAP.md` (công nghệ, công thức), `DAC_TA.md` (yêu cầu gốc), `DOI_CHIEU_DE_TAI.md` (từng mục của bản Chốt đề tài), `THIET_KE_GIAO_DIEN.md` (web học từ đâu, nét riêng), `GIAI_THICH.md` (giải thích để bảo vệ), `DUA_LEN_MANG.md` (đưa lên mạng), `CAN_HOI.md` (chỗ cần bạn quyết định), `TIEN_DO.md` (đã làm, chưa thử), `NGUON_ANH.md` (nguồn ảnh), `Y_TUONG_SAU.md`, `NHAT_KY_AI.md`.
 
-Các thay đổi lớn: bản 1 (7 giai đoạn theo đặc tả, có bản xem thử) · làm lại giao diện (ảnh thật, thêm website công khai) · **bản 2** (chạy thật: tài khoản riêng, tiền vào tự xác nhận, trả tiền HTX, góp ý, màn hình quản lý, danh sách giao, ghi sổ khi mất mạng, thông báo đẩy, việc tự động, sao lưu; bỏ đăng nhập qua Supabase) · **bản 3** (mời đúng người mua, email, HTX đăng ký, sổ cũ, theo dõi AI, vụ mẫu, giá thấp nhất nên bán) · **bản 4** (làm lại mua sắm, bản tin nhà nông, bảng tổng hợp, máy đọc ảnh giấy tờ, máy làm thay, mô hình tự huấn luyện, máy học ngày hái) · **bản 5** (website mới với vườn 3D theo tay cuộn).
+Các thay đổi lớn: bản 1 (7 giai đoạn theo đặc tả, có bản xem thử) · làm lại giao diện (ảnh thật, thêm website công khai) · **bản 2** (chạy thật: tài khoản riêng, tiền vào tự xác nhận, trả tiền HTX, góp ý, màn hình quản lý, danh sách giao, ghi sổ khi mất mạng, thông báo đẩy, việc tự động, sao lưu; bỏ đăng nhập qua Supabase) · **bản 3** (mời đúng người mua, email, HTX đăng ký, sổ cũ, theo dõi AI, vụ mẫu, giá thấp nhất nên bán) · **bản 4** (làm lại mua sắm, bản tin nhà nông, bảng tổng hợp, máy đọc ảnh giấy tờ, máy làm thay, mô hình tự huấn luyện, máy học ngày hái) · **bản 5** (website mới với vườn 3D theo tay cuộn; trang làm việc và sổ tay làm lại bằng hình).
 
 ---
 
@@ -190,6 +190,7 @@ de-an/
 │   │   ├── api/                  9 đường API
 │   │   ├── hanh-dong.ts          ★ mọi nút bấm trên web đều đi qua đây
 │   │   ├── globals.css           màu, chữ, khung chung
+│   │   ├── viec.css              kiểu dáng trang làm việc của bốn vai: cột mục lục, đầu trang, sổ tay, phiếu
 │   │   ├── vuon.css              kiểu dáng riêng của website: vườn, luống, dải món, chuyển trang
 │   │   ├── layout.tsx            khung HTML, tên web, nạp sw.js
 │   │   ├── error.tsx, not-found.tsx, manifest.ts, icon.svg, apple-icon.png
@@ -462,6 +463,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `basket.ts` | Phép tính của giỏ hàng | `r1`, `maxOf`, `khoa`, `dongGio`, `conLai` |
 | `bulletin.ts` | Nên gieo gì, lời nhắc ra vườn, giá giữa, đọc và chọn tin báo | `cropFit`, `fieldNotes`, `priceLines`, `pricesInText`, `readPriceSheet`, `topicOf`, `plain`, `short`, `parseRss`, `numbersKnown` |
 | `chart.ts` | Màu và cách viết số trên biểu đồ | `MAU`, `vn`, `doc` |
+| `cuon.ts` | Nhận ra một nhịp lăn chuột, tìm cảnh kế tiếp | `NHIP_DAU`, `DI`, `lan`, `mocKe` |
 | `dates.ts` | Ngày giờ Việt Nam, cộng trừ kg bằng gam, cách viết ngày, kg, tiền | `toUtc`, `addDays`, `diffDays`, `maxDate`, `mondayOf`, `monthOf`, `vnDate`, `vnTime`, `isDate`, `ngay`, `thuNgay`, `hoaDau`, `ThuNgay`, `gioNgay`, `grams`, `kgOf`, `floorKg`, `roundKg`, `soKg`, `tien` |
 | `dishes.ts` | Lọc món dị ứng, gợi ý theo luật, chặn lời chữa bệnh, kiểm kết quả AI, cộng giỏ rau | `containsAvoided`, `allowedDishes`, `howMany`, `suggestByRule`, `isMedicalClaim`, `acceptAiPicks`, `basketFromDishes` |
 | `doc-reader.ts` | Tìm tên, địa chỉ, ngày cách ly trong chữ đọc từ ảnh | `findPhone`, `cropsIn`, `readApplication`, `readLabel`, `readSeed` |
@@ -481,11 +483,13 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `recipe.ts` | Chia lượng theo số người, cách nấu chung, chọn ảnh cho từng bước | `ACTS`, `ACT_LABEL`, `soDep`, `amountFor`, `clock`, `genericRecipe`, `isRawStep` |
 | `rescue.ts` | Các bước cứu rau theo số ngày còn lại | `rescueStage`, `RESCUE_LABEL` |
 | `sellable.ts` | Số kg còn bán; lứa thuộc đợt nào | `sellableKg`, `fitsDate`, `roundForBatch` |
+| `so-tay.ts` | Gom sổ theo ngày, trải đời lứa rau lên một dải, so các lần dự báo | `cachNay`, `nhomNgay`, `doiLua`, `lechDuBao`, `trucDuBao` |
 | `sowing.ts` | Lượng cần gieo, diện tích, chọn luống, chia tuần | `needToSowKg`, `areaFor`, `plotProblem`, `inSeason`, `harvestWeekOf`, `planSowing` |
 | `tasks.ts` | Xếp việc cần làm, việc gấp lên đầu | `URGENCY`, `farmerTasks`, `managerTasks`, `marketTasks` |
+| `tinh-thu.ts` | Phép tính thử phần rau ế ở trang Hợp tác xã | `tinhThu` |
 | `vietqr.ts` | Tạo chuỗi mã VietQR | `crc16`, `vietQr` |
 | `voice.ts` | Hiểu câu nói theo luật, kiểm lại bản nháp | `digits`, `cropIn`, `ruleKind`, `parseVoice`, `sanitizeDraft`, `guessBatch` |
-| `vuon.ts` | Kịch bản sáu cảnh của mảnh vườn, số ngày của vụ, xếp rau vào luống theo số kg | `kieuCay`, `KICH_BAN`, `canhTai`, `ngayVu`, `xepLuong` |
+| `vuon.ts` | Kịch bản sáu cảnh của mảnh vườn, số ngày của vụ, xếp rau vào luống theo số kg | `kieuCay`, `KICH_BAN`, `canhTai`, `ngayVu`, `xepLuong`, `vuonThat` |
 | `weather.ts` | Tìm ngày mưa lớn, nóng, lạnh | `weatherNotes` |
 
 ### 6.2 `src/services/` — việc nghiệp vụ
@@ -606,7 +610,8 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `form.tsx` | Khung biểu mẫu và nút gửi, hiện lỗi; câu báo khi biểu mẫu biến mất | `Submit`, `Flash`, `ActionForm` |
 | `ghi-gia.tsx` | Ghi giá ngoài chợ | `GhiGia`, `DanBangGia` |
 | `gio.tsx` | Giỏ hàng trượt | `useGio`, `dongGio`, `moGio`, `bayVaoGio`, `Stepper`, `ThemGio`, `TimRau`, `GioNut`, `ThanhGio`, `MonHang` |
-| `hien.tsx` | Cho khối trượt vào khi cuộn tới | `HienDan` |
+| `hien.tsx` | Khối tự hiện khi lướt tới | `HienDan`, `ChuHien` |
+| `htx-ke.tsx` | Trang Hợp tác xã: câu chuyện một đợt rau, phép tính thử | `MotDot`, `TinhUe` |
 | `invite-composer.tsx` | Ô soạn lời mời, chọn nhà | `InviteComposer` |
 | `log-list.tsx` | Danh sách việc đã ghi | `LogList` |
 | `logo-htx.tsx` | Logo HTX, chưa có thì hiện chữ cái đầu | `LogoHtx` |
@@ -615,7 +620,8 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `metrics.tsx` | Danh sách chỉ số | `MetricList` |
 | `mua-lai.tsx` | Rau hay mua, một chạm vào giỏ | `MuaLai` |
 | `mua-vu.tsx` | Bảng tháng nào gieo rau gì | `MuaVu` |
-| `nav.tsx` | Thanh điều hướng điện thoại và máy tính | `DuongVe`, `BottomNav`, `SideNav`, `TopNav` |
+| `muc.ts` | Mục lục của bốn vai, ảnh đầu trang từng mục, mục cha | `NAV`, `MORE`, `anhTrang`, `THUOC`, `mucCha` |
+| `nav.tsx` | Thanh điều hướng, tìm mục, đường quay lại | `DuongVe`, `AnhDau`, `BottomNav`, `SideNav`, `TopNav` |
 | `notices.tsx` | Danh sách thông báo | `Notices`, `NoticeCard` |
 | `o-hinh.tsx` | Ô nhập có biểu tượng | `OHinh` |
 | `o-so.tsx` | Ô số có nhãn: lưới, dòng, bảng | `LuoiSo`, `BangSo`, `DongSo` |
@@ -632,25 +638,28 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `quay.tsx` | Quầy rau: tìm, lọc, thả tim | `Sao`, `TheRauBan`, `Quay`, `NapGio` |
 | `quick-log.tsx` | Các nút to ghi việc | `QuickLog` |
 | `refresh.tsx` | Tự làm mới trang, nút chép | `AutoRefresh`, `CopyButton` |
-| `shell.tsx` | Khung chung của 4 vai | `Shell`, `Title`, `Empty`, `Field` |
+| `shell.tsx` | Khung chung của 4 vai: cột mục lục, đầu trang, ô trống | `Shell`, `Title`, `SoDau`, `Empty`, `Field` |
 | `site-cards.tsx` | Thẻ rau, món trên website | `DishTile` |
 | `site.tsx` | Khung website công khai: đầu trang, chân trang | `Site` |
+| `so-tay.tsx` | Sổ tay bằng hình: dòng thời gian, đời lứa rau, thanh dự báo, lịch sử thay đổi, vòng đếm ngày | `DauViec`, `SoTay`, `DoiLuaRau`, `CacLanBao`, `LichSu`, `VongHai` |
 | `soi-tem.tsx` | Tem rau trên ảnh thật, bấm từng dòng để hiểu | `SoiTem` |
 | `sow-form.tsx` | Ô ghi lứa mới | `SowForm` |
 | `thanh-toan.tsx` | Trang thanh toán | `ThanhToan` |
 | `thuc-don-tab.tsx` | Ba thẻ của mục Thực đơn | `TabThucDon` |
 | `thuc-don.tsx` | Hỏi khẩu vị ba bước, thực đơn 7 ngày, giỏ rau cả tuần | `ThucDon` |
 | `tin-bao.tsx` | Danh sách tin báo, lọc theo mục | `CHU_DE`, `TinBao` |
-| `tong-quan.tsx` | Ô số, danh sách việc, lịch lứa rau | `OSo`, `HangSo`, `ViecCanLam`, `trangThai`, `LichLua`, `MayDaLam` |
+| `tong-quan.tsx` | Ô số, danh sách việc, lịch lứa rau | `OSo`, `HangSo`, `ViecCanLam`, `DuongDot`, `trangThai`, `LichLua`, `MayDaLam` |
 | `tra-loi.tsx` | Trả lời khách hỏi | `TraLoi` |
 | `tuong-tac.tsx` | Đếm giờ khóa đơn, chọn món ở trang chủ | `DemGio`, `HomNayNauGi` |
 | `vai-tro.tsx` | Bốn vai, mỗi vai vài màn hình thật | `VaiTro` |
 | `voice.tsx` | Ghi bằng giọng nói | `VoiceNote` |
 | `canh.ts` | Vẽ vườn 3D bằng WebGL: đất, cây, dây, thẻ, trời | `xLuong`, `moVuon` |
+| `cuon-canh.ts` | Cuộn theo cảnh bằng chuột, phím, ngón tay | `useCuonCanh` |
 | `luong-rau.tsx` | Các cột ảnh rau mở ra khi rê chuột | `LuongRau` |
 | `san-khau.tsx` | Khung chứa vườn: ảnh chờ, biển số kg, tạm dừng khi khuất, thay bằng ảnh khi máy không vẽ được | `SanKhau` |
 | `vu-rau.tsx` | Trang chủ: sáu đoạn chữ chạy theo tay cuộn, thước ngày | `VuRau` |
 | `vuon-dung.tsx` | Vườn đứng ở một cảnh, mở đầu trang con | `VuonDung` |
+| `vuon-lam.tsx` | Vườn thật của một hộ hay một HTX ở đầu trang chính | `VuonLam` |
 | `weather.tsx` | Thẻ thời tiết 7 ngày | `Weather` |
 
 ### 6.6 `scripts/` — lệnh chạy tay
@@ -969,7 +978,7 @@ PostgreSQL, **47 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy
 
 ## 11. Kiểm thử
 
-Chạy: `npm test` (356 kiểm thử). Phần nghiệp vụ chạy **hai lượt**: trên bản xem thử và trên PostgreSQL trong ứng dụng, để hai bản luôn cho cùng kết quả. Dữ liệu kiểm thử tách riêng, không đụng `.data/`. Không gọi AI thật, không gửi thông báo thật, không chuyển tiền.
+Chạy: `npm test` (371 kiểm thử). Phần nghiệp vụ chạy **hai lượt**: trên bản xem thử và trên PostgreSQL trong ứng dụng, để hai bản luôn cho cùng kết quả. Dữ liệu kiểm thử tách riêng, không đụng `.data/`. Không gọi AI thật, không gửi thông báo thật, không chuyển tiền.
 
 | Tệp | Kiểm tra |
 |---|---|
@@ -982,6 +991,8 @@ Chạy: `npm test` (356 kiểm thử). Phần nghiệp vụ chạy **hai lượt
 | `tests/tiep-thi.test.ts` | Chọn nhà, giới hạn tin, email, ngừng nhận, sổ cũ, HTX đăng ký, máy chủ thư và máy chủ AI giả |
 | `tests/may-hoc-ngay-hai.test.ts` | Máy học ngày hái: tìm lại số thật, không nhìn trước, không đề nghị khi kém hơn, cách ly luôn thắng, HTX khác không đổi |
 | `tests/ban-tin.test.ts` | Nên gieo gì, giá giữa, đọc tin, đọc giấy tờ, việc cần làm, soát hồ sơ |
+| `tests/so-tay.test.ts` | Lăn một nhịp một cảnh, gom sổ theo ngày, đời lứa rau, dự báo lệch mấy ngày |
+| `tests/tinh-thu.test.ts` | Phép tính thử phần rau ế |
 | `tests/vuon.test.ts` | Vườn trang chủ: đúng cảnh, không hái khi còn cách ly, xếp luống theo số kg |
 | `tests/mua-sam.test.ts` | Giỏ, địa chỉ, ảnh cổng, hỏi đáp, máy làm thay, bản tin, bảng tổng hợp, quyền xem |
 | `tests/trinh-duyet/chup-man-hinh.cjs`, `chup-huong-dan.cjs` | Chụp lại ảnh trong khung điện thoại và ảnh sách hướng dẫn |

@@ -4,7 +4,7 @@ Website học từ đâu, giữ nét riêng gì, và vì sao làm vậy. Cập n
 
 ## Ý tưởng chính
 
-**Trang chủ là một mảnh vườn.** Bạn cuộn xuống thì một vụ rau đi từ ngày gieo tới ngày hái. Chuyển động ở đây kể đúng cách chợ hoạt động, không chỉ để trang trí.
+**Trang chủ là một mảnh vườn.** Lăn chuột một nhịp là sang hẳn cảnh kế, sáu cảnh là hết một vụ rau. Chuyển động ở đây kể đúng cách chợ hoạt động, không chỉ để trang trí.
 
 | Cuộn tới | Thấy trong vườn | Luật thật của chợ |
 | --- | --- | --- |
@@ -49,8 +49,24 @@ Chỉ học cách làm. Không chép hình, chữ hay mã của ai.
 | Rau tuần này | Vườn có biển số kg, đồng hồ đếm tới giờ khóa đơn |
 | Nấu gì | Dải ảnh món trượt ngang, danh sách 34 món chữ lớn; trên máy tính, ảnh đi theo chuột |
 | Cách hoạt động | Vườn đang lớn, màn hình thật trong khung điện thoại |
-| Hợp tác xã | Vườn đã cắm thẻ đặt trước, bốn điều HTX nhận được |
-| Trang làm việc của các vai | Giữ gọn để làm việc nhanh. Chỉ đổi chữ tiêu đề |
+| Hợp tác xã | Câu chuyện một đợt rau (lướt tới đâu hình đổi tới đó), phép tính thử phần rau ế, thẻ HTX lớn, bốn bước vào chợ, câu hỏi thường gặp |
+
+## Trang làm việc của bốn vai
+
+| Chỗ | Làm thế nào | Vì sao |
+| --- | --- | --- |
+| Cột mục lục | Nền tán lá đậm, tên mục luôn một dòng, mục đang mở màu lá mạ | Dễ tìm, không xuống dòng lộn xộn |
+| Đầu trang | Ảnh thật của mục đó, chữ lớn, mép dưới như mặt luống | Biết ngay đang ở đâu |
+| Trang chính nông hộ, HTX | Vườn 3D dựng từ số liệu **thật của họ**: mỗi lứa một luống, cây cao đúng tuổi, còn cách ly thì có dây đỏ | Nhìn vườn là biết việc |
+| Bốn con số | Chung một tấm, chữ to | Đọc một lượt là đủ |
+| Việc cần làm | Việc gấp nhất đứng riêng, nền đậm, một nút | Không phải đọc hết danh sách |
+| Sổ tay | Dòng thời gian có hình từng việc, dải đời lứa rau, thanh dự báo | Trước đây toàn chữ, khó đọc |
+| Phiếu hái | Như tờ phiếu giấy có răng cưa | Quen mắt |
+| Đợt đặt | Đường đi: mở đơn, khóa, hái, giao | Biết đợt đang ở đoạn nào |
+
+## Khối tự hiện khi lướt tới
+
+Chữ lớn nhô lên từng chữ, ảnh mở rộng ra, các ô hiện lần lượt. Mỗi khối chỉ chạy một lần. Tệp `src/ui/hien.tsx`.
 
 ## Ai cũng dùng được
 
@@ -75,6 +91,9 @@ Chỉ học cách làm. Không chép hình, chữ hay mã của ai.
 | --- | --- |
 | Góc máy, số ngày, cây cao thấp ở từng cảnh | `src/domain/vuon.ts` |
 | Cách vẽ đất, cây, dây, trời | `src/ui/vuon/canh.ts` |
+| Nhịp lăn chuột, vuốt tay | `src/domain/cuon.ts`, `src/ui/vuon/cuon-canh.ts` |
+| Trang làm việc của bốn vai | `src/app/viec.css`, `src/ui/shell.tsx` |
+| Tên mục, ảnh đầu trang | `src/ui/muc.ts` |
 | Chữ ở từng cảnh | `src/ui/vuon/vu-rau.tsx` |
 | Màu, khoảng cách của website | `src/app/vuon.css` |
 | Màu, chữ dùng chung | `src/app/globals.css` |

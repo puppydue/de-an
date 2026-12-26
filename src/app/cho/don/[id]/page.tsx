@@ -18,6 +18,7 @@ import { ThaAnh } from "@/ui/doc-anh";
 import { ActionForm, Submit } from "@/ui/form";
 import { CropPhoto, Photo } from "@/ui/photo";
 import { OrderSteps, StatusChip } from "@/ui/order-steps";
+import { Title } from "@/ui/shell";
 import { Qr } from "@/ui/qr";
 import { AutoRefresh, CopyButton } from "@/ui/refresh";
 export const metadata = { title: "Chi tiết đơn" };
@@ -29,7 +30,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const times = await orderTimes(db, u, id), photo = (c: string) => x.crops.find((y) => y.id === c)?.photo_id ?? null, plan = { locked: gioNgay(round.lock_at), harvesting: ThuNgay(round.harvest_on), delivered: ThuNgay(round.deliver_on) };
   return (
     <div className="grid gap-5">
-      <div>{moi && <p role="status" className="hien-ra mb-4 rounded-2xl bg-ma px-5 py-3.5 text-lg font-bold text-rung">Đã giữ chỗ cho bạn. Chuyển tiền trước giờ khóa là xong.</p>}<div className="flex flex-wrap items-center gap-2"><h1 className="flex-1">{round.name}, giao {thuNgay(round.deliver_on)}</h1><StatusChip s={o.status} /></div><p className="phu">Mã đơn {o.id}</p></div>
+      <div>{moi && <p role="status" className="hien-ra mb-4 rounded-2xl bg-ma px-5 py-3.5 text-lg font-bold text-rung">Đã giữ chỗ cho bạn. Chuyển tiền trước giờ khóa là xong.</p>}<Title note={`Mã đơn ${o.id}, ${round.name.toLowerCase()}`} action={<StatusChip s={o.status} />} so={[["Tổng tiền", tien(total)], ["Số loại rau", items.filter((i) => i.kg > 0).length], ["Ngày hái", ThuNgay(round.harvest_on)]]}>Giao {thuNgay(round.deliver_on)}</Title></div>
       {o.status !== "cancelled" ? <section className="the-so"><OrderSteps s={o.status} times={times} plan={plan} /></section> : <p className="the-so">{o.cancel_reason}.</p>}
       {x.issues.filter((i) => i.status === "pending").map((i) => <section key={i.id} className="rounded-2xl border border-ot bg-white p-4"><h2>{i.cause === "shortage" ? `Thiếu ${soKg(i.kg)} ${names.crop(i.crop_id).toLowerCase()}` : `${names.crop(i.crop_id)} không đủ cho đợt này`}</h2><p className="my-2">{i.cause === "shortage" ? "Các HTX không đủ rau cho phần này." : `${soKg(i.kg)} chưa chắc có: HTX vừa đổi dự báo, hoặc rau chậm lớn, còn cách ly thuốc.`} Bạn muốn xử lý sao? Chưa chọn mà tới lúc giao thì được hoàn tiền.</p>
         <ActionForm action={chooseIssue} hidden={{ id: i.id }} className="grid gap-2 sm:grid-cols-3">{i.suggest_crop_id && <Submit name="choice" value="replace">Đổi sang {names.crop(i.suggest_crop_id).toLowerCase()}</Submit>}{i.cause === "forecast" && <Submit name="choice" value="move" className="nut nut-vien w-full">Dời sang đợt sau</Submit>}<Submit name="choice" value="refund" className="nut nut-vien w-full">{o.paid_at ? "Hoàn tiền phần này" : "Bỏ phần này"}</Submit></ActionForm></section>)}

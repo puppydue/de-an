@@ -40,7 +40,7 @@ Phần này ai cũng xem được, không cần đăng nhập.
 
 ![Trang chủ](anh-huong-dan/trang-chu.jpg)
 
-**Trang chủ:** cuộn chậm xuống để xem một vụ rau, từ gieo tới hái. Biển tre ghi số kg còn đặt được. Bấm **Xem rau** ở góc dưới để bỏ qua phần này.
+**Trang chủ:** lăn chuột **một nhịp** là qua một cảnh, từ gieo tới hái. Điện thoại thì vuốt một cái. Bấm phím mũi tên cũng được. Biển tre ghi số kg còn đặt được. Bấm **Xem rau** ở góc dưới để bỏ qua phần này.
 
 ![Cảnh cách ly thuốc](anh-huong-dan/trang-chu-cach-ly.jpg)
 
@@ -125,7 +125,7 @@ Quản lý HTX tạo tài khoản cho bạn. Lần đầu vào phải đổi m�
 
 <img src="anh-huong-dan/nong-ho-tong-quan.jpg" width="240" alt="Trang Hôm nay"> <img src="anh-huong-dan/nong-ho-mua-vu.jpg" width="240" alt="Trang Mùa vụ"> <img src="anh-huong-dan/nong-ho-gieo.jpg" width="240" alt="Gieo lứa mới"> <img src="anh-huong-dan/nong-ho-noi.jpg" width="240" alt="Nói để ghi">
 
-**Hôm nay** là trang đầu: việc cần làm, rau sắp hái, thu chi, thời tiết.
+**Hôm nay** là trang đầu. Trên cùng là mảnh vườn của chính bạn: mỗi lứa một luống, cây cao đúng tuổi. Luống có **dây đỏ** là còn cách ly thuốc. Bấm biển tên trên luống để mở sổ của lứa đó. Bên dưới là việc cần làm, rau sắp hái, thu chi, thời tiết.
 
 | Việc | Cách làm |
 | --- | --- |
@@ -141,6 +141,17 @@ Quản lý HTX tạo tài khoản cho bạn. Lần đầu vào phải đổi m�
 | Ghi tiền | **Thu chi** → số tiền, mua hoặc bán gì, của lứa nào → **Lưu khoản này** |
 | Xem giá thấp nhất nên bán | **Thu chi**, dưới mỗi lứa |
 | Xem mẫu ghi đủ một vụ | **Xem một vụ mẫu đã ghi đủ** |
+
+### Đọc sổ của một lứa
+
+![Sổ của một lứa](anh-huong-dan/nong-ho-so-lua.jpg)
+
+| Phần | Đọc thế nào |
+| --- | --- |
+| **Vòng tròn** | Còn mấy ngày nữa thì hái. Màu đỏ là còn cách ly thuốc |
+| **Đời lứa rau này** | Dải từ lúc gieo tới lúc hái. Mỗi hình tròn là một việc đã làm. Ô vàng chanh là khoảng hái |
+| **Nhật ký** | Từng ngày, ngày mới ở trên. Bấm nút lọc để chỉ xem tưới, bón, phun hay thu hoạch |
+| **Dự báo ngày hái** | Mỗi lần máy tính là một thanh. Thanh xanh đậm là lần đang dùng. Vạch cam là hôm nay |
 
 ### Bản tin nhà nông
 

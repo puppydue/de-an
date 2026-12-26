@@ -10,6 +10,7 @@ import { requireUser } from "@/services/session";
 import { Bang, CotChong, Khung, ThanhNgang } from "@/ui/bieu-do";
 import { Notices } from "@/ui/notices";
 import { HangSo, LichLua, MayDaLam, OSo, ViecCanLam } from "@/ui/tong-quan";
+import { VuonLam } from "@/ui/vuon/vuon-lam";
 import { Weather } from "@/ui/weather";
 export const metadata = { title: "Tổng quan HTX" };
 export default async function Page() {
@@ -17,9 +18,9 @@ export default async function Page() {
   // Tối đa ba loại có màu riêng, còn lại gộp thành "Loại khác" để khỏi rối màu.
   const main = kinds.length > 4 ? kinds.slice(0, 3) : kinds.slice(0, 4), series = [...main.map((k, i) => ({ key: k.id, name: k.name, color: MAU[i] as string })), ...(kinds.length > main.length ? [{ key: "khac", name: "Loại khác", rest: true }] : [])], week = (d: string) => `${ngay(d)}`;
   return (
-    <><div className="mb-6"><p className="phu">{ThuNgay(h.today)}</p><h1>{h.coop.name}</h1></div>
-      <Notices list={news} max={2} />
+    <><VuonLam lua={h.beds} trong={0} today={h.today} href="/htx/lua"><p className="text-lg text-white/90">{ThuNgay(h.today)}</p><h1 className="mt-1 max-w-[13ch]">{h.coop.name}</h1><p className="mt-3 max-w-md text-lg text-white/90">{next ? `Phiếu ${next.round.toLowerCase()} hái ${thuNgay(next.on)}, cần ${soKg(next.kg)}.` : "Chưa có phiếu hái nào đang chờ."}</p><div className="mt-5 flex flex-wrap gap-2.5"><Link href="/htx/phieu" className="nut nut-ma">Mở phiếu hái</Link><Link href="/htx/gieo" className="nut nut-mo">Kế hoạch gieo</Link></div></VuonLam>
       <HangSo><OSo Icon={Sprout} label="Rau đang trồng" value={soKg(h.growing)} note={`${h.beds.length} lứa, ${h.farmers.length} hộ`} href="/htx/lua" /><OSo Icon={Store} label="Còn bán được" value={soKg(h.left)} note={next ? `Phiếu gần nhất hái ${thuNgay(next.on)}` : `Đã trừ dự phòng ${Math.round(h.coop.reserve_rate * 100)}%`} href="/htx/phieu" /><OSo Icon={HeartHandshake} label="Sắp hái chưa ai đặt" value={soKg(h.rescueKg)} note={h.rescueKg ? "Nên gọi khách sỉ" : "Không có rau dư"} href="/htx/cuu-rau" tone={h.rescueKg ? "nghe" : undefined} /><OSo Icon={Banknote} label="Tiền rau đã giao qua chợ" value={tien(h.sales)} note={`Chợ đã trả ${tien(h.paid)}`} href="/htx/tien" /></HangSo>
+      <div className="mt-5"><Notices list={news} max={2} /></div>
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_350px] lg:items-start"><div className="grid gap-5"><ViecCanLam tasks={h.tasks} />
         <Khung title="Bốn tuần tới hái được gì?" note="Theo dự báo của từng lứa, chưa trừ phần dự phòng" table={<Bang head={["Tuần từ", ...kinds.map((k) => k.name)]} rows={h.ahead.map((w) => [week(w.week), ...kinds.map((k) => soKg(w.crops.find((c) => c.id === k.id)?.kg ?? 0))])} />}><CotChong title="Rau hái được bốn tuần tới" fmt="kg" series={series} data={h.ahead.map((w, i) => ({ label: i ? week(w.week) : "Tuần này", full: `Tuần từ ${week(w.week)}`, values: Object.fromEntries(series.map((s) => [s.key, w.crops.filter((c) => (s.key === "khac" ? !main.some((m) => m.id === c.id) : c.id === s.key)).reduce((t, c) => t + c.kg, 0)])) }))} /></Khung>
         <Khung title="Rau đã hái đi đâu?" note="8 tuần gần nhất" table={<Bang head={["Tuần từ", "Bán qua chợ", "Khách sỉ", "Không bán được"]} rows={h.weeks.map((w) => [week(w.week), soKg(w.market), soKg(w.bulk), soKg(w.unsold)])} />}><CotChong title="Rau đã hái đi đâu" fmt="kg" series={[{ key: "market", name: "Bán qua chợ" }, { key: "bulk", name: "Khách sỉ" }, { key: "unsold", name: "Không bán được", rest: true }]} data={h.weeks.map((w) => ({ label: week(w.week), full: `Tuần từ ${week(w.week)}`, values: { market: w.market, bulk: w.bulk, unsold: w.unsold } }))} /></Khung>

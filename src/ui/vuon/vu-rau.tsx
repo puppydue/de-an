@@ -1,11 +1,12 @@
 "use client";
-/** Trang chủ: cuộn hết mảnh vườn là đi hết một vụ rau. Chữ nằm trong trang như thường, vườn dán phía sau. */
+/** Trang chủ: mỗi nhịp lăn chuột là một cảnh, hết sáu cảnh là đi hết một vụ rau. Chữ nằm trong trang như thường, vườn dán phía sau. */
 import { ArrowDown, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MAN_HINH, type ManHinh } from "@/config/man-hinh";
 import { ngayVu, type Luong } from "@/domain/vuon";
 import { DienThoai } from "../dien-thoai";
+import { useCuonCanh } from "./cuon-canh";
 import { SanKhau, type BienLuong } from "./san-khau";
 
 const CHANG: { ten: string; tieuDe: string; chu: string; so: [string, string][]; man: ManHinh }[] = [
@@ -17,6 +18,7 @@ const CHANG: { ten: string; tieuDe: string; chu: string; so: [string, string][];
 ];
 export function VuRau({ luong, bien, children }: { luong: Luong[]; bien: BienLuong[]; children: ReactNode }) {
   const goc = useRef<HTMLElement>(null), tai = useRef(0), thanh = useRef<HTMLElement>(null), [ngay, setNgay] = useState(0), [o, setO] = useState(0);
+  useCuonCanh(goc);
   useEffect(() => {
     const cuon = () => { const ds = goc.current!.querySelectorAll<HTMLElement>("[data-chang]"), y = scrollY; let t = 0; for (let i = 0; i < ds.length - 1; i++) { const a = ds[i].getBoundingClientRect().top + y, b = ds[i + 1].getBoundingClientRect().top + y; if (y >= a) t = i + Math.min(1, (y - a) / (b - a)); } tai.current = t; setNgay(ngayVu(t)); setO(Math.round(t)); if (thanh.current) thanh.current.style.transform = `scaleX(${Math.max(0, (t - 1) / 4)})`; goc.current!.style.setProperty("--t", t.toFixed(3)); };
     goc.current!.dataset.song = "1"; cuon(); addEventListener("scroll", cuon, { passive: true }); addEventListener("resize", cuon); return () => { removeEventListener("scroll", cuon); removeEventListener("resize", cuon); };

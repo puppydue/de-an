@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-export type Muc = [href: string, label: string];
+import { anhTrang, mucCha, THUOC, type Muc } from "./muc";
+import { Photo } from "./photo";
 const ICON: Record<string, LucideIcon> = {
   "/nong-ho": LayoutDashboard, "/nong-ho/mua-vu": Sprout, "/nong-ho/ban-tin": Newspaper, "/nong-ho/noi": Mic, "/nong-ho/gieo": BadgePlus, "/nong-ho/nhat-ky": NotebookPen, "/nong-ho/thu-chi": Wallet, "/nong-ho/ban-hang": Store, "/nong-ho/danh-ba": Phone, "/nong-ho/vu-mau": BookOpen, "/nong-ho/luong": LandPlot, "/htx/gioi-thieu": BadgeCheck, "/cho/thuc-don": CookingPot,
   "/htx": LayoutDashboard, "/htx/lua": Sprout, "/htx/phieu": ClipboardList, "/htx/cuu-rau": HeartHandshake, "/htx/gieo": CalendarRange, "/htx/so-lieu": ChartColumn, "/htx/da-hua": Store, "/htx/rau": NotebookPen, "/htx/nong-ho": Users, "/htx/tien": Wallet, "/htx/hoi-dap": MessageCircleQuestion, "/htx/ban-tin": Newspaper, "/htx/tu-dong": Cog, "/htx/thay-doi": FileClock,
@@ -12,8 +13,6 @@ const ICON: Record<string, LucideIcon> = {
   "/dieu-phoi": LayoutDashboard, "/dieu-phoi/dot": ClipboardList, "/dieu-phoi/cuu-rau": HeartHandshake, "/dieu-phoi/so-sanh": Scale, "/dieu-phoi/so-lieu": ChartColumn, "/dieu-phoi/thay-doi": FileClock, "/dieu-phoi/tien": Wallet, "/dieu-phoi/gop-y": MessageSquareWarning, "/dieu-phoi/hoi-dap": MessageCircleQuestion, "/dieu-phoi/tiep-thi": Megaphone, "/dieu-phoi/ban-tin": Newspaper,
   "/dieu-phoi/quan-ly/htx": Warehouse, "/dieu-phoi/quan-ly/dang-ky-htx": BadgePlus, "/dieu-phoi/quan-ly/rau": Tag, "/dieu-phoi/quan-ly/mon": Salad, "/dieu-phoi/quan-ly/nguoi-dung": Users, "/dieu-phoi/quan-ly/cai-dat": Settings, "/dieu-phoi/quan-ly/tro-ly": Bot, "/dieu-phoi/quan-ly/may-chu": ServerCog,
 };
-/** Trang con không nằm trong thanh mục: trang nào thì sáng mục nào. */
-const THUOC: Record<string, string> = { "/cho/mon": "/cho/thuc-don", "/cho/goi-tuan": "/cho/thuc-don" };
 /** Từ khóa để tìm mục, gồm cả cách người ta hay gọi. */
 const TIM: Record<string, string> = {
   "/nong-ho": "tổng quan việc cần làm hôm nay", "/nong-ho/mua-vu": "lứa rau đang trồng phun thuốc tưới bón cách ly", "/nong-ho/ban-tin": "thời tiết giá thu mua đất tin tức gieo gì", "/nong-ho/ban-hang": "đơn khách phiếu hái báo kg", "/nong-ho/noi": "giọng nói mic", "/nong-ho/gieo": "trồng hạt giống", "/nong-ho/nhat-ky": "sổ tay", "/nong-ho/luong": "thêm luống đất diện tích", "/nong-ho/thu-chi": "tiền lời lỗ", "/nong-ho/danh-ba": "số điện thoại mua vật tư", "/nong-ho/vu-mau": "xem ví dụ",
@@ -30,12 +29,9 @@ function TimMuc({ all }: { all: Muc[] }) {
   );
 }
 /** Trang con nào cũng có đường về mục cha, để không bị lạc. */
-export function DuongVe({ items, more }: { items: Muc[]; more: [string, Muc[]][] }) {
-  const path = usePathname(), all = [...items, ...more.flatMap(([, x]) => x)], at = all.filter(([h]) => path.startsWith(h + "/")).sort((a, b) => b[0].length - a[0].length)[0];
-  const cha = path.startsWith("/nong-ho/lua/") ? items.find(([h]) => h === "/nong-ho/mua-vu") : at && at[0] !== items[0][0] ? at : undefined;
-  if (!cha || all.some(([h]) => h === path) || THUOC[path]) return null;
-  return <Link href={cha[0]} className="khong-in lien-nho mb-2"><ArrowLeft className="size-4.5" aria-hidden="true" />{cha[1]}</Link>;
-}
+export function DuongVe() { const cha = mucCha(usePathname()); return cha && <Link href={cha[0]} className="khong-in duong-ve"><ArrowLeft className="size-4.5" aria-hidden="true" />{cha[1]}</Link>; }
+/** Ảnh nền đầu trang, đổi theo mục đang mở. */
+export function AnhDau() { return <Photo id={anhTrang(usePathname())} decorative priority className="dau-anh !absolute" sizes="(min-width: 1024px) 900px, 100vw" />; }
 const useActive = (items: Muc[]) => { const real = usePathname(), path = THUOC[real] ?? (real.startsWith("/nong-ho/lua/") ? "/nong-ho/mua-vu" : real); return [...items].sort((a, b) => b[0].length - a[0].length).find(([h]) => path === h || path.startsWith(h + "/"))?.[0]; };
 
 /** Điện thoại: thanh dưới, như một ứng dụng. Vai làm việc có thêm nút "Thêm" mở mọi mục còn lại. */
@@ -52,11 +48,13 @@ export function BottomNav({ items, more }: { items: Muc[]; more: [string, Muc[]]
     </nav>
   );
 }
-/** Máy tính, vai làm việc: cột bên trái, chia nhóm. */
+/** Máy tính, vai làm việc: cột bên trái, chia nhóm. Tên mục luôn nằm gọn một dòng. */
 export function SideNav({ items, more }: { items: Muc[]; more: [string, Muc[]][] }) {
-  const active = useActive([...items, ...more.flatMap(([, x]) => x)]);
-  const row = ([href, label]: Muc, big: boolean) => { const I = ICON[href] ?? BookOpen; return <li key={href}><Link href={href} aria-current={active === href ? "page" : undefined} className={`flex items-center gap-3 rounded-xl px-3.5 font-medium text-mo transition-colors hover:bg-nen aria-[current=page]:bg-la aria-[current=page]:text-white ${big ? "h-11.5" : "h-10 text-[15px]"}`}><I className="size-5" aria-hidden="true" />{label}</Link></li>; };
-  return <nav aria-label="Mục chính"><TimMuc all={[...items, ...more.flatMap(([, x]) => x)]} /><ul className="grid gap-0.5">{items.map((x) => row(x, true))}</ul>{more.map(([g, list]) => <section key={g} className="mt-4"><h2 className="mb-1 px-3.5 font-sans text-sm font-medium text-mo">{g}</h2><ul className="grid gap-0.5">{list.map((x) => row(x, false))}</ul></section>)}</nav>;
+  const active = useActive([...items, ...more.flatMap(([, x]) => x)]), o = useRef<HTMLElement>(null);
+  // Mục đang mở nằm khuất phía dưới thì kéo cột tới đó
+  useEffect(() => { o.current?.querySelector("[aria-current=page]")?.scrollIntoView({ block: "nearest" }); }, [active]);
+  const row = ([href, label]: Muc) => { const I = ICON[href] ?? BookOpen; return <li key={href}><Link href={href} title={label} aria-current={active === href ? "page" : undefined} className="muc-lam"><I className="size-5 shrink-0" aria-hidden="true" /><span>{label}</span></Link></li>; };
+  return <nav ref={o} aria-label="Mục chính"><TimMuc all={[...items, ...more.flatMap(([, x]) => x)]} /><ul>{items.map(row)}</ul>{more.map(([g, list]) => <section key={g} className="mt-5"><h2 className="nhom-lam">{g}</h2><ul>{list.map(row)}</ul></section>)}</nav>;
 }
 /** Máy tính, vai gia đình và website: hàng ngang. */
 export function TopNav({ items }: { items: Muc[] }) {

@@ -18,6 +18,7 @@ Cập nhật: 26/12/2026. Phiên sau đọc file này trước.
 | 12. Mô hình tự huấn luyện cho "Nói để ghi" | Không tốn tiền, đo được đúng sai | Chạy được. **Chưa học câu nông dân thật** |
 | 13. Máy học ngày hái từ sổ HTX | Đoán theo nhiệt độ và sổ riêng từng HTX | Chạy được. **Chưa có sổ thật**, mới thử trên lứa giả định |
 | 14. Website mới: vườn 3D theo tay cuộn, cập nhật toàn bộ tài liệu | Có nét riêng, chạy được cả khi máy không vẽ 3D | Xong trên máy. **Chưa thử trên điện thoại thật** |
+| 15. Làm lại trang làm việc của bốn vai, sổ tay bằng hình, trang Hợp tác xã | Theo góp ý ngày 26/12/2026 | Xong trên máy |
 
 ## Giai đoạn 8 có gì
 
@@ -67,7 +68,7 @@ Cập nhật: 26/12/2026. Phiên sau đọc file này trước.
 
 ## Đã kiểm tra
 
-- 356 lượt kiểm thử đạt, trên bản xem thử và PostgreSQL trong ứng dụng. Chạy lại với PostgreSQL 16 cài riêng: 295 đạt.
+- 371 lượt kiểm thử đạt, trên bản xem thử và PostgreSQL trong ứng dụng. Chạy lại với PostgreSQL 16 cài riêng: 310 đạt.
 - Website mới: máy tắt hiệu ứng, máy không vẽ được 3D, trình duyệt tắt JavaScript. Trường hợp nào cũng đủ chữ.
 - Tin báo: đã lấy thật từ Báo Đà Nẵng ngày 25/12/2026, hai kênh, mỗi kênh 30 tin, lọc giữ tin hợp với trồng rau.
 - Đọc ảnh: thử với ảnh giấy và nhãn thuốc **tự vẽ**, điền đúng. Chưa thử ảnh chụp thật.
@@ -102,6 +103,17 @@ Cập nhật: 26/12/2026. Phiên sau đọc file này trước.
 2. Xem `docs/CAN_HOI.md`, thay số giả định.
 3. Đưa lên mạng theo `docs/DUA_LEN_MANG.md`.
 
+## Giai đoạn 15 có gì (26/12/2026)
+
+- [x] Trang làm việc bốn vai: cột mục lục mới, đầu trang có ảnh thật, dải số, việc gấp nhất đứng riêng
+- [x] Trang chính của nông hộ và HTX hiện vườn dựng từ các lứa của chính họ
+- [x] Sổ tay: dòng thời gian, dải đời lứa rau, thanh dự báo, lọc theo việc. Lịch sử thay đổi cũng vậy
+- [x] Trang Hợp tác xã viết lại
+- [x] Trang chủ: lăn một nhịp qua một cảnh, vuốt và phím mũi tên cũng vậy
+- [x] Khối tự hiện khi lướt tới
+- [x] Sửa lỗi: bấm từ menu sang Hợp tác xã, Cách hoạt động thì các khối bên dưới bị ẩn. Đã thêm bài kiểm để không tái diễn
+- [x] Sửa lỗi: biển tên rau đè lên chữ ở trang chủ khi màn hình thấp
+
 ## Giai đoạn 14 có gì (26/12/2026)
 
 - [x] Trang chủ là mảnh vườn 3D: cuộn từ gieo tới hái, dây đỏ cách ly, thẻ đặt trước, biển ghi số kg của đợt đang mở
@@ -111,7 +123,7 @@ Cập nhật: 26/12/2026. Phiên sau đọc file này trước.
 - [x] Chữ tiêu đề mới cho cả website và ứng dụng, chụp lại ảnh trong khung điện thoại
 - [x] Giải thích giấy chứng nhận chuyển từ trang chủ sang Hợp tác xã
 - [x] Cập nhật mọi tài liệu, thêm `THIET_KE_GIAO_DIEN.md`
-- [ ] Hai ảnh có thời tiết trong sách hướng dẫn còn kiểu chữ cũ, vì hôm làm trạm thời tiết hết lượt hỏi
+- [ ] Ảnh Bản tin trong sách hướng dẫn chưa có thời tiết, vì hôm chụp trạm thời tiết không trả lời
 
 ## Làm lại giao diện (25/12/2026)
 

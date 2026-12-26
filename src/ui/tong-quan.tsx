@@ -1,21 +1,31 @@
 /** Mảnh ghép của các trang tổng quan: ô số, danh sách việc, lịch lứa rau. */
-import { ArrowRight, CheckCheck, CircleAlert, Clock, Cog, type LucideIcon } from "lucide-react";
+import { ArrowRight, CheckCheck, CircleAlert, Cog, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { addDays, diffDays, gioNgay, ngay, soKg } from "@/domain/dates";
 import { URGENCY, type Task } from "@/domain/tasks";
 import { CropPhoto } from "./photo";
 
+/** Một con số trong dải số. Bấm được thì có vạch xanh chạy dưới khi rê vào. */
 export const OSo = ({ label, value, note, href, Icon, tone }: { label: string; value: ReactNode; note?: ReactNode; href?: string; Icon: LucideIcon; tone?: "ot" | "nghe" }) => {
-  const body = <><span className={`grid size-10 shrink-0 place-items-center rounded-xl ${tone === "ot" ? "bg-[#fbe6e4] text-[#8f1c15]" : tone === "nghe" ? "bg-[#fcf0d3] text-[#674600]" : "bg-non text-la"}`}><Icon className="size-5" aria-hidden="true" /></span><span className="mt-3 block text-[15px] text-mo">{label}</span><b className="so-lon mt-0.5 block text-[1.65rem] leading-tight">{value}</b>{note && <span className="phu mt-0.5 block text-sm leading-snug">{note}</span>}</>;
-  return href ? <Link href={href} className="the-so o-so block">{body}</Link> : <div className="the-so">{body}</div>;
+  const body = <><span className="o-dau"><Icon className="size-4.5 shrink-0" aria-hidden="true" />{label}</span><b className="o-to">{value}</b>{note && <span className="phu mt-1 block text-[14.5px] leading-snug">{note}</span>}</>;
+  return href ? <Link href={href} data-mau={tone}>{body}</Link> : <div data-mau={tone}>{body}</div>;
 };
-export const HangSo = ({ children }: { children: ReactNode }) => <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">{children}</div>;
-const MUC = [{ I: CircleAlert, c: "chip-ot" }, { I: Clock, c: "chip-nghe" }, { I: Clock, c: "chip-xam" }];
-/** Việc cần làm, gấp xếp trước. Hết việc thì nói rõ là hết. */
+/** Bốn con số nằm chung một tấm, gối lên mép dưới của đầu trang. */
+export const HangSo = ({ children }: { children: ReactNode }) => <div className="dai-so">{children}</div>;
+/** Việc cần làm, gấp xếp trước. Việc gấp nhất đứng riêng, chữ lớn. Hết việc thì nói rõ là hết. */
 export function ViecCanLam({ tasks, max = 6, empty = "Không có việc nào đang chờ bạn." }: { tasks: Task[]; max?: number; empty?: string }) {
-  const row = (t: Task) => { const m = MUC[t.urgency]; return <li key={t.key}><Link href={t.href} className="viec group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 rounded-xl px-3 py-3.5 sm:grid-cols-[6.4rem_1fr_auto]"><span className={`chip ${m.c} gap-1.5 justify-self-start max-sm:col-span-2`}><m.I className="size-3.5" aria-hidden="true" />{URGENCY[t.urgency]}</span><span><b className="block leading-snug font-semibold">{t.title}</b><span className="phu block text-[15px] leading-snug">{t.body}</span></span><span className="mui-ten flex items-center gap-1.5 font-semibold text-la"><span className="max-sm:sr-only">{t.action}</span><ArrowRight className="size-5" aria-hidden="true" /></span></Link></li>; };
-  return <section className="the-so" aria-labelledby="viec"><h2 id="viec" className="text-[1.3rem]">Việc cần làm{tasks.length > 0 && <span className="ml-2 align-middle text-base font-semibold text-mo">{tasks.length}</span>}</h2>{tasks.length ? <><ul className="-mx-3 mt-2 divide-y divide-vien">{tasks.slice(0, max).map(row)}</ul>{tasks.length > max && <details><summary className="lien-nho">Xem thêm {tasks.length - max} việc</summary><ul className="-mx-3 divide-y divide-vien">{tasks.slice(max).map(row)}</ul></details>}</> : <p className="mt-3 flex items-center gap-3 rounded-xl bg-non px-4 py-4 font-medium text-la-dam"><CheckCheck className="size-6 shrink-0" aria-hidden="true" />{empty}</p>}</section>;
+  const gap = tasks[0] && tasks[0].urgency < 2 ? tasks[0] : null, con = gap ? tasks.slice(1) : tasks;
+  const row = (t: Task) => <li key={t.key}><Link href={t.href} className="viec viec-hang" data-gap={t.urgency}><i aria-hidden="true" /><span><span className="flex flex-wrap items-baseline gap-x-2.5"><b className="leading-snug font-semibold">{t.title}</b><span className="phu text-sm">{URGENCY[t.urgency]}</span></span><span className="phu block text-[15px] leading-snug">{t.body}</span></span><span className="mui-ten flex items-center gap-1.5 font-semibold text-la"><span className="max-sm:sr-only">{t.action}</span><ArrowRight className="size-5" aria-hidden="true" /></span></Link></li>;
+  return <section className="the-so" aria-labelledby="viec"><h2 id="viec" className="mb-4">Việc cần làm{tasks.length > 0 && <span className="ml-2 font-sans text-base font-semibold text-mo">{tasks.length}</span>}</h2>
+    {gap && <Link href={gap.href} className="viec-dau"><span><span className="flex items-center gap-2 text-[15px] text-white/85"><CircleAlert className="size-4.5 text-ma" aria-hidden="true" />{URGENCY[gap.urgency]}</span><b className="mt-1.5 block">{gap.title}</b><span className="mt-1 block text-white/85">{gap.body}</span></span><span className="nut nut-ma mui-ten">{gap.action}<ArrowRight className="size-5" aria-hidden="true" /></span></Link>}
+    {con.length > 0 && <ul className="-mx-2 divide-y divide-vien">{con.slice(0, max).map(row)}</ul>}{con.length > max && <details><summary className="lien-nho">Xem thêm {con.length - max} việc</summary><ul className="-mx-2 divide-y divide-vien">{con.slice(max).map(row)}</ul></details>}
+    {!tasks.length && <p className="flex items-center gap-3 rounded-xl bg-non px-4 py-4 font-medium text-la-dam"><CheckCheck className="size-6 shrink-0" aria-hidden="true" />{empty}</p>}</section>;
+}
+/** Đường đi của một đợt: mở đơn, khóa, hái, giao. Biết đang ở đoạn nào. */
+export function DuongDot({ r, today, now }: { r: { open_at: string; lock_at: string; harvest_on: string; deliver_on: string; status: string }; today: string; now: string }) {
+  const moc: [string, string, number][] = [["Mở đơn", gioNgay(r.open_at).replace(" ngày ", " "), Date.parse(r.open_at)], ["Khóa đơn", gioNgay(r.lock_at).replace(" ngày ", " "), Date.parse(r.lock_at)], ["Hái", ngay(r.harvest_on), Date.parse(`${r.harvest_on}T00:00:00+07:00`)], ["Giao", ngay(r.deliver_on), Date.parse(`${r.deliver_on}T06:00:00+07:00`)]], t = Date.parse(now), at = r.status === "done" ? 4 : moc.filter(([, , x]) => x <= t).length - 1;
+  return <ol className="duong-dot" aria-label="Đường đi của đợt">{moc.map(([k, v, x], i) => <li key={k} data-qua={i < at || undefined} data-dang={i === at || undefined} aria-current={i === at ? "step" : undefined} style={i === at && moc[i + 1] ? { "--toi": `${Math.min(96, Math.max(4, ((t - x) / Math.max(1, moc[i + 1][2] - x)) * 100))}%` } as React.CSSProperties : undefined}><b>{k}</b><span>{r.harvest_on === today && k === "Hái" ? "Hôm nay" : v}</span></li>)}</ol>;
 }
 
 export interface Luong { id: string; cropId: string; crop: string; photo: string | null; plot: string; area: number; kg: number; sownOn: string; from: string; to: string; quarantine: string | null }
@@ -32,4 +42,4 @@ export function LichLua({ beds, today, href, days = 35 }: { beds: Luong[]; today
   );
 }
 /** Những gì máy đã làm thay, để người dùng thấy và kiểm tra lại được. */
-export const MayDaLam = ({ rows, more }: { rows: { id: string; at: string; action: string; reason: string }[]; more?: { href: string; label: string } }) => <section className="the-so"><h2 className="flex items-center gap-2 text-[1.3rem]"><Cog className="banh-rang size-6 text-la" aria-hidden="true" />Máy đã làm thay bạn</h2>{rows.length ? <ol className="nhat-ky-may mt-3">{rows.map((a) => <li key={a.id}><b className="block font-semibold">{a.action}</b><span className="phu block text-[15px]">{a.reason}</span><span className="phu text-sm">{gioNgay(a.at)}</span></li>)}</ol> : <p className="phu mt-2">Bảy ngày qua chưa có việc tự động nào.</p>}{more && <Link href={more.href} className="lien-nho mt-1">{more.label}</Link>}</section>;
+export const MayDaLam = ({ rows, more }: { rows: { id: string; at: string; action: string; reason: string }[]; more?: { href: string; label: string } }) => <section className="the-so"><h2 className="flex items-center gap-2"><Cog className="banh-rang size-6 text-la" aria-hidden="true" />Máy đã làm thay bạn</h2>{rows.length ? <ol className="nhat-ky-may mt-3">{rows.map((a) => <li key={a.id}><b className="block font-semibold">{a.action}</b><span className="phu block text-[15px]">{a.reason}</span><span className="phu text-sm">{gioNgay(a.at)}</span></li>)}</ol> : <p className="phu mt-2">Bảy ngày qua chưa có việc tự động nào.</p>}{more && <Link href={more.href} className="lien-nho mt-1">{more.label}</Link>}</section>;

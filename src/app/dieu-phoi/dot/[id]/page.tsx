@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { confirmPaid, confirmRefund, lockRound, receiveOrder, startDelivery } from "@/app/hanh-dong";
 import { getDb } from "@/data";
-import { gioNgay, grams, kgOf, soKg, ThuNgay, tien } from "@/domain/dates";
+import { gioNgay, grams, kgOf, soKg, thuNgay, tien, vnDate } from "@/domain/dates";
 import { nameMaps } from "@/services/core";
 import { orderTotal } from "@/services/market";
 import { requireUser } from "@/services/session";
@@ -11,17 +11,18 @@ import { ActionForm, Submit } from "@/ui/form";
 import { StatusChip } from "@/ui/order-steps";
 import { BangSo, DongSo, LuoiSo, type So } from "@/ui/o-so";
 import { CropPhoto } from "@/ui/photo";
-import { Empty } from "@/ui/shell";
+import { Empty, Title } from "@/ui/shell";
+import { DuongDot } from "@/ui/tong-quan";
 export const metadata = { title: "Chi tiết đợt" };
 const TICKET = { new: "Chưa hái", harvesting: "Đang hái", gathered: "Đã gom" } as const, ISSUE = { pending: "Chờ khách chọn", replaced: "Đã đổi rau", moved: "Đã dời đợt", refunded: "Đã hoàn tiền", cleared: "Đã tính lại" } as const;
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params, u = await requireUser("coordinator"), db = getDb();
+  const { id } = await params, u = await requireUser("coordinator"), db = getDb(), now = await db.now();
   const x = await db.read(u, async (r) => { const round = await r.get("sale_rounds", id); if (!round) return null; const orders = await r.list("preorders", { round_id: id }); return { round, orders, items: await r.list("preorder_items", { preorder_id: orders.map((o) => o.id) }), homes: await r.list("households"), allocs: await r.list("allocations", { round_id: id, status: "active" }), issues: await r.list("order_issues", { round_id: id }), tickets: await r.list("harvest_tickets", { round_id: id }), names: await nameMaps(r), farmers: await r.list("farmers"), supply: await loadSupply(r), preview: round.status === "open" ? await previewRound(r, await loadSupply(r), id) : null }; });
   if (!x) notFound();
   const { round, names } = x, home = (hid: string) => x.homes.find((h) => h.id === hid)?.name ?? hid, sum = (xs: { kg: number }[]) => kgOf(xs.reduce((s, a) => s + grams(a.kg), 0)), orders = [...x.orders].sort((a, b) => a.created_at.localeCompare(b.created_at)), coops = [...new Set(x.allocs.map((a) => a.cooperative_id))].sort(), pools = x.supply.pools.filter((p) => p.roundId === id && (p.capacityKg > 0 || p.reservedKg > 0)), waiting = orders.filter((o) => o.status === "placed").length;
   const ready = round.status === "matched" && x.tickets.every((t) => t.status === "gathered") && orders.some((o) => ["matched", "harvesting"].includes(o.status));
   return (
-    <div className="grid gap-5"><div><h1>{round.name}</h1><LuoiSo className="luoi-trang mt-4 max-w-2xl" so={[["Khóa đơn", gioNgay(round.lock_at)], ["Ngày hái", ThuNgay(round.harvest_on)], ["Ngày giao", ThuNgay(round.deliver_on)], ["Số đơn", orders.filter((o) => o.status !== "cancelled").length]]} /></div>
+    <div className="grid gap-5"><Title note={`${orders.filter((o) => o.status !== "cancelled").length} đơn. Hái ${thuNgay(round.harvest_on)}, giao ${thuNgay(round.deliver_on)}.`} duoi={<DuongDot r={round} today={vnDate(now)} now={now.toISOString()} />}>{round.name}</Title>
       {round.status === "open" && <section className="the"><h2>Rau và đơn của đợt</h2>{pools.length ? <div className="overflow-x-auto"><table className="bang mt-2"><thead><tr><th>Rau</th><th className="so">Mở bán</th><th className="so">Đã đặt</th><th className="so">Còn</th></tr></thead><tbody>{pools.map((p) => <tr key={p.cropId}><td>{names.crop(p.cropId)}</td><td className="so">{soKg(p.capacityKg)}</td><td className={`so ${p.reservedKg > p.capacityKg ? "font-bold text-ot" : ""}`}>{soKg(p.reservedKg)}</td><td className="so">{soKg(p.leftKg)}</td></tr>)}</tbody></table></div> : <p>Chưa có lứa nào hái kịp ngày này.</p>}
         {x.preview!.result.shortages.length > 0 && <p className="mt-2 font-semibold text-ot">Nếu khóa bây giờ sẽ thiếu {soKg(sum(x.preview!.result.shortages))}.</p>}
         <ActionForm action={lockRound} hidden={{ id }} confirm={`Khóa ${round.name} và khớp đơn ngay?${waiting ? ` ${waiting} đơn chưa xác nhận tiền sẽ bị hủy.` : ""}`} className="mt-4"><Submit>Khóa đợt và khớp đơn</Submit></ActionForm><p className="phu mt-2">Tới giờ khóa, việc tự động cũng làm bước này.{waiting ? ` Còn ${waiting} đơn chưa xác nhận tiền, khóa là hủy.` : ""}</p></section>}

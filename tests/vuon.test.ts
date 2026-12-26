@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canhTai, KICH_BAN, kieuCay, ngayVu, xepLuong } from "@/domain/vuon";
+import { canhTai, KICH_BAN, kieuCay, ngayVu, vuonThat, xepLuong } from "@/domain/vuon";
 
 describe("kịch bản mảnh vườn", () => {
   it("đứng đúng cảnh khi cuộn tới đầu mỗi chặng", () => { KICH_BAN.forEach((k, i) => { const c = canhTai(i); expect(c.lon).toBeCloseTo(k.lon); expect(c.cachLy).toBeCloseTo(k.cachLy); expect(c.hai).toBeCloseTo(k.hai); c.cam.forEach((x, j) => expect(x).toBeCloseTo(k.cam[j])); }); });
@@ -13,4 +13,10 @@ describe("xếp rau vào luống", () => {
   it("còn ít thì luống thưa hơn nhưng không trống", () => { expect(luong[4].day).toBeLessThan(luong[3].day); expect(luong[4].day).toBeGreaterThanOrEqual(0.45); });
   it("chưa có đợt nào thì vẫn có vườn, không có biển", () => { const v = xepLuong([]); expect(v.luong).toHaveLength(7); expect(v.cho).toEqual([]); });
   it("rau lạ mượn dáng cây cải", () => expect(kieuCay("bi-ngoi")).toBe(0));
+});
+describe("vườn thật của một hộ", () => {
+  const lua = (id: string, sownOn: string, from: string, quarantine: string | null = null) => ({ id, cropId: "cai-ngot", sownOn, from, quarantine });
+  it("lứa hái trước nằm giữa, cây cao đúng tuổi", () => { const v = vuonThat([lua("L2", "2026-12-20", "2027-01-15"), lua("L1", "2026-12-01", "2026-12-26")], 1, "2026-12-26"); expect(v.luong).toHaveLength(3); expect(v.cho.find((c) => c.id === "L1")!.i).toBe(1); expect(v.luong[1].lon).toBe(1); expect(v.luong[v.cho.find((c) => c.id === "L2")!.i].lon).toBeLessThan(0.5); });
+  it("chỉ luống còn cách ly mới có dây đỏ", () => { const v = vuonThat([lua("A", "2026-12-01", "2026-12-26", "2026-12-27"), lua("B", "2026-12-01", "2026-12-28", "2026-12-26")], 0, "2026-12-26"), o = (id: string) => v.luong[v.cho.find((c) => c.id === id)!.i]; expect(o("A").cachLy).toBe(true); expect(o("B").cachLy).toBe(false); });
+  it("chưa có lứa nào thì là đất trống; nhiều lứa thì không quá bảy luống", () => { expect(vuonThat([], 2, "2026-12-26").luong.every((l) => l.day === 0)).toBe(true); const v = vuonThat(Array.from({ length: 12 }, (_, i) => lua(`L${i}`, "2026-12-01", "2026-12-26")), 3, "2026-12-26"); expect(v.luong).toHaveLength(7); expect(new Set(v.cho.map((c) => c.i)).size).toBe(7); });
 });

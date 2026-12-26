@@ -18,7 +18,7 @@ const CHUNG = /* glsl */ `
 
 const LA_VS = /* glsl */ `#version 300 es
   precision highp float;
-  in vec3 position; in vec3 aGoc; in vec4 aLa; in vec4 aCay; in vec2 aThan;
+  in vec3 position; in vec3 aGoc; in vec4 aLa; in vec4 aCay; in vec2 aThan; in vec2 aLuong;
   uniform mat4 viewMatrix, projectionMatrix; uniform vec3 cameraPosition;
   uniform float uGio, uLon, uTuoi, uCachLy, uDat, uHai, uGioManh;
   out vec2 vUv; out vec3 vN; out vec3 vP; out float vCao; out float vKieu; out float vThan; out float vCach;
@@ -31,7 +31,7 @@ const LA_VS = /* glsl */ `#version 300 es
   }
   void main() {
     float kieu = aLa.w, yaw = aLa.x, nga = aLa.y, dai = aLa.z, rnd = aCay.x, coDat = aCay.y, thu = aCay.z, dayLuong = aCay.w, than = aThan.x, goc = aThan.y;
-    float g = clamp(uLon * 1.22 - rnd * .22, 0., 1.);
+    float g = clamp((aLuong.x < 0. ? uLon : aLuong.x) * 1.22 - rnd * .22, 0., 1.);
     float moc = smoothstep(thu * .62, thu * .62 + .4, g + .04 * step(.001, g));
     float t = position.y, x = position.x, L = than > .5 ? dai * mix(.1, 1., g) * step(.001, g) : dai * moc * mix(.55, 1., g), W = than > .5 ? (.0085 - t * .004) * (.4 + g * .6) : hinh(kieu, t) * L * (kieu < .5 ? .33 : kieu < 1.5 ? .36 : kieu < 2.5 ? .27 : .1);
     float ng = nga * mix(.45, 1., g);
@@ -54,7 +54,7 @@ const LA_VS = /* glsl */ `#version 300 es
     p *= 1. - smoothstep(.35, 1., h); p.y += sin(hh * 3.14159) * .3;
     float con = step(rnd * .97, dayLuong) * step(.004, g) * (1. - step(.995, h));
     vec3 w = aGoc + p * con;
-    vP = w; vN = nn; vCao = cao + hh * .3; vKieu = kieu; vThan = than; vCach = uCachLy;
+    vP = w; vN = nn; vCao = cao + hh * .3; vKieu = kieu; vThan = than; vCach = max(uCachLy, aLuong.y);
     float q = (t - (kieu < .5 ? .1 : kieu < 1.5 ? .08 : kieu < 2.5 ? .16 : .14)) / .88;
     vUv = vec2((kieu + .5 + x * .47) / 4., clamp(q, .015, .985));
     gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.);
@@ -124,11 +124,11 @@ const TROI_FS = /* glsl */ `#version 300 es
   }`;
 
 const VAT_VS = /* glsl */ `#version 300 es
-  precision highp float; in vec3 position; in vec3 normal; in vec3 aGoc; in vec4 aHinh; in vec2 aLoai; uniform mat4 viewMatrix, projectionMatrix; uniform float uDat, uCachLy, uHai, uGio;
+  precision highp float; in vec3 position; in vec3 normal; in vec3 aGoc; in vec4 aHinh; in vec3 aLoai; uniform mat4 viewMatrix, projectionMatrix; uniform float uDat, uCachLy, uHai, uGio;
   out vec3 vN; out vec3 vP; out float vLoai; out vec2 vU;
   void main() {
     // loại 0: que tre, 1: thẻ đơn, 2: dây đỏ
-    float k = aLoai.x, r = aLoai.y, m = k > 2.5 || (k > .5 && k < 1.5) ? smoothstep(r * .6, r * .6 + .4, uDat) * (1. - smoothstep(.0, .5, clamp(uHai * 1.7 - r * .7, 0., 1.))) : k > 1.5 ? smoothstep(0., .8, uCachLy) : 1.;
+    float k = aLoai.x, r = aLoai.y, m = k > 2.5 || (k > .5 && k < 1.5) ? smoothstep(r * .6, r * .6 + .4, uDat) * (1. - smoothstep(.0, .5, clamp(uHai * 1.7 - r * .7, 0., 1.))) : k > 1.5 ? smoothstep(0., .8, max(uCachLy, aLoai.z)) : 1.;
     vec3 p = position * aHinh.xyz; float c = cos(aHinh.w + (k > .5 && k < 1.5 ? sin(uGio * 1.6 + r * 30.) * .12 : 0.)), s = sin(aHinh.w);
     p = vec3(p.x * c - p.z * s, p.y, p.x * s + p.z * c); vec3 g = aGoc;
     if (k > .5) { g.y -= (1. - m) * .7; } if (k > 1.5 && k < 2.5) p.x *= m;
@@ -180,21 +180,21 @@ export async function moVuon(canvas: HTMLCanvasElement, o: MoVuon) {
   scene.addChild(new Mesh(gl, { geometry: new Geometry(gl, { position: { size: 3, data: P }, normal: { size: 3, data: N }, index: { data: I } }), program: new Program(gl, { vertex: DAT_VS, fragment: DAT_FS, uniforms: { ...u, tDat: { value: tDat }, uSoLuong: { value: n }, uCot: { value: cot }, uHang: { value: hang }, uDau: { value: DAU } }, cullFace: false }), frustumCulled: false }));
 
   // cây
-  const goc: number[] = [], la: number[] = [], cay: number[] = [], than: number[] = [], the: { p: number[]; h: number[]; l: number[] } = { p: [], h: [], l: [] };
+  const goc: number[] = [], la: number[] = [], cay: number[] = [], than: number[] = [], rieng: number[] = [], the: { p: number[]; h: number[]; l: number[] } = { p: [], h: [], l: [] };
   o.luong.forEach((b, i) => { for (let z = 0; z < hang; z++) for (let c = 0; c < cot; c++) {
     const x = xLuong(i, n) + (c - (cot - 1) / 2) * (cot === 4 ? 0.235 : 0.3) + (r() - 0.5) * 0.08, zz = DAU - z * dz - (c % 2) * dz * 0.5 + (r() - 0.5) * 0.1, rnd = r(), dat = rnd <= b.day && r() < 0.36 ? 1 : 0, y = doCao(x, zz) - 0.01, s = 0.88 + r() * 0.26;
-    for (const l of dungCay(b.kieu, r, !!o.nhe || z > 11)) { goc.push(x, y, zz); la.push(l.yaw, l.nga, l.dai * s, b.kieu); cay.push(rnd, dat, l.thu, b.day); than.push(l.than, l.goc * s); }
-    if (dat && z < 16 && r() < 0.45) { const tx = x + 0.1, tz = zz + 0.16; the.p.push(tx, y + 0.25, tz, tx, y + 0.5, tz + 0.01); the.h.push(0.008, 0.52, 0.008, 0, 0.1, 0.135, 0.004, (r() - 0.5) * 0.7); the.l.push(3, rnd, 1, rnd); }
+    for (const l of dungCay(b.kieu, r, !!o.nhe || z > 11)) { goc.push(x, y, zz); la.push(l.yaw, l.nga, l.dai * s, b.kieu); cay.push(rnd, dat, l.thu, b.day); than.push(l.than, l.goc * s); rieng.push(b.lon ?? -1, b.cachLy ? 1 : 0); }
+    if (dat && z < 16 && r() < 0.45) { const tx = x + 0.1, tz = zz + 0.16; the.p.push(tx, y + 0.25, tz, tx, y + 0.5, tz + 0.01); the.h.push(0.008, 0.52, 0.008, 0, 0.1, 0.135, 0.004, (r() - 0.5) * 0.7); the.l.push(3, rnd, 0, 1, rnd, 0); }
   } });
   const sx = o.nhe ? 2 : 4, sy = o.nhe ? 7 : 10, V: number[] = [], X: number[] = [];
   for (let j = 0; j <= sy; j++) for (let i = 0; i <= sx; i++) V.push((i / sx) * 2 - 1, j / sy, 0);
   for (let j = 0; j < sy; j++) for (let i = 0; i < sx; i++) { const a = j * (sx + 1) + i, b = a + sx + 1; X.push(a, a + 1, b, a + 1, b + 1, b); }
-  scene.addChild(new Mesh(gl, { geometry: new Geometry(gl, { position: { size: 3, data: new Float32Array(V) }, index: { data: new Uint16Array(X) }, aGoc: { instanced: 1, size: 3, data: new Float32Array(goc) }, aLa: { instanced: 1, size: 4, data: new Float32Array(la) }, aCay: { instanced: 1, size: 4, data: new Float32Array(cay) }, aThan: { instanced: 1, size: 2, data: new Float32Array(than) } }), program: new Program(gl, { vertex: LA_VS, fragment: LA_FS, uniforms: { ...u, tLa: { value: tLa } }, cullFace: false }), frustumCulled: false }));
+  scene.addChild(new Mesh(gl, { geometry: new Geometry(gl, { position: { size: 3, data: new Float32Array(V) }, index: { data: new Uint16Array(X) }, aGoc: { instanced: 1, size: 3, data: new Float32Array(goc) }, aLa: { instanced: 1, size: 4, data: new Float32Array(la) }, aCay: { instanced: 1, size: 4, data: new Float32Array(cay) }, aThan: { instanced: 1, size: 2, data: new Float32Array(than) }, aLuong: { instanced: 1, size: 2, data: new Float32Array(rieng) } }), program: new Program(gl, { vertex: LA_VS, fragment: LA_FS, uniforms: { ...u, tLa: { value: tLa } }, cullFace: false }), frustumCulled: false }));
 
   // que tre đầu luống, dây đỏ cách ly, thẻ đơn
-  o.luong.forEach((_, i) => { const x = xLuong(i, n); for (const s of [-1, 1]) { the.p.push(x + s * RONG * 0.56, 0.3, DAU + 0.12); the.h.push(0.022, 0.62, 0.022, 0.3); the.l.push(0, 0); } for (const h of [0.34, 0.52]) { the.p.push(x, h, DAU + 0.15); the.h.push(RONG * 1.14, 0.009, 0.009, 0); the.l.push(2, 0); } for (const s of [-1, 1]) { the.p.push(x + s * RONG * 0.56, 0.52, DAU - 3); the.h.push(0.009, 0.009, 6.2, 0); the.l.push(2, 0); } });
+  o.luong.forEach((b, i) => { const x = xLuong(i, n); for (const s of [-1, 1]) { the.p.push(x + s * RONG * 0.56, 0.3, DAU + 0.12); the.h.push(0.022, 0.62, 0.022, 0.3); the.l.push(0, 0, 0); } for (const h of [0.34, 0.52]) { the.p.push(x, h, DAU + 0.15); the.h.push(RONG * 1.14, 0.009, 0.009, 0); the.l.push(2, 0, b.cachLy ? 1 : 0); } for (const s of [-1, 1]) { the.p.push(x + s * RONG * 0.56, 0.52, DAU - 3); the.h.push(0.009, 0.009, 6.2, 0); the.l.push(2, 0, b.cachLy ? 1 : 0); } });
   const B: number[] = [], BN: number[] = []; for (const [ax, s] of [[0, 1], [0, -1], [1, 1], [2, 1], [2, -1]]) { const m = [0, 0, 0]; m[ax] = s; const U = ax === 0 ? 1 : 0, W = ax === 2 ? 1 : 2; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { const p = [0, 0, 0]; p[ax] = s / 2; p[U] = a / 2; p[W] = b / 2; B.push(...p); BN.push(...m); } }
-  scene.addChild(new Mesh(gl, { geometry: new Geometry(gl, { position: { size: 3, data: new Float32Array(B) }, normal: { size: 3, data: new Float32Array(BN) }, aGoc: { instanced: 1, size: 3, data: new Float32Array(the.p) }, aHinh: { instanced: 1, size: 4, data: new Float32Array(the.h) }, aLoai: { instanced: 1, size: 2, data: new Float32Array(the.l) } }), program: new Program(gl, { vertex: VAT_VS, fragment: VAT_FS, uniforms: u, cullFace: false }), frustumCulled: false }));
+  scene.addChild(new Mesh(gl, { geometry: new Geometry(gl, { position: { size: 3, data: new Float32Array(B) }, normal: { size: 3, data: new Float32Array(BN) }, aGoc: { instanced: 1, size: 3, data: new Float32Array(the.p) }, aHinh: { instanced: 1, size: 4, data: new Float32Array(the.h) }, aLoai: { instanced: 1, size: 3, data: new Float32Array(the.l) } }), program: new Program(gl, { vertex: VAT_VS, fragment: VAT_FS, uniforms: u, cullFace: false }), frustumCulled: false }));
 
   let w = 1, h = 1;
   return {

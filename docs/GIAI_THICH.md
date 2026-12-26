@@ -169,6 +169,12 @@ Không. Cuộn xuống là đi hết một vụ rau, và mỗi cảnh là một 
 
 *Hỏi khó:* "Ý tưởng lấy ở đâu?" Học cách kể chuyện theo tay cuộn từ vài website nông nghiệp, ghi ở `THIET_KE_GIAO_DIEN.md`. Nội dung mảnh vườn là của riêng Chợ Luống.
 
+## Vườn ở trang chính của nông hộ có thật không?
+
+Hình thì dựng bằng máy, nhưng số là thật trong sổ. Mỗi lứa một luống. Cây cao theo số ngày đã trồng. Luống còn cách ly thuốc thì có dây đỏ, giống nút hái đang khóa. HTX chỉ thấy vườn của HTX mình.
+
+*Hỏi khó:* "Sao không ghi chữ cho nhanh?" Vẫn có chữ và số ngay bên dưới. Hình giúp nhìn một cái là biết luống nào sắp hái, luống nào chưa được đụng tới.
+
 ## Lịch cách ly ở trang Cách hoạt động có phải làm màu?
 
 Không. Nó gọi đúng các hàm tính ngày hái và cách ly thuốc của chợ (`src/domain/forecast.ts`). Chọn "Phun lại gần ngày hái" thì ngày hái lùi, giống hệt nút hái của HTX. Ngày trong đó là ví dụ.

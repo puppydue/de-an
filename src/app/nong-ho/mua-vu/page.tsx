@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { getDb } from "@/data";
 import { farmBook } from "@/services/farm";
@@ -7,21 +8,20 @@ import { BatchHead } from "@/ui/batch";
 import { QuickLog } from "@/ui/quick-log";
 import { ngay, soKg } from "@/domain/dates";
 import { BangSo, DongSo } from "@/ui/o-so";
-import { Empty } from "@/ui/shell";
+import { Empty, Title } from "@/ui/shell";
 export const metadata = { title: "Mùa vụ" };
 export default async function Page() {
   const u = await requireUser("farmer"), db = getDb(), today = await todayOf(db), k = await db.read(u, farmBook);
   const live = k.batches.filter((b) => b.status === "growing"), done = k.batches.filter((b) => b.status !== "growing");
   return (
     <>
-      <h1>Rau đang trồng</h1>
-      <div className="mt-4 mb-6 grid grid-cols-2 gap-3 sm:flex"><Link href="/nong-ho/gieo" className="nut">Gieo lứa mới</Link><Link href="/nong-ho/noi" className="nut nut-sang">Nói để ghi</Link><Link href="/nong-ho/luong" className="nut nut-vien max-sm:col-span-2">Luống của tôi, {k.plots.filter((p) => p.active).length} luống</Link></div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <Title action={<><Link href="/nong-ho/gieo" className="nut nut-ma">Gieo lứa mới</Link><Link href="/nong-ho/noi" className="nut nut-mo">Nói để ghi</Link></>} so={[["Lứa đang trồng", live.length], ["Dự kiến thu", soKg(live.reduce((s, b) => s + b.expected_kg, 0))], ["Luống", <Link key="l" href="/nong-ho/luong" className="lien-sang">{k.plots.filter((p) => p.active).length} luống</Link>]]}>Rau đang trồng</Title>
+      <div className="grid gap-4 xl:grid-cols-2">
         {live.map((b) => (
           <article key={b.id} className="the-so">
             <BatchHead b={b} crop={k.cropName(b.crop_id)} photo={k.cropPhoto(b.crop_id)} place={k.plotName(b.plot_id)} today={today} />
             {b.sown_on <= today && <QuickLog batchId={b.id} today={today} />}
-            <Link href={`/nong-ho/lua/${b.id}`} className="mt-3 flex min-h-11 items-center font-semibold lien">Xem sổ của lứa này</Link>
+            <Link href={`/nong-ho/lua/${b.id}`} className="nut nut-vien mui-ten mt-4 w-full">Xem sổ của lứa này<ArrowRight className="size-5" aria-hidden="true" /></Link>
           </article>
         ))}
       </div>

@@ -1,0 +1,3 @@
+/** Phép tính thử ở trang Hợp tác xã: hái trước rồi mới bán thì phần ế mất bao nhiêu. Số do người xem tự nhập, không phải số liệu của chợ. */
+export interface TinhThu { /** Số kg hái mỗi đợt. */ kg: number; /** Phần trăm hay bị ế. */ e: number; /** Giá bán một kg. */ gia: number; /** Mấy đợt một tháng. */ dot: number }
+export function tinhThu({ kg, e, gia, dot }: TinhThu) { const p = Math.min(100, Math.max(0, e)) / 100, dau = Math.round(Math.max(0, kg) * p * 10) / 10; return { eDot: dau, eThang: Math.round(dau * dot * 10) / 10, tienThang: Math.round(dau * dot * gia), o: Math.round(p * 20) }; }

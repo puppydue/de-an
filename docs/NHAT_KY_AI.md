@@ -44,3 +44,6 @@ Cột cuối để trống cho sinh viên tự điền sau khi tự kiểm tra.
 | 26/12/2026 | Dựng vườn 3D, viết kịch bản sáu cảnh, kèm kiểm thử | |
 | 26/12/2026 | Làm lại Rau tuần này, Nấu gì, Cách hoạt động, Hợp tác xã; đổi chữ tiêu đề | |
 | 26/12/2026 | Cập nhật toàn bộ tài liệu, chụp lại ảnh hướng dẫn | |
+| 26/12/2026 | Làm lại trang làm việc của bốn vai, đổi sổ tay chữ thành dòng thời gian có hình | |
+| 26/12/2026 | Viết lại trang Hợp tác xã; sửa lỗi khối bị ẩn khi bấm từ menu | |
+| 26/12/2026 | Trang chủ lăn một nhịp qua một cảnh; khối tự hiện khi lướt tới | |

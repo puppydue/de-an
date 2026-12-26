@@ -1,5 +1,7 @@
 # Rau Ni
 
+**Đặt rau từ khi còn trên luống.**
+
 Nền tảng thương mại điện tử kết nối cung – cầu rau an toàn giữa các hợp tác xã (HTX) và hộ gia đình tại Đà Nẵng. Đây là đề án tốt nghiệp của một sinh viên TMĐT, không phải dân lập trình chuyên.
 
 ## Bài toán (đọc trước khi làm bất cứ việc gì)
@@ -61,5 +63,7 @@ Chi tiết nghiệp vụ, công thức và ví dụ kiểm tra nằm ở `docs/D
 | Phân bổ đơn cho HTX | allocation |
 | Phiếu hái | harvest_ticket |
 | Kế hoạch gieo | sowing_plan |
+| Người giao | courier |
+| Chuyến giao | shipment |
 
 Chữ hiển thị trên màn hình luôn là tiếng Việt.

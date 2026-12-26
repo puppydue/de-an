@@ -96,21 +96,33 @@ Tệp `docs/n8n/rau-ni.json` là mẫu n8n cho cách này, không bắt buộc. 
 
 ## D. Nhận tiền
 
-1. **Quản lý → Cài đặt**: chọn ngân hàng, gõ số tài khoản, tên chủ. Từ lúc đó đơn hiện mã QR thật.
+1. **Kết nối và máy → Kết nối**: chọn ngân hàng, gõ số tài khoản, tên chủ. Từ lúc đó đơn hiện mã QR thật.
 2. **Tự chuyển 1.000đ cho chính mình** bằng mã đó trước khi cho khách dùng.
 3. Muốn tiền vào tự xác nhận: tạo tài khoản ở sepay.vn, nối ngân hàng, tạo webhook:
    - Địa chỉ: `https://dia-chi-web/api/ngan-hang/sepay`
    - Sự kiện: có tiền vào
-   - Kiểu xác thực: API Key. Dán khóa hiện ở trang Cài đặt.
+   - Kiểu xác thực: API Key. Dán khóa hiện ở trang Kết nối.
    - Tài liệu của SePay: [tích hợp webhook](https://developer.sepay.vn/en/sepay-webhooks/tich-hop-webhook), [xác thực](https://developer.sepay.vn/en/sepay-webhooks/xac-thuc).
 4. Không nối SePay thì điều phối bấm **Đã nhận tiền** ở từng đơn. Mọi thứ khác vẫn chạy.
 
 Phần mềm **không bao giờ tự chuyển tiền đi**. Hoàn tiền và trả HTX: bạn chuyển bằng ngân hàng rồi bấm ghi lại.
 
+## Giao hàng bằng Ahamove (không bắt buộc)
+
+1. Điền phiếu xin nối ở [developers.ahamove.com](https://developers.ahamove.com/en/docs/introduction). Họ gửi **khóa thử** trước.
+2. **Kết nối → Ahamove**: dán khóa, số điện thoại đã đăng ký, chọn **Bản thử** → Lưu → **Thử kết nối**. Máy chỉ hỏi giá, không tạo chuyến.
+3. Gửi Ahamove địa chỉ `https://dia-chi-web/api/giao-hang/ahamove` và khóa nhận tin hiện ở trang đó. Đầu mục tên là `apikey`.
+4. Chạy thử vài đơn với họ. Xong thì đổi sang khóa thật, chọn **Chạy thật**, nạp tiền vào ví Ahamove.
+5. **Cài đặt → Giao hàng**: chọn Ahamove, hoặc chỉ gọi cho từng giỏ ở trang Giao hàng.
+
+Gọi hỏng thì máy dừng và báo bạn, không tự gọi lại, để không tạo hai chuyến tính tiền hai lần.
+
+**Giao Hàng Nhanh, GHTK, Viettel Post** chưa nối. Các hãng này hợp với hàng để được vài ngày, rau hái sáng cần giao trong ngày. Trang tài liệu của GHN cũng chặn máy đọc nên tôi chưa kiểm được cách nối.
+
 ## Gửi email
 
 1. Bật xác minh hai bước cho tài khoản Google của chợ, rồi tạo **Mật khẩu ứng dụng**.
-2. **Quản lý → Cài đặt → Gửi email**: điền tên người gửi, địa chỉ, email nhận trả lời, địa chỉ web `https://…`. Máy chủ `smtp.gmail.com`, cổng 465.
+2. **Kết nối → Email**: điền tên người gửi, địa chỉ, email nhận trả lời, địa chỉ web `https://…`. Máy chủ `smtp.gmail.com`, cổng 465.
 3. Bấm **Gửi thử** tới email của chính bạn. Xem cả mục Thư rác.
 4. Gmail cá nhân giới hạn số thư mỗi ngày. Web đang đặt trần 300 thư mời mua một ngày, sửa ở trang Mời mua.
 
@@ -119,7 +131,7 @@ Nên lập một Gmail riêng cho chợ. Có tên miền riêng thì sau này d�
 ## E. AI (không bắt buộc)
 
 1. Tạo tài khoản ở platform.claude.com, nạp tiền, **đặt hạn mức chi**, tạo khóa.
-2. Điền `ANTHROPIC_API_KEY`. Muốn rẻ thì đặt `AI_MODEL=claude-haiku-5-5`.
+2. Dán khóa ở **Kết nối → Trợ lý AI**, hoặc điền `ANTHROPIC_API_KEY`. Muốn rẻ thì đặt `AI_MODEL=claude-haiku-5-5`.
 3. Mở **Quản lý → Trợ lý AI**, bấm thử một lần. Trang này cho biết AI có trả lời không và lỗi gì.
 4. Chấm thử: `npm run bo-cham`, mở `docs/cham/` bằng Excel. Cột "Cách làm" ghi `ai` hay `luat`.
 

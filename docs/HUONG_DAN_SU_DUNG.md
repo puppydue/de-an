@@ -103,6 +103,24 @@ Bấm vào ảnh rau để xem rau gieo ngày nào, vườn nào, đã phun gì 
 
 Vào **Đơn** → mở đơn → quét mã bằng ứng dụng ngân hàng. Số tiền và mã đơn đã có sẵn, **đừng sửa nội dung chuyển khoản**. Trả trước giờ khóa đợt, nếu không đơn tự hủy.
 
+### Nhận rau cách nào
+
+Ở trang **Thanh toán**:
+
+- **Giao tận nhà:** phí tính theo quận, hiện ngay trong phần tóm tắt. Mua đủ mức thì miễn phí.
+- **Tôi tự tới lấy:** không mất phí. Địa chỉ điểm gom hiện trong đơn.
+- Chọn thêm **khung giờ** tiện cho bạn.
+
+### Xem rau đang ở đâu
+
+<img src="anh-huong-dan/gia-dinh-theo-doi.jpg" width="260" alt="Theo dõi giao hàng">
+
+Mở đơn đang giao. Trên cùng là bản đồ, có điểm gom, xe và nhà bạn. Dưới là số phút ước chừng, nút gọi người giao và từng chặng có giờ.
+
+Bản xem thử có sẵn một đơn đang giao: vào vai **Nhà Đào** → **Đơn**. Xe trong bản xem thử chạy theo kịch bản, có ghi rõ là giả định.
+
+Muốn người giao tới đúng cổng: **Nhà mình → Ghim vị trí đang đứng**.
+
 ### Sau khi đặt
 
 | Bạn muốn | Làm |
@@ -136,11 +154,11 @@ Quản lý HTX tạo tài khoản cho bạn. Lần đầu vào phải đổi m�
 | Phun thuốc | Bấm **Phun thuốc**, ghi tên thuốc và **số ngày cách ly in trên bao bì**. Hoặc chụp nhãn, máy đọc giúp; **nhớ so lại với nhãn** |
 | Chụp gói hạt | Ở **Gieo lứa mới**, chụp gói hạt, máy chọn loại rau và tên giống |
 | Báo đã hái | Ngày hái, trang **Hôm nay** có ô báo số kg cho HTX |
-| Ghi bằng giọng nói | **Nói để ghi** → **Bấm rồi nói** → xem bản nháp → **Đúng rồi, lưu vào sổ**. Máy ghi sai loại việc thì bấm chọn lại |
+| Ghi bằng giọng nói | **Nói để ghi** → **Bấm rồi nói** → xem bản nháp → **Đúng rồi, lưu vào sổ**. Nói nhiều việc một câu cũng được, ví dụ "Hái 20 ký cải ngọt rồi tưới luôn", máy tách ra từng việc. Máy ghi sai loại việc thì bấm chọn lại |
 | Chụp ảnh | **Chụp, ghi chú** |
 | Ghi tiền | **Thu chi** → số tiền, mua hoặc bán gì, của lứa nào → **Lưu khoản này** |
 | Xem giá thấp nhất nên bán | **Thu chi**, dưới mỗi lứa |
-| Xem mẫu ghi đủ một vụ | **Xem một vụ mẫu đã ghi đủ** |
+| Xem mẫu ghi đủ một vụ | **Nhật ký → Vụ mẫu** |
 
 ### Đọc sổ của một lứa
 
@@ -203,7 +221,7 @@ Máy **không** hái rau còn cách ly, **không** tự duyệt kế hoạch gie
 | Hái rau | **Phiếu hái** → **Bắt đầu hái** → hái đúng số → ghi số kg thật → **Đã gom xong** |
 | Rau chưa có người đặt | **Cứu rau** → **Chép tin này** dán vào Zalo gửi quán ăn |
 | Duyệt gieo | **Gieo** → duyệt một lượt, hoặc mở **Xem lý do, sửa hoặc từ chối từng luống** |
-| Trả lời khách hỏi | **Khách hỏi** |
+| Trả lời khách hỏi | **Góp ý, câu hỏi → Khách hỏi** |
 | Đưa ảnh vườn lên trang bán | **Trang HTX, giấy tờ** |
 | Xem tiền chợ còn nợ | **Tiền chợ trả** |
 
@@ -247,11 +265,46 @@ Mở **/hop-tac-xa/dang-ky**. Cần ba ảnh: **giấy đăng ký HTX**, **giấ
 3. Tới giờ, đợt tự khóa và chia đơn. Muốn sớm hơn thì bấm **Khóa đợt và khớp đơn**.
 4. Xem mục **Thiếu và dời**. Gọi nhà nào chưa chọn cách xử lý.
 5. In tem mã QR, dán lên từng giỏ.
-6. Mọi HTX gom xong thì bấm **Bắt đầu giao**. Mở danh sách giao, có nút gọi và bản đồ.
-7. Khách quét mã là xong. Khách không quét thì bấm **Khách đã nhận**.
+6. Mọi HTX gom xong thì bấm **Bắt đầu giao**. Máy lập chuyến và chia giỏ cho người giao.
+7. Theo dõi ở **Giao hàng**. Người giao bấm xong, hoặc khách quét mã, là đơn xong.
 8. **Tiền**: trả HTX và hoàn khách bằng ngân hàng, rồi bấm **Đã trả** hoặc **Đã chuyển trả**.
 
 Web **không tự chuyển tiền**. Bấm nút chỉ là ghi sổ.
+
+### Giao hàng
+
+<img src="anh-huong-dan/dieu-phoi-giao.jpg" width="420" alt="Bảng giao hàng"> <img src="anh-huong-dan/nguoi-giao.jpg" width="200" alt="Trang người giao">
+
+**Chuẩn bị một lần:**
+
+1. **Cài đặt → Giao hàng**: phí từng quận, mức miễn phí, khung giờ, điểm gom.
+2. **Giao hàng → Thêm người giao**: tên, số điện thoại, khu hay chạy.
+3. Bấm **Chép đường dẫn**, gửi riêng cho người đó qua Zalo. Họ mở ra là thấy giỏ của mình, không cần tài khoản.
+
+**Lúc giao, người giao bấm:** Đã lấy hết → Đi tới nhà này → Chụp ảnh, giao xong. Không giao được thì chọn lý do.
+
+**Giỏ không giao được** hiện ở đầu trang **Giao hàng**. Bạn chọn: giao lại, đổi người, hoặc trả về và hủy đơn (hoàn tiền hay không là bạn quyết).
+
+Người giao nghỉ thì sửa, tích **Cho nghỉ**. Đường dẫn cũ hết dùng được ngay.
+
+### Kết nối: điền khóa ở đâu
+
+<img src="anh-huong-dan/dieu-phoi-ket-noi.jpg" width="420" alt="Trang Kết nối">
+
+Vào **Kết nối và máy → Kết nối**. Mỗi mục có hướng dẫn từng bước và nút thử. Không điền gì thì chợ vẫn bán được.
+
+| Mục | Không điền thì sao | Lấy khóa ở đâu |
+| --- | --- | --- |
+| Tài khoản nhận tiền | Khách thấy mã thử | Số tài khoản của bạn |
+| SePay | Bạn bấm **Đã nhận tiền** từng đơn | my.sepay.vn |
+| Ahamove | Người giao của chợ chạy | Điền phiếu ở developers.ahamove.com |
+| Email | Chỉ có thông báo trong web | Mật khẩu ứng dụng của Gmail |
+| Trợ lý AI | Mô hình tự huấn luyện lo | platform.claude.com, có tính tiền |
+| Chuyển tin sang Zalo, n8n | Không gửi ra ngoài | Địa chỉ Webhook trong n8n, dùng mẫu `docs/n8n/gui-tin.json` |
+
+**Đừng gửi khóa cho ai, đừng dán khóa vào khung chat, đừng đưa lên GitHub.** Khóa điền trên web được cất trong cơ sở dữ liệu, chỉ máy chủ đọc.
+
+SePay và Ahamove cần gọi ngược vào web, nên phải [đưa web lên mạng](DUA_LEN_MANG.md) trước.
 
 ### Mời mua
 
@@ -265,21 +318,21 @@ Dưới trang là **Tin tự động**. Mỗi loại chọn: tự gửi, soạn 
 
 | Việc | Ở đâu |
 | --- | --- |
-| Đổi giá, thêm rau | **Loại rau và giá**. Đơn cũ giữ giá cũ |
-| Thêm món, tải ảnh món | **Kho món** |
+| Đổi giá, thêm rau | **Rau, giá và món**. Đơn cũ giữ giá cũ |
+| Thêm món, tải ảnh món | **Rau, giá và món → Kho món** |
 | Khách quên mật khẩu | **Người dùng, mật khẩu**. Gọi đúng số đã đăng ký để chắc là họ, rồi mới cấp |
-| Duyệt HTX mới | **HTX đăng ký**. Máy soát sẵn từng mục, bạn gọi hỏi rồi mới nhận |
-| Trả lời hoặc ẩn câu hỏi | **Khách hỏi** |
+| Duyệt HTX mới | **Hợp tác xã → Mới đăng ký**. Máy soát sẵn từng mục, bạn gọi hỏi rồi mới nhận |
+| Trả lời hoặc ẩn câu hỏi | **Góp ý, câu hỏi → Khách hỏi** |
 | Tự bắt đầu giao | **Cài đặt → Tự bắt đầu giao** |
-| Ghi nhiều giá một lúc | **Bản tin, giá rau** → dán cả bảng giá, mỗi dòng một loại, ví dụ `Cải ngọt 22.000` |
-| Xem máy đang tự làm gì | **Quản lý → Việc tự động**: bật, tắt, giờ chạy, lần cuối |
+| Ghi nhiều giá một lúc | **Rau, giá và món → Giá ngoài chợ** → dán cả bảng giá, mỗi dòng một loại, ví dụ `Cải ngọt 22.000` |
+| Xem máy đang tự làm gì | **Kết nối và máy → Việc tự động**: bật, tắt, giờ chạy, lần cuối |
 | Đổi nguồn tin | **Cài đặt**, phần nguồn tin |
 | Trả lời góp ý | **Góp ý của khách** |
 | Tự mở đợt mỗi tuần | **Cài đặt → Tự mở đợt mỗi tuần** |
-| Cài email, SePay | **Cài đặt**. Từng bước ở [Đưa lên mạng](DUA_LEN_MANG.md) |
-| Xem AI có chạy không | **Trợ lý AI → Thử gọi AI ngay** |
+| Cài email, SePay, Ahamove, AI | **Kết nối** |
+| Xem AI có chạy không | **Kết nối và máy → Trợ lý AI** |
 | Tải số liệu cho báo cáo | **Số liệu → Tải số liệu (CSV)** |
-| Ai đã sửa gì | **Nhật ký thay đổi** |
+| Ai đã sửa gì | **Số liệu → Lịch sử thay đổi** |
 
 ### Dạy máy bằng câu thật
 
@@ -303,6 +356,16 @@ Rồi dạy lại:
 
 Nên có ít nhất 100 câu, từ nhiều người khác nhau.
 
+### Dạy máy đọc ảnh
+
+Máy đã học sẵn. Chỉ làm phần này khi muốn dạy lại.
+
+```bash
+npm run day-doc-anh
+```
+
+Lệnh này đọc chữ có sẵn trong `scripts/anh-mau/du-lieu`, dạy lại rồi in bảng điểm. Muốn vẽ thêm ảnh mẫu thì xem đầu tệp `scripts/anh-mau/ve.cjs`.
+
 ### Nên làm đều
 
 | Khi nào | Việc |
@@ -317,13 +380,13 @@ Mở `XEM_THU.bat`. Trước khi bắt đầu, bấm **Đặt lại** ở thanh 
 
 | Phút | Vai | Làm | Nói |
 | --- | --- | --- | --- |
-| 0–1 | Người lạ | Cuộn trang chủ từ đầu tới cảnh **Hái**, dừng ở cảnh dây đỏ | Đây là một vụ rau. Chưa hết cách ly thuốc thì không hái được |
+| 0–1 | Người lạ | Mở **Cách hoạt động**, cuộn tới đoạn màn hình đỏ | Đây là một vụ rau. Chưa hết cách ly thuốc thì không hái được |
 | 1–3 | Nông hộ | Nói một câu để ghi; mở **Bản tin** | Bà con chỉ bấm hoặc nói. Mỗi số đều ghi nguồn |
 | 3–5 | Gia đình | Thực đơn cả tuần → cho rau vào giỏ → đặt trước → mở mã chuyển khoản | Từ khẩu vị ra thực đơn, ra số kg rau |
 | 5–6 | Điều phối | Bấm **Đã nhận tiền** → **Khóa đợt và khớp đơn** | Đọc một câu lý do chia đơn |
 | 6–7 | Quản lý HTX | Phiếu hái | Hái đúng số đã đặt |
 | 7–8 | Quản lý HTX | Gieo → **Tính đề xuất** → duyệt | Máy đề xuất, người quyết định |
-| 8–9 | Điều phối | Mời đúng người mua | Mỗi nhà được mời đều có lý do |
+| 8–9 | Gia đình (Nhà Đào) | Mở đơn đang giao, xem bản đồ | Khách biết rau tới đâu |
 | 9–10 | Điều phối | Số liệu | Nói rõ đây là số **giả định** |
 
 **Tua 1 ngày** giúp qua các mốc như ngày hái. Hãy tập trước ít nhất hai lần. Chụp sẵn màn hình phòng khi máy trục trặc.

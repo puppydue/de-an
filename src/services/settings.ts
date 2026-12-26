@@ -31,6 +31,7 @@ export async function getSettings(r: Reader): Promise<Settings> {
   const v = (await r.get("settings", "chung"))?.value as Partial<Settings> | undefined, s = { ...DEFAULTS, ...v }, e = process.env;
   s.marketing = { ...DEFAULTS.marketing, ...v?.marketing, flows: { ...DEFAULTS.marketing.flows, ...v?.marketing?.flows } };
   s.ship = { ...DEFAULTS.ship, ...v?.ship };
+  if (s.ship.slots.length) s.deliveryHours = s.ship.slots.join(", ");
   s.mail = { ...DEFAULTS.mail, ...v?.mail };
   s.mail.site = (s.mail.site || e.DIA_CHI_WEB || "").replace(/\/+$/, "");
   if (!s.bank && e.NGAN_HANG_BIN && e.NGAN_HANG_SO_TK) s.bank = { bin: e.NGAN_HANG_BIN, account: e.NGAN_HANG_SO_TK, name: e.NGAN_HANG_TEN_TK ?? "" };
@@ -68,10 +69,10 @@ export async function saveBank(db: Database, user: User, i: { bin: string; accou
   const name = i.name.trim().toUpperCase().slice(0, 60) || fail("Hãy ghi tên chủ tài khoản.");
   return patchSettings(db, user, { bank: { bin: i.bin, account, name } }, `Tài khoản nhận tiền: ngân hàng ${i.bin}, số cuối ${account.slice(-4)}`);
 }
-export async function saveShop(db: Database, user: User, i: { hotline: string; deliveryHours: string; maxUnpaidKg: number; feePercent: number }) {
+export async function saveShop(db: Database, user: User, i: { hotline: string; deliveryHours?: string; maxUnpaidKg: number; feePercent: number }) {
   if (!(i.maxUnpaidKg >= 1 && i.maxUnpaidKg <= 1000)) fail("Số kg giữ chỗ từ 1 tới 1000.");
   if (!(i.feePercent >= 0 && i.feePercent <= 50)) fail("Phí sàn từ 0 tới 50%.");
-  return patchSettings(db, user, { hotline: i.hotline.trim().slice(0, 40), deliveryHours: i.deliveryHours.trim().slice(0, 80), maxUnpaidKg: i.maxUnpaidKg, feePercent: i.feePercent }, `Giữ chỗ tối đa ${i.maxUnpaidKg} kg, phí sàn ${i.feePercent}%`);
+  return patchSettings(db, user, { hotline: i.hotline.trim().slice(0, 40), ...(i.deliveryHours !== undefined ? { deliveryHours: i.deliveryHours.trim().slice(0, 80) } : {}), maxUnpaidKg: i.maxUnpaidKg, feePercent: i.feePercent }, `Giữ chỗ tối đa ${i.maxUnpaidKg} kg, phí sàn ${i.feePercent}%`);
 }
 export async function saveShip(db: Database, user: User, i: ShipRule) {
   if (Object.entries(i.fees).some(([d, f]) => !DISTRICTS.includes(d) || !Number.isInteger(f) || f < 0 || f > 200000)) fail("Phí giao từ 0 tới 200.000đ.");

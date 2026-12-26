@@ -108,3 +108,13 @@ Bạn yêu cầu web chạy như thật, nên tôi thêm các phần dưới đ�
 - **Sổ gieo hái thật:** xin HTX ít nhất 12 lứa cho mỗi loại rau, tốt nhất 40 lứa trải đủ mùa nóng và mùa lạnh. Chỉ cần loại rau, ngày gieo, ngày hái.
 - **Ngày hái trong sổ là lúc rau đủ lớn hay lúc có người mua?** Nếu là lúc có người mua thì máy sẽ học lệch.
 - **Rau hái nhiều lứa (rau muống, mồng tơi):** sổ ghi lần hái đầu hay lần nào? Máy cần lần đầu.
+
+## Tên, giao hàng, máy đọc ảnh (26/12/2026)
+
+- **Phí giao từng quận, mức miễn phí 200.000đ, hai khung giờ, điểm gom:** đều đang **giả định**. Sửa ở **Cài đặt → Giao hàng**.
+- **Quận, huyện:** web đang chia theo tên khu vực cũ (Hải Châu, Hòa Vang…) để tính phí. Bạn muốn đổi theo phường mới thì cho tôi danh sách phường và mức phí.
+- **Số phút xe tới:** tính theo đường chim bay nhân 1,4, xe chạy 20 km một giờ, mỗi nhà dừng 4 phút. Đều giả định.
+- **Tiền phí giao thuộc về ai?** Đang tính cho chợ, không chia cho HTX.
+- **Khách đổi ý lúc người giao tới:** đang để điều phối quyết hoàn tiền hay không. Nên có quy định rõ rồi ghi vào Điều khoản.
+- **Ahamove có nhận giao trong ngày ở mọi khu của Đà Nẵng không, giá bao nhiêu?** Cần hỏi họ.
+- **Ảnh chụp thật:** máy đọc ảnh mới học từ ảnh tự vẽ. Nếu bạn chụp được 30 nhãn thuốc và 10 giấy tờ thật (che số căn cước), tôi đo lại được đúng sai ngoài đời.

@@ -57,6 +57,18 @@ Nằm ở `public/vuon/`.
 | `dat.webp` | Mặt đất | Máy tự vẽ bằng công thức, không lấy từ ảnh nào |
 | `canh-0` tới `canh-5.webp` | Ảnh chờ và ảnh thay thế | Chụp từ chính mảnh vườn |
 
+## Logo Rau Ni
+
+Vẽ riêng bằng code cho dự án. Chữ dựng từ phông Bitter (giấy phép OFL, được dùng tự do).
+
+## Ảnh dạy máy đọc giấy tờ
+
+Vẽ bằng `scripts/anh-mau/ve.cjs`, tên và số đều bịa. Trên GitHub chỉ có phần chữ máy đọc được, không có ảnh. Ảnh nhãn thuốc trên trang của công ty VFC chỉ tải về để thử một lần, **không** đưa vào dự án và không dùng để dạy.
+
+## Ảnh nền bản đồ
+
+© những người đóng góp OpenStreetMap, giấy phép ODbL. Web luôn hiện dòng ghi nguồn ở góc bản đồ.
+
 ## Tem rau và logo chứng nhận
 
 - Tem ở trang chủ là tem **ví dụ**, dựng bằng code, đặt lên ảnh bó rau muống thật.

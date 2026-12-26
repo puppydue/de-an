@@ -92,6 +92,9 @@ Không có dịch vụ nào là bắt buộc. Thiếu thì web dùng cách khác
 | VietQR | Mã chuyển khoản có sẵn số tiền và mã đơn | Web tự tạo mã, không gọi ra ngoài | Chưa chuyển tiền thật |
 | SePay | Báo có tiền vào | Điều phối bấm "Đã nhận tiền" | Chưa |
 | Gmail hoặc máy chủ thư khác | Gửi email | Vẫn có thông báo trong web | Chưa. Mới gửi qua máy chủ thư chạy trên máy |
+| Ahamove | Gọi tài xế giao trong ngày | Người giao của chợ chạy | Chưa. Mới thử với máy chủ giả viết theo tài liệu của họ |
+| OpenStreetMap | Ảnh nền bản đồ theo dõi | Vẫn thấy từng chặng bằng chữ | **Rồi**, 26/12/2026 |
+| n8n, Zapier | Chuyển tin của chợ sang Zalo, Telegram… | Chỉ có thông báo trong web và email | Chưa nhập mẫu vào n8n thật |
 | Claude API | Viết nháp | Dùng luật và câu mẫu | Chưa. Mới thử với máy chủ AI giả |
 
 | Công cụ khi làm dự án | Dùng để |
@@ -368,11 +371,64 @@ Nguyên tắc: **luật lọc trước, AI viết nháp, luật kiểm lại, ng
 
 **Đọc bảng này thế nào?** Khi báo cáo nên dùng dòng **thử chéo**. Bộ câu chấm riêng cho điểm quá đẹp, vì cùng một người soạn cả câu dạy lẫn câu chấm. Cả ba dòng đều là câu tự soạn, chưa nói được máy đúng bao nhiêu với nông dân thật.
 
+**Ba phần thêm ngày 26/12/2026:**
+
+| Phần | Cách làm | Ví dụ |
+| --- | --- | --- |
+| Sửa chữ nghe nhầm | Bảng các âm hay lẫn, chỉ sửa khi chữ bên cạnh cho phép | "rau rền luốn 2" thành "rau dền luống 2" |
+| Tách một câu nhiều việc | Cắt ở "rồi", "xong", dấu phẩy. Mô hình phải thấy mỗi khúc là một việc riêng mới tách | "Hái 20 ký rồi tưới" thành hai việc |
+| Nhận tên thuốc | Mô hình xét từng chữ và các chữ hai bên | "xịt vicid cho cải" lấy được "vicid" |
+
+@TENTHUOC@ Tệp: `src/domain/nghe.ts`, dạy bằng `npm run day-tu`.
+
+Phần đổi **tiếng nói thành chữ** là của trình duyệt (Chrome, Safari). Chợ không dạy được phần đó.
+
 **Dạy thêm bằng câu thật:** xem mục "Dạy máy bằng câu thật" trong [Hướng dẫn sử dụng](HUONG_DAN_SU_DUNG.md).
 
 *Tệp:* `src/domain/learn.ts`, `src/ai/may-hoc.ts`, `scripts/day-may.ts`. Từng câu chấm: `docs/cham/ket_qua_may_hoc.csv`.
 
-## 7. Tự động và bảo mật
+### Mô hình tự huấn luyện: đọc giấy tờ, nhãn thuốc
+
+**Bài toán:** một ảnh vào, các ô được điền nháp ra.
+
+**Bốn bước:**
+
+1. **Sửa ảnh** (`src/ai/sua-anh.ts`): xoay đúng chiều, phóng to, tăng tương phản.
+2. **Đọc chữ:** Tesseract đổi ảnh thành từng dòng chữ.
+3. **Nhận dòng** (`src/domain/doc-may.ts`): mô hình đoán mỗi dòng là gì (tên HTX, địa chỉ, tên thuốc, cách ly…) dựa vào chữ, cỡ chữ, chỗ đứng trên giấy và dòng ngay trước. Một mô hình nữa đoán cả tờ là loại giấy nào, để nhắc khi chụp nhầm.
+4. **Lấy ô:** bỏ phần nhãn ("Địa chỉ trụ sở chính:"), sửa tên hoạt chất đọc sai một hai chữ.
+
+**Vì sao cần mô hình?** Máy đọc chữ hay sai kiểu "ngày" thành "ngàu". Luật tìm đúng chữ "ngày" thì hụt. Mô hình nhìn mảnh chữ nên vẫn nhận ra.
+
+**Dữ liệu dạy:** ảnh **giả**, do `scripts/anh-mau/ve.cjs` vẽ theo khuôn giấy đăng ký HTX, giấy chứng nhận, nhãn thuốc, gói hạt. Ảnh được làm nghiêng, mờ, bóng đổ, nhiều hạt. Tên người, tên thuốc, số giấy đều bịa.
+
+**Chấm:** trên ảnh vẽ riêng, dùng **phông chữ chưa từng học**.
+
+@BANGANH@
+
+**Số ngày cách ly là ô nguy hiểm nhất.** Máy chỉ lấy khi thấy chữ "cách ly" (hoặc "trước khi thu hoạch") cạnh con số và chữ "ngày". Nhiều số thì lấy số lớn. Không thấy thì để trống. Người luôn phải so lại với nhãn.
+
+@ANHTHAT@
+
+**Giới hạn:** ảnh dạy và ảnh chấm cùng một cách vẽ nên điểm cao hơn ngoài đời. Chai cong, giấy nhàu, chữ viết tay chưa thử.
+
+## 7. Tự động, giao hàng và bảo mật
+
+### Giao hàng
+
+| Phần | Cách làm |
+| --- | --- |
+| Phí | Theo quận. Tiền rau đủ mức thì miễn phí. Tự tới lấy thì không mất phí |
+| Chia người giao | Ai hay chạy khu đó thì nhận trước, còn lại chia cho người đang ít giỏ. **Không** tìm đường ngắn nhất |
+| Các bước | Chờ lấy → Đã lấy → Đang tới → Đã giao. Hỏng thì Chưa giao được → giao lại hoặc trả về |
+| Số phút tới | Đường chim bay × 1,4, xe 20 km/giờ, mỗi nhà dừng 4 phút (**giả định**) |
+| Vị trí xe | Điện thoại người giao gửi mỗi 12 giây, chỉ khi họ bật. Chợ nhớ một điểm cuối |
+| Ahamove | Gọi API bản 3. Hỏng thì dừng, không tự gọi lại |
+
+*Tệp:* `src/domain/giao-hang.ts`, `src/services/delivery.ts`, `src/services/ahamove.ts`.
+
+### Việc tự động
+
 
 **Việc tự động:** web có đồng hồ, mỗi phút xem việc nào tới giờ. Mỗi việc trong ngày chạy một lần. Hỏng thì nửa giờ sau thử lại và báo điều phối. HTX và điều phối bật thêm được phần **máy làm thay**: mở phiếu, chốt phiếu khi đủ kg, bắt đầu giao. Bảng đầy đủ: [Tổng quan mã nguồn](TONG_QUAN_MA_NGUON.md), mục 5.21.
 
@@ -385,7 +441,9 @@ Nguyên tắc: **luật lọc trước, AI viết nháp, luật kiểm lại, ng
 | Giả tin ngân hàng | Phải có khóa SePay. Mỗi giao dịch chỉ tính một lần |
 | Sửa đường dẫn trong email | Đường dẫn có chữ ký HMAC-SHA256, sửa là hỏng |
 | Mất dữ liệu | Sao lưu mỗi đêm, giữ 14 bản. Đã thử nạp lại |
-| Lộ khóa lên GitHub | Khóa để trong `.env.local` hoặc trang Cài đặt, không nằm trong code |
+| Giả tin Ahamove | Phải có khóa nhận tin riêng. Chuyến lạ thì bỏ qua |
+| Lộ đường dẫn người giao | Mã dài ngẫu nhiên, chỉ thấy giỏ của mình, giao xong thì ẩn thông tin khách, cho nghỉ là đổi mã |
+| Lộ khóa lên GitHub | Khóa để trong `.env.local` hoặc trang Kết nối, không nằm trong code |
 
 **Dữ liệu cá nhân:** tin mời mua chỉ gửi khi khách đồng ý. Khách tự tải và tự xóa được dữ liệu. Tệp số liệu CSV không có tên khách. **Bản sao lưu thì có tên và số điện thoại, phải giữ kín.**
 

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { anhTrang, mucCha, THUOC, type Muc } from "./muc";
+import { anhTrang, moiTrang, mucCha, theCua, THUOC, type Muc } from "./muc";
+import type { Role } from "@/data/types";
 import { Photo } from "./photo";
 const ICON: Record<string, LucideIcon> = {
   "/nong-ho": LayoutDashboard, "/nong-ho/mua-vu": Sprout, "/nong-ho/ban-tin": Newspaper, "/nong-ho/noi": Mic, "/nong-ho/gieo": BadgePlus, "/nong-ho/nhat-ky": NotebookPen, "/nong-ho/thu-chi": Wallet, "/nong-ho/ban-hang": Store, "/nong-ho/danh-ba": Phone, "/nong-ho/vu-mau": BookOpen, "/nong-ho/luong": LandPlot, "/htx/gioi-thieu": BadgeCheck, "/cho/thuc-don": CookingPot,
@@ -30,12 +31,14 @@ function TimMuc({ all }: { all: Muc[] }) {
 }
 /** Trang con nào cũng có đường về mục cha, để không bị lạc. */
 export function DuongVe() { const cha = mucCha(usePathname()); return cha && <Link href={cha[0]} className="khong-in duong-ve"><ArrowLeft className="size-4.5" aria-hidden="true" />{cha[1]}</Link>; }
+/** Thẻ chuyển qua lại giữa các trang gần nhau. */
+export function TheTrang() { const path = usePathname(), g = theCua(path); return g && <nav aria-label="Trang cùng mục" className="khong-in the-trang"><ul>{g.map(([h, l]) => <li key={h}><Link href={h} aria-current={h === path ? "page" : undefined}>{l}</Link></li>)}</ul></nav>; }
 /** Ảnh nền đầu trang, đổi theo mục đang mở. */
 export function AnhDau() { return <Photo id={anhTrang(usePathname())} decorative priority className="dau-anh !absolute" sizes="(min-width: 1024px) 900px, 100vw" />; }
-const useActive = (items: Muc[]) => { const real = usePathname(), path = THUOC[real] ?? (real.startsWith("/nong-ho/lua/") ? "/nong-ho/mua-vu" : real); return [...items].sort((a, b) => b[0].length - a[0].length).find(([h]) => path === h || path.startsWith(h + "/"))?.[0]; };
+const useActive = (items: Muc[]) => { const real = usePathname(), path = theCua(real)?.[0][0] ?? THUOC[real] ?? (real.startsWith("/nong-ho/lua/") ? "/nong-ho/mua-vu" : real); return [...items].sort((a, b) => b[0].length - a[0].length).find(([h]) => path === h || path.startsWith(h + "/"))?.[0]; };
 
 /** Điện thoại: thanh dưới, như một ứng dụng. Vai làm việc có thêm nút "Thêm" mở mọi mục còn lại. */
-export function BottomNav({ items, more }: { items: Muc[]; more: [string, Muc[]][] }) {
+export function BottomNav({ role, items, more }: { role: Role; items: Muc[]; more: [string, Muc[]][] }) {
   const all = [...items, ...more.flatMap(([, x]) => x)], active = useActive(all), box = useRef<HTMLDialogElement>(null), path = usePathname(), inMore = !!active && !items.some(([h]) => h === active);
   useEffect(() => { box.current?.close(); }, [path]);
   const cell = "flex h-16 w-full flex-col items-center justify-center gap-1 text-[13px] font-medium text-mo aria-[current=page]:text-la";
@@ -44,17 +47,17 @@ export function BottomNav({ items, more }: { items: Muc[]; more: [string, Muc[]]
       <ul className={`mx-auto grid max-w-xl ${items.length + (more.length ? 1 : 0) === 4 ? "grid-cols-4" : "grid-cols-5"}`}>{items.map(([href, label]) => { const I = ICON[href] ?? BookOpen, on = active === href; return <li key={href}><Link href={href} aria-current={on ? "page" : undefined} className={cell}><span className={`grid h-7 w-12 place-items-center rounded-full transition-colors ${on ? "bg-non" : ""}`}><I className="size-5.5" strokeWidth={on ? 2.3 : 1.8} aria-hidden="true" /></span><span className="max-w-full truncate px-0.5 whitespace-nowrap">{label === "Kế hoạch gieo" ? "Gieo" : label}</span></Link></li>; })}
         {more.length > 0 && <li><button type="button" className={cell} aria-current={inMore ? "page" : undefined} onClick={() => box.current?.showModal()}><span className={`grid h-7 w-12 place-items-center rounded-full ${inMore ? "bg-non" : ""}`}><LayoutGrid className="size-5.5" strokeWidth={1.8} aria-hidden="true" /></span>Thêm</button></li>}</ul>
       {more.length > 0 && <dialog ref={box} aria-label="Các mục khác" className="ngan-keo ngan-duoi" onClick={(e) => { if (e.target === e.currentTarget) box.current?.close(); }}><div className="px-5 pt-3 pb-8"><div className="flex items-center"><h2 className="flex-1">Các mục khác</h2><button type="button" aria-label="Đóng" className="grid size-11 place-items-center rounded-full hover:bg-nen" onClick={() => box.current?.close()}><X className="size-6" aria-hidden="true" /></button></div>
-        <div className="mt-3"><TimMuc all={all} /></div>{more.map(([g, list]) => <section key={g} className="mt-3"><h3 className="phu mb-2 text-sm">{g}</h3><ul className="grid grid-cols-3 gap-2">{list.map(([href, label]) => { const I = ICON[href] ?? BookOpen; return <li key={href}><Link href={href} aria-current={active === href ? "page" : undefined} className="grid h-full min-h-20 content-center justify-items-center gap-1.5 rounded-2xl bg-nen p-2 text-center text-sm leading-tight font-medium aria-[current=page]:bg-non aria-[current=page]:text-la-dam"><I className="size-6 text-la" aria-hidden="true" />{label}</Link></li>; })}</ul></section>)}</div></dialog>}
+        <div className="mt-3"><TimMuc all={moiTrang(role)} /></div>{more.map(([g, list]) => <section key={g} className="mt-3"><h3 className="phu mb-2 text-sm">{g}</h3><ul className="grid grid-cols-3 gap-2">{list.map(([href, label]) => { const I = ICON[href] ?? BookOpen; return <li key={href}><Link href={href} aria-current={active === href ? "page" : undefined} className="grid h-full min-h-20 content-center justify-items-center gap-1.5 rounded-2xl bg-nen p-2 text-center text-sm leading-tight font-medium aria-[current=page]:bg-non aria-[current=page]:text-la-dam"><I className="size-6 text-la" aria-hidden="true" />{label}</Link></li>; })}</ul></section>)}</div></dialog>}
     </nav>
   );
 }
 /** Máy tính, vai làm việc: cột bên trái, chia nhóm. Tên mục luôn nằm gọn một dòng. */
-export function SideNav({ items, more }: { items: Muc[]; more: [string, Muc[]][] }) {
+export function SideNav({ role, items, more }: { role: Role; items: Muc[]; more: [string, Muc[]][] }) {
   const active = useActive([...items, ...more.flatMap(([, x]) => x)]), o = useRef<HTMLElement>(null);
   // Mục đang mở nằm khuất phía dưới thì kéo cột tới đó
   useEffect(() => { o.current?.querySelector("[aria-current=page]")?.scrollIntoView({ block: "nearest" }); }, [active]);
   const row = ([href, label]: Muc) => { const I = ICON[href] ?? BookOpen; return <li key={href}><Link href={href} title={label} aria-current={active === href ? "page" : undefined} className="muc-lam"><I className="size-5 shrink-0" aria-hidden="true" /><span>{label}</span></Link></li>; };
-  return <nav ref={o} aria-label="Mục chính"><TimMuc all={[...items, ...more.flatMap(([, x]) => x)]} /><ul>{items.map(row)}</ul>{more.map(([g, list]) => <section key={g} className="mt-5"><h2 className="nhom-lam">{g}</h2><ul>{list.map(row)}</ul></section>)}</nav>;
+  return <nav ref={o} aria-label="Mục chính"><TimMuc all={moiTrang(role)} /><ul>{items.map(row)}</ul>{more.map(([g, list]) => <section key={g} className="mt-5"><h2 className="nhom-lam">{g}</h2><ul>{list.map(row)}</ul></section>)}</nav>;
 }
 /** Máy tính, vai gia đình và website: hàng ngang. */
 export function TopNav({ items }: { items: Muc[] }) {

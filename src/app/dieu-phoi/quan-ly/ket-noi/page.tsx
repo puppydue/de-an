@@ -14,7 +14,7 @@ import { Field, Title } from "@/ui/shell";
 import { MoTheoNeo } from "@/ui/mo-theo-neo";
 export const metadata = { title: "Kết nối" };
 const Muc = ({ id, ten, lam, on, chu, children }: { id: string; ten: string; lam: string; on: boolean; chu?: string; children: ReactNode }) => <details id={id} className="noi-muc scroll-mt-20"><summary><span><b>{ten}</b><span className="phu block">{lam}</span></span><span className={`chip ${on ? "" : "chip-xam"}`}>{chu ?? (on ? "Đã nối" : "Chưa nối")}</span></summary><div>{children}</div></details>;
-const Buoc = ({ list }: { list: ReactNode[] }) => <ol className="noi-buoc">{list.map((x, i) => <li key={i}>{x}</li>)}</ol>;
+const Buoc = ({ list }: { list: ReactNode[] }) => <ol className="cach-lam">{list.map((x, i) => <li key={i}>{x}</li>)}</ol>;
 const Ra = ({ href, children }: { href: string; children: ReactNode }) => <a className="lien" href={href} target="_blank" rel="noreferrer">{children}</a>;
 const Chep = ({ t, v, an }: { t: string; v: string; an?: boolean }) => <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-nen p-3"><span className="min-w-0"><span className="phu block text-sm">{t}</span><span className="break-all">{an ? `•••• ${v.slice(-4)}` : v}</span></span><CopyButton text={v} label="Chép" /></div>;
 /** Mọi thứ cần khóa hoặc tài khoản bên ngoài, gom một chỗ. Không điền gì thì chợ vẫn chạy. */

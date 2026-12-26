@@ -1,5 +1,7 @@
 # Rau Ni
 
+**Đặt rau từ khi còn trên luống.**
+
 Sàn đặt trước rau an toàn, nối các hợp tác xã (HTX) với gia đình ở Đà Nẵng. Đề án tốt nghiệp ngành Thương mại điện tử.
 
 Có hai bản, cùng một bộ code:
@@ -56,9 +58,9 @@ npm run xem-thu
 
 1. Cửa sổ lệnh in **mã thiết lập 6 số**. Gõ mã đó trên web, tạo tài khoản điều phối của bạn.
    - Muốn tập trước với dữ liệu mẫu thì đánh dấu ô nạp dữ liệu mẫu. Muốn chạy thật thì **bỏ trống**.
-2. **Quản lý → Cài đặt**: khai tài khoản nhận tiền, số điện thoại của chợ.
-3. **Quản lý → Hợp tác xã**: thêm HTX, nông hộ, luống. Cấp mật khẩu cho từng người.
-4. **Quản lý → Loại rau và giá**: thay số giả định bằng số thật của HTX.
+2. **Kết nối**: khai tài khoản nhận tiền. **Cài đặt**: số điện thoại của chợ, phí giao, điểm gom. **Giao hàng**: thêm người giao.
+3. **Hợp tác xã**: thêm HTX, nông hộ, luống. Cấp mật khẩu cho từng người.
+4. **Rau, giá và món**: thay số giả định bằng số thật của HTX.
 5. Nông hộ ghi lứa rau. Điều phối mở đợt. Gia đình tự đăng ký rồi đặt.
 
 ## Đi hết một vòng
@@ -68,8 +70,8 @@ npm run xem-thu
 3. **Gia đình**: chọn rau hoặc chọn món → Đặt trước → quét mã chuyển khoản.
 4. **Điều phối**: Đã nhận tiền (nối SePay thì máy tự làm) → tới giờ thì đợt tự khóa và chia đơn.
 5. **HTX**: Phiếu hái → Bắt đầu hái → Đã gom xong, ghi số kg thật.
-6. **Điều phối**: In tem QR → Bắt đầu giao → mở danh sách giao.
-7. **Gia đình**: quét mã trên giỏ → Tôi đã nhận rau → Đánh giá, hoặc Báo vấn đề.
+6. **Điều phối**: In tem QR → Bắt đầu giao. Người giao mở đường dẫn riêng, bấm lấy và giao.
+7. **Gia đình**: xem xe trên bản đồ → quét mã trên giỏ → Tôi đã nhận rau → Đánh giá, hoặc Báo vấn đề.
 8. **Điều phối**: Tiền → ghi đã trả tiền HTX, trả lại tiền khách.
 9. **HTX**: Gieo → xem đề xuất → sửa hoặc duyệt.
 

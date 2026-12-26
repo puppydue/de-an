@@ -131,6 +131,8 @@ users, cooperatives, farmers, plots, crops, crop_batches, farm_logs, finance_ent
 
 Cảm biến, tưới tự động, ứng dụng điện thoại riêng, bán thịt cá gia vị, tối ưu đường giao, bán ngoài Đà Nẵng, mã giảm giá, chatbot hỏi đáp kỹ thuật trồng.
 
+Ngày 26/12/2026 bạn yêu cầu thêm phần giao hàng: phí giao, người giao, nối hãng giao, theo dõi hành trình. Riêng tìm đường ngắn nhất thì vẫn không làm.
+
 ## 10. Số liệu cần xuất cho báo cáo
 
 - Tỷ lệ kg đã có người đặt trước ngày hái.

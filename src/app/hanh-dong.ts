@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { draftFromVoice, type Reading } from "@/ai";
+import { chiaCau } from "@/ai/may-hoc";
 import { demoDb, getDb } from "@/data";
 import type { Contact, LogKind, User } from "@/data/types";
 import { vnDate } from "@/domain/dates";
@@ -188,10 +189,11 @@ export async function draftVoice(text: string, as?: string) {
   try {
     requireRole(u, "farmer");
     if (!text.trim()) fail("Chưa nghe được câu nào.");
-    const db = getDb(), ai = trackedAi(db, "Ghi bằng giọng nói"), today = vnDate(await db.now()), book = await db.read(u, Farm.farmBook);
+    const db = getDb(), ai = trackedAi(db, "Ghi bằng giọng nói"), today = vnDate(await db.now()), book = await db.read(u, Farm.farmBook), viec = isKind(as) ? [text] : chiaCau(text.slice(0, 500), book.crops);
+    text = viec[0];
     const chosen = isKind(as) ? as : undefined, { draft, by, unsure = false, why = [] } = await draftFromVoice(!chosen && ai && (await spendAi(db, u)) ? ai : null, text, today, book.crops, chosen);
     const plotNo = (id: string) => Number(/(\d+)/.exec(book.plotName(id))?.[1] ?? 0);
-    return { draft, by, unsure, why, batchId: guessBatch(draft, book.batches.filter((b) => b.status === "growing").map((b) => ({ id: b.id, crop_id: b.crop_id, plot_number: plotNo(b.plot_id) }))), plotId: book.plots.find((p) => plotNo(p.id) === draft.plot_number)?.id ?? null } as const;
+    return { draft, by, unsure, why, text, them: viec.slice(1), batchId: guessBatch(draft, book.batches.filter((b) => b.status === "growing").map((b) => ({ id: b.id, crop_id: b.crop_id, plot_number: plotNo(b.plot_id) }))), plotId: book.plots.find((p) => plotNo(p.id) === draft.plot_number)?.id ?? null } as const;
   } catch (e) { return { error: e instanceof AppError ? e.message : "Chưa hiểu được câu này, bạn thử lại nhé." } as const; }
 }
 /** Nông hộ đồng ý cho chợ dùng câu này để dạy máy. Hỏng thì bỏ qua, không làm phiền người đang ghi sổ. */
@@ -328,7 +330,7 @@ export const createStaff = async (_: Result, d: FormData) => run(async (u) => { 
 export const issuePassword = async (_: Result, d: FormData) => run(async (u) => { real(); return issued(await Accounts.issuePassword(getDb(), u, str(d, "id"), str(d, "phone") || undefined)); });
 export const setUserActive = async (_: Result, d: FormData) => run(async (u) => { await Accounts.setUserActive(getDb(), u, str(d, "id"), str(d, "active") === "1"); return "Đã lưu."; });
 export const saveBank = async (_: Result, d: FormData) => run(async (u) => { await Settings.saveBank(getDb(), u, { bin: str(d, "bin"), account: str(d, "account"), name: str(d, "name") }); return "Đã lưu tài khoản nhận tiền."; });
-export const saveShop = async (_: Result, d: FormData) => run(async (u) => { await Settings.saveShop(getDb(), u, { hotline: str(d, "hotline"), deliveryHours: str(d, "hours"), maxUnpaidKg: num(d, "max"), feePercent: num(d, "fee") }); return "Đã lưu cài đặt."; });
+export const saveShop = async (_: Result, d: FormData) => run(async (u) => { await Settings.saveShop(getDb(), u, { hotline: str(d, "hotline"), maxUnpaidKg: num(d, "max"), feePercent: num(d, "fee") }); return "Đã lưu cài đặt."; });
 export const saveAutoRound = async (_: Result, d: FormData) => run(async (u) => { await Settings.saveAutoRound(getDb(), u, { on: d.get("on") === "on", harvestWeekday: num(d, "weekday"), deliverAfterDays: num(d, "deliver"), openDaysBefore: num(d, "before"), lockHour: num(d, "hour") }); return "Đã lưu lịch mở đợt."; });
 
 // ----- Giao hàng -----

@@ -175,9 +175,13 @@ Hình thì dựng bằng máy, nhưng số là thật trong sổ. Mỗi lứa m�
 
 *Hỏi khó:* "Sao không ghi chữ cho nhanh?" Vẫn có chữ và số ngay bên dưới. Hình giúp nhìn một cái là biết luống nào sắp hái, luống nào chưa được đụng tới.
 
-## Lịch cách ly ở trang Cách hoạt động có phải làm màu?
+## Tên và logo Rau Ni nghĩa là gì?
 
-Không. Nó gọi đúng các hàm tính ngày hái và cách ly thuốc của chợ (`src/domain/forecast.ts`). Chọn "Phun lại gần ngày hái" thì ngày hái lùi, giống hệt nút hái của HTX. Ngày trong đó là ví dụ.
+"Ni" là tiếng Đà Nẵng, nghĩa là "này, đây". Logo là bó rau buộc sợi lạt: nhiều hộ, nhiều HTX tụ về một chợ. Sợi lạt là đơn đặt trước, buộc lại nghĩa là đã giữ phần.
+
+## Trang Cách hoạt động có phải làm màu?
+
+Không hẳn. Đoạn chia đơn gọi **đúng hàm chia đơn** của chợ: đổi số ký thì kết quả đổi theo. Đoạn cách ly dùng đúng luật khóa hái. Riêng ngày phun và số ngày cách ly là **giả định**.
 
 ## Bản tin nhà nông lấy tin ở đâu, có bịa không?
 
@@ -187,7 +191,23 @@ Không bịa. Mỗi phần ghi nguồn và giờ lấy. Thời tiết và đất
 
 ## Máy đọc ảnh giấy tờ thế nào?
 
-Ảnh vào chương trình Tesseract chạy ngay trên máy chủ, ra chữ. Hàm trong `src/domain` tìm tên, địa chỉ, số ngày cách ly trong chữ đó. Có khóa AI thì AI đọc trước. Kết quả luôn là **bản nháp**, người xem lại rồi mới gửi.
+Ba bước. Tesseract đổi ảnh thành từng dòng chữ. Mô hình tôi tự dạy đoán mỗi dòng là gì: tên HTX, địa chỉ, tên thuốc, cách ly… Rồi máy điền vào ô. Có khóa AI thì AI đọc trước. Kết quả luôn là **bản nháp**, người xem lại rồi mới gửi.
+
+*Hỏi khó:* "Dạy bằng gì?" Bằng ảnh giấy tờ **tự vẽ**, làm nghiêng và mờ như ảnh chụp. Tôi không dùng giấy tờ thật vì có thông tin riêng của người ta. Vì vậy điểm trong báo cáo cao hơn ngoài đời, và tôi nói rõ điều đó.
+
+*Hỏi khó:* "Đọc sai số ngày cách ly thì sao?" Máy chỉ lấy khi thấy chữ "cách ly" ngay cạnh con số. Nhiều số thì lấy số lớn nhất. Không thấy thì để trống, bắt người gõ tay.
+
+## Giao hàng chạy thế nào?
+
+Rau gom xong, điều phối bấm **Bắt đầu giao**. Máy lập cho mỗi đơn một chuyến, chia theo khu cho người giao. Người giao mở đường dẫn riêng, bấm từng bước. Khách mở đơn thấy xe trên bản đồ.
+
+*Ví dụ:* Nhà ở Sơn Trà mua 74.000đ tiền rau. Phí khu này 18.000đ. Khách chuyển 92.000đ. Nếu tiền rau từ 200.000đ thì không mất phí.
+
+*Hỏi khó:* "Vị trí xe có thật không?" Bản chạy thật lấy từ điện thoại người giao, khi họ bật. Bản xem thử cho xe chạy theo kịch bản và có ghi "giả định".
+
+*Hỏi khó:* "Sao không tìm đường ngắn nhất?" Ngoài phạm vi đề án. Máy chỉ chia theo khu, người giao tự chọn nhà nào trước.
+
+*Hỏi khó:* "Nối Ahamove chưa?" Đã viết xong theo tài liệu của họ và thử với một máy chủ giả. Chưa thử tài khoản thật vì phải xin khóa.
 
 ## Máy làm thay có phá luật "người quyết định" không?
 

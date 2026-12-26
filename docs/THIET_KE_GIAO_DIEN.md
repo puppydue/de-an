@@ -35,11 +35,42 @@ Chỉ học cách làm. Không chép hình, chữ hay mã của ai.
 
 ## Nét riêng của Rau Ni
 
-- **Vườn của chợ:** bốn loại rau đúng loại chợ bán. Lá cắt từ ảnh thật của dự án. Riêng lá rau muống mượn hình lá mồng tơi, đổi màu.
-- **Mép đất:** các phần của trang nối nhau bằng đường lượn như mặt luống.
-- **Biển tre, thẻ gỗ, dây đỏ:** đồ vật ở ruộng, mỗi thứ mang một nghĩa cố định.
-- **Màu:** nâu đất, xanh lá đậm, xanh mạ cho nút chính. Dây đỏ chỉ dùng cho cách ly.
-- **Chữ:** Archivo đậm, hơi hẹp cho tiêu đề. Be Vietnam Pro cho phần đọc.
+**Ý chung:** mớ rau ngoài chợ luôn được buộc bằng một sợi lạt. Sợi lạt đó thành logo, thành đường dẫn ở trang **Cách hoạt động**, và thành ký hiệu chiếc xe trên bản đồ giao hàng.
+
+### Logo
+
+| Phần | Nghĩa |
+| --- | --- |
+| Năm cọng rau tụ về một nút | Nhiều hộ, nhiều HTX, một chợ. Nhìn kỹ còn giống các luống chạy về chân trời |
+| Sợi lạt tím đỏ | Đơn đặt trước: buộc lại là giữ phần |
+| Dấu chấm chữ "i" | Cũng là nút lạt |
+| Chữ "Ni" | Tiếng Đà Nẵng nghĩa là "này, đây" |
+
+Vẽ riêng cho dự án, không lấy từ kho hình nào. Tệp `src/ui/logo.tsx`. Trước khi in lên bao bì hay đăng ký nhãn hiệu, bạn nên tra trùng ở Cục Sở hữu trí tuệ.
+
+### Màu lấy từ rau
+
+| Màu | Rau | Dùng cho |
+| --- | --- | --- |
+| Vàng `#ffd326` | Hoa cải | Vai gia đình, giá tiền, nút trên nền màu |
+| Xanh `#14592f` | Lá muống | Vai nông hộ, nút chính |
+| Tím đỏ `#7a1640` | Rau dền | Vai HTX, chân trang |
+| Tím `#3b2560` | Cà tím | Vai điều phối |
+| Đỏ `#c22a16` | Ớt | Chỉ khi cần chú ý |
+
+Mỗi vai một màu, nên nhìn là biết đang ở vai nào.
+
+### Chữ
+
+- Tiêu đề: **Bitter**, chữ có chân dày như chữ in trên bao thóc, gói hạt giống.
+- Chữ đọc: **Be Vietnam Pro**.
+- Vài câu dùng giọng Đà Nẵng ("Trong tủ có rau chi?"), nhưng chỉ ở tiêu đề. Nút bấm và hướng dẫn dùng tiếng phổ thông cho ai cũng hiểu.
+
+### Những thứ cố ý bỏ
+
+Mũi tên gắn sau mọi nút, ô bo tròn to giống hệt nhau, nền xanh đậm với chữ xanh nõn chuối. Đây là các dấu hiệu quen của trang do AI làm.
+
+Tham khảo thêm: [nhãn thùng nông sản xưa](https://creativepro.com/scanning-around-gene-colorful-produce-crate-labels/), [catalô hạt giống thế kỷ 19](https://eyeondesign.aiga.org/these-gorgeous-19th-century-seed-catalogs-were-a-prescient-form-of-advertising/). Mới đọc phần tóm tắt khi tìm kiếm.
 
 ## Từng trang
 
@@ -47,15 +78,21 @@ Chỉ học cách làm. Không chép hình, chữ hay mã của ai.
 | --- | --- |
 | Trang chủ | Vườn chạy theo tay cuộn, thước ngày của vụ, bốn cột rau mở ra khi rê chuột |
 | Rau tuần này | Vườn có biển số kg, đồng hồ đếm tới giờ khóa đơn |
-| Nấu gì | Dải ảnh món trượt ngang, danh sách 34 món chữ lớn; trên máy tính, ảnh đi theo chuột |
-| Cách hoạt động | Vườn đang lớn, màn hình thật trong khung điện thoại |
-| Hợp tác xã | Câu chuyện một đợt rau (lướt tới đâu hình đổi tới đó), phép tính thử phần rau ế, thẻ HTX lớn, bốn bước vào chợ, câu hỏi thường gặp |
+| Nấu gì | Chọn rau trong tủ, ra bảng thực đơn kiểu quán cơm. Mỗi lúc chỉ thấy món của một loại rau, màu nền đổi theo rau |
+| Cách hoạt động | Đi theo một bó rau: sợi lạt vẽ dần theo tay cuộn, qua luống, giữ phần, chia đơn, hái, giao, mâm cơm |
+| Hợp tác xã | Câu chuyện một đợt rau, phép tính thử phần rau ế, thẻ HTX lớn, bốn bước vào chợ |
+
+**Trang Cách hoạt động tương tác gì?**
+
+- **Cuộn là ngày trôi:** số ngày chạy từ 0 tới 28. Ngày 12 phun thuốc thì cả màn hình đỏ lên và khóa, ngày 19 mới mở. Số ngày là **giả định**.
+- **Giữ thử một phần:** chọn rau, chọn số ký. Số bạn chọn theo bạn tới cuối trang.
+- **Chia đơn:** tám giỏ rơi về hai HTX. Phần này gọi đúng hàm chia đơn của chợ, không dựng sẵn kết quả.
 
 ## Trang làm việc của bốn vai
 
 | Chỗ | Làm thế nào | Vì sao |
 | --- | --- | --- |
-| Cột mục lục | Nền tán lá đậm, tên mục luôn một dòng, mục đang mở màu lá mạ | Dễ tìm, không xuống dòng lộn xộn |
+| Cột mục lục | Màu riêng của từng vai, tên mục luôn một dòng. Các trang gần nhau gom vào một mục, chuyển bằng thẻ ở đầu trang | Dễ tìm, không xuống dòng lộn xộn |
 | Đầu trang | Ảnh thật của mục đó, chữ lớn, mép dưới như mặt luống | Biết ngay đang ở đâu |
 | Trang chính nông hộ, HTX | Vườn 3D dựng từ số liệu **thật của họ**: mỗi lứa một luống, cây cao đúng tuổi, còn cách ly thì có dây đỏ | Nhìn vườn là biết việc |
 | Bốn con số | Chung một tấm, chữ to | Đọc một lượt là đủ |
@@ -92,6 +129,9 @@ Chữ lớn nhô lên từng chữ, ảnh mở rộng ra, các ô hiện lần l
 | Góc máy, số ngày, cây cao thấp ở từng cảnh | `src/domain/vuon.ts` |
 | Cách vẽ đất, cây, dây, trời | `src/ui/vuon/canh.ts` |
 | Nhịp lăn chuột, vuốt tay | `src/domain/cuon.ts`, `src/ui/vuon/cuon-canh.ts` |
+| Logo | `src/ui/logo.tsx`, `src/app/icon.svg` |
+| Trang Cách hoạt động | `src/ui/theo-bo-rau.tsx`, `src/app/theo-bo.css`, `src/domain/soi-lat.ts` |
+| Bảng món theo rau | `src/ui/ban-an.tsx` |
 | Trang làm việc của bốn vai | `src/app/viec.css`, `src/ui/shell.tsx` |
 | Tên mục, ảnh đầu trang | `src/ui/muc.ts` |
 | Chữ ở từng cảnh | `src/ui/vuon/vu-rau.tsx` |

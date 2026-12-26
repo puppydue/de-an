@@ -18,7 +18,7 @@ function after(lines: string[], label: RegExp, max = 120): string | null {
 }
 const title = (s: string) => (s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s(])(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase()) : s).replace(/\b(htx|ubnd)\b/gi, (x) => x.toUpperCase());
 /** Lặp lại số điện thoại Việt Nam từ chữ có dấu chấm, dấu cách. */
-export const findPhone = (text: string) => { const m = /(?:\+?84|0)(?:[\s.\-]?\d){9}(?!\d)/.exec(text); return m ? m[0].replace(/\D/g, "").replace(/^84/, "0") : null; };
+export const findPhone = (text: string) => { const m = /(?<!\d)(?:\+?84|0)(?:[ \t.\-]?\d){9}(?!\d)/.exec(text); return m ? m[0].replace(/\D/g, "").replace(/^84/, "0") : null; };
 const CERTS: [RegExp, string][] = [[/global\s?g\.?a\.?p/i, "GlobalGAP"], [/viet\s?g\.?a\.?p/i, "VietGAP"], [/\bPGS\b/i, "PGS"], [/hữu cơ|organic/i, "Hữu cơ"], [/\bOCOP\b/i, "OCOP"], [/an toàn thực phẩm/i, "Đủ điều kiện an toàn thực phẩm"]];
 export const cropsIn = (text: string, crops: Named[]) => { const t = ` ${text.normalize("NFC").toLowerCase()} `; return crops.filter((c) => [c.name, ...c.aliases].map((a) => a.toLowerCase()).filter((a) => a.length > 4 || a.includes(" ")).some((a) => new RegExp(`(?<!\\p{L})${a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\p{L})`, "u").test(t))); };
 

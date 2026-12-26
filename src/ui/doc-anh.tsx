@@ -21,10 +21,12 @@ export function ThaAnh({ name, title, hint, Icon, hinh, read, onRead, className 
     if (!read || !onRead) return;
     setState("doc");
     let r: Reading | { error: string };
-    try { r = await readPhoto(read, data); } catch { r = { error: "Mạng chập chờn nên máy chưa đọc được. Bạn gõ tay giúp nhé." }; }
+    // Ảnh để đọc chữ gửi lớn hơn ảnh để lưu, vì chữ nhỏ cần nét.
+    try { r = await readPhoto(read, await shrink(file, 1900).catch(() => data)); } catch { r = { error: "Mạng chập chờn nên máy chưa đọc được. Bạn gõ tay giúp nhé." }; }
     if (me !== turn.current) return;
     if ("error" in r) { setState("loi"); setText(r.error); return; }
-    const n = onRead(r);
+    if (r.nham) { setState("loi"); setText(`Ảnh này giống ${r.nham} hơn. Bạn xem lại có chụp nhầm không.`); if (r.kind !== "application") return; }
+    const n = onRead(r); if (r.nham) return;
     setState(n ? "" : "loi");
     setText(n ? `Máy đã điền ${n} ô. Bạn xem lại cho đúng.` : "Ảnh chưa rõ chữ. Chụp thẳng, đủ sáng, hoặc gõ tay giúp nhé.");
   };

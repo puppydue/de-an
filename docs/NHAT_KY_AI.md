@@ -47,3 +47,10 @@ Cột cuối để trống cho sinh viên tự điền sau khi tự kiểm tra.
 | 26/12/2026 | Làm lại trang làm việc của bốn vai, đổi sổ tay chữ thành dòng thời gian có hình | |
 | 26/12/2026 | Viết lại trang Hợp tác xã; sửa lỗi khối bị ẩn khi bấm từ menu | |
 | 26/12/2026 | Trang chủ lăn một nhịp qua một cảnh; khối tự hiện khi lướt tới | |
+| 26/12/2026 | Đổi tên thành Rau Ni, vẽ logo bó rau buộc lạt, đổi màu và chữ toàn hệ thống | |
+| 26/12/2026 | Làm lại trang Cách hoạt động và trang Nấu gì | |
+| 26/12/2026 | Làm phần giao hàng: phí, người giao, bản đồ theo dõi, nối Ahamove | |
+| 26/12/2026 | Vẽ ảnh mẫu, dạy máy đọc giấy tờ và nhãn thuốc, đo điểm | |
+| 26/12/2026 | Dạy máy tách câu nhiều việc, sửa chữ nghe nhầm, nhận tên thuốc | |
+| 26/12/2026 | Gom mọi khóa về trang Kết nối, thêm chuyển tin sang n8n | |
+| 26/12/2026 | Gọn mục lục bốn vai, cập nhật tài liệu | |

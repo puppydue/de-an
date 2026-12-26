@@ -379,7 +379,7 @@ Nguyên tắc: **luật lọc trước, AI viết nháp, luật kiểm lại, ng
 | Tách một câu nhiều việc | Cắt ở "rồi", "xong", dấu phẩy. Mô hình phải thấy mỗi khúc là một việc riêng mới tách | "Hái 20 ký rồi tưới" thành hai việc |
 | Nhận tên thuốc | Mô hình xét từng chữ và các chữ hai bên | "xịt vicid cho cải" lấy được "vicid" |
 
-@TENTHUOC@ Tệp: `src/domain/nghe.ts`, dạy bằng `npm run day-tu`.
+Tên thuốc: 474 câu có tên và phần lớn cách nói chưa từng học, luật đúng 20%, mô hình đúng **74%**. Câu đều tự soạn. Tệp: `src/domain/nghe.ts`, dạy bằng `npm run day-tu`.
 
 Phần đổi **tiếng nói thành chữ** là của trình duyệt (Chrome, Safari). Chợ không dạy được phần đó.
 
@@ -404,11 +404,24 @@ Phần đổi **tiếng nói thành chữ** là của trình duyệt (Chrome, Sa
 
 **Chấm:** trên ảnh vẽ riêng, dùng **phông chữ chưa từng học**.
 
-@BANGANH@
+Học 690 ảnh (9.305 dòng chữ). Chấm 200 ảnh, vẽ **sau khi** đã sửa xong mô hình, để không vô tình chỉnh theo đáp án.
+
+| Ô | Số ảnh | Cách cũ | Bây giờ |
+| --- | --- | --- | --- |
+| Tên hợp tác xã | 80 | 71% | **96%** |
+| Địa chỉ | 80 | 74% | **91%** |
+| Người đại diện | 40 | 22% | **95%** |
+| Số điện thoại | 33 | 88% | **88%** |
+| Hạn chứng nhận | 40 | 50% | **85%** |
+| Tên thuốc | 60 | 62% | **78%** |
+| Số ngày cách ly | 60 | 68% | **93%** |
+| Loại rau trên gói hạt | 24 | 75% | **75%** |
+
+Đoán đúng loại giấy 200/200. "Cách cũ" là đọc ảnh nhỏ rồi tìm chữ bằng luật.
 
 **Số ngày cách ly là ô nguy hiểm nhất.** Máy chỉ lấy khi thấy chữ "cách ly" (hoặc "trước khi thu hoạch") cạnh con số và chữ "ngày". Nhiều số thì lấy số lớn. Không thấy thì để trống. Người luôn phải so lại với nhãn.
 
-@ANHTHAT@
+**Thử với nhãn thật:** 22 ảnh chai, gói thuốc trên trang web một công ty. Ảnh rất nhỏ, chai chỉ rộng hơn 100 điểm ảnh. Cách cũ lấy đúng tên 1 ảnh, bây giờ **6 ảnh**. Con số này thấp và nên nói thẳng trong báo cáo: máy đọc tốt giấy phẳng chữ rõ, còn yếu với nhãn chữ kiểu trên nền màu. Chụp gần, thẳng, đủ sáng thì sẽ khá hơn. Có khóa AI thì phần này AI lo tốt hơn nhiều, nhưng chưa thử.
 
 **Giới hạn:** ảnh dạy và ảnh chấm cùng một cách vẽ nên điểm cao hơn ngoài đời. Chai cong, giấy nhàu, chữ viết tay chưa thử.
 

@@ -58,7 +58,7 @@ const GON: Partial<Record<Nhan, (s: string) => string>> = {
   ten: (s) => { const p = boDau(s), at = [...p.matchAll(/hop t[a-z]c x[a-z]|htx|to hop tac/g)].filter((m) => p.length - m.index >= 10).at(-1); let v = at ? s.slice(at.index) : s; v = v.replace(/\s+(?:[^\s]*[\]\[|{}~][^\s]*|\p{Ll}{1,3})(?:\s+[^\s]{1,3}){0,2}$/u, (m) => (/[\]\[|{}~]/.test(m) ? "" : m)); return v.replace(/^h[ợơọo]p t[áàóoaạ]c x[ãõâaàáo]/i, (m) => (m === m.toUpperCase() ? "HỢP TÁC XÃ" : "Hợp tác xã")); },
   diachi: (s) => s.replace(/Đ[àờớôoơaá] N[ẵăẳôốo]ng/giu, "Đà Nẵng").replace(/^[^\p{L}\d]+/u, ""),
   daidien: (s) => { const w = s.split(/\s+/); let best: string[] = [], cur: string[] = []; for (const x of [...w, ""]) if (/^\p{Lu}\p{L}*[.,]?$/u.test(x) && x.length > 1) cur.push(x.replace(/[.,]$/, "")); else { if (cur.length > best.length) best = cur; cur = []; } return best.length >= 2 ? best.slice(0, 5).join(" ") : ""; },
-  thuoc: (s) => /^(.*?\p{L}.*?\d[\d.,]*\s?(?:EC|SC|WP|WG|SL|WDG|SP|GR|EW|ME|SG|OD|CS|DP|AS|DC))(?![\p{L}])/iu.exec(s)?.[1] ?? s,
+  thuoc: (t) => { const s = t.replace(/['`ˆ*®"“”’]+/g, " ").replace(/\s+/g, " ").replace(/^(?:(?:[^\s]{1,2}|[^\p{L}\s]+)\s+)+(?=\p{L}{3})/u, "").trim(); return /^(.*?\p{L}.*?\d[\d.,]*\s?(?:EC|SC|WP|WG|SL|WDG|SP|GR|EW|ME|SG|OD|CS|DP|AS|DC))(?![\p{L}])/iu.exec(s)?.[1] ?? s; },
 };
 const hoaDau = (s: string) => (s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s(\-])(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase()) : s).replace(/\b(htx|ubnd|tp)\b/gi, (x) => x.toUpperCase());
 /** Số ngày cách ly. Phải thấy chữ "cách ly" (hoặc viết tắt, hoặc "trước khi thu hoạch") cạnh con số và chữ "ngày", đọc sai một hai chữ vẫn nhận. Không thấy thì để trống. */

@@ -19,6 +19,7 @@ Cập nhật: 26/12/2026. Phiên sau đọc file này trước.
 | 13. Máy học ngày hái từ sổ HTX | Đoán theo nhiệt độ và sổ riêng từng HTX | Chạy được. **Chưa có sổ thật**, mới thử trên lứa giả định |
 | 14. Website mới: vườn 3D theo tay cuộn, cập nhật toàn bộ tài liệu | Có nét riêng, chạy được cả khi máy không vẽ 3D | Xong trên máy. **Chưa thử trên điện thoại thật** |
 | 15. Làm lại trang làm việc của bốn vai, sổ tay bằng hình, trang Hợp tác xã | Theo góp ý ngày 26/12/2026 | Xong trên máy |
+| 16. Tên Rau Ni, logo, giao hàng, máy đọc ảnh, trang Kết nối, gọn mục lục | Theo yêu cầu ngày 26/12/2026 | Xong trên máy. **Chưa có khóa Ahamove, SePay, AI thật để thử** |
 
 ## Giai đoạn 8 có gì
 
@@ -68,10 +69,13 @@ Cập nhật: 26/12/2026. Phiên sau đọc file này trước.
 
 ## Đã kiểm tra
 
-- 371 lượt kiểm thử đạt, trên bản xem thử và PostgreSQL trong ứng dụng. Chạy lại với PostgreSQL 16 cài riêng: 310 đạt.
+- 406 lượt kiểm thử đạt, trên bản xem thử và PostgreSQL trong ứng dụng. Chạy lại với PostgreSQL 16 cài riêng: 337 đạt.
+- Giao hàng, trên trình duyệt thật: thêm người giao, lập chuyến, người giao lấy và giao, khách thấy xe trên bản đồ, chụp ảnh là xong đơn.
+- Ahamove: xin vé, hỏi giá, tạo chuyến, hủy, nhận tin, hỏng giữa chừng. Tất cả với **máy chủ giả**.
+- Bản đồ OpenStreetMap: đã hiện thật ngày 26/12/2026.
 - Website mới: máy tắt hiệu ứng, máy không vẽ được 3D, trình duyệt tắt JavaScript. Trường hợp nào cũng đủ chữ.
 - Tin báo: đã lấy thật từ Báo Đà Nẵng ngày 25/12/2026, hai kênh, mỗi kênh 30 tin, lọc giữ tin hợp với trồng rau.
-- Đọc ảnh: thử với ảnh giấy và nhãn thuốc **tự vẽ**, điền đúng. Chưa thử ảnh chụp thật.
+- Đọc ảnh: chấm trên 200 ảnh **tự vẽ**, bảng điểm ở `CONG_NGHE_VA_PHUONG_PHAP.md`. Nhãn thuốc thật trên mạng (22 ảnh rất nhỏ): đúng tên 6 ảnh.
 - Email: gửi qua một máy chủ thư chạy ngay trên máy, từ đăng ký, xác nhận, nhận thư, tới ngừng nhận.
 - AI: gọi tới một máy chủ AI giả, trả lời tốt và bảy kiểu hỏng (quá tải, sai khóa, từ chối, treo, sai khuôn…). Lần nào hỏng web cũng dùng câu mẫu.
 - Thời tiết: đã lấy thật từ Open-Meteo ngày 25/12/2026, có nhiệt độ các ngày qua và 7 ngày tới ở Đà Nẵng.
@@ -82,6 +86,9 @@ Cập nhật: 26/12/2026. Phiên sau đọc file này trước.
 
 ## Chưa kiểm tra
 
+- Ahamove thật, và tài xế thật ở Đà Nẵng.
+- Vị trí xe khi người giao đi ngoài đường: mất sóng, tắt màn hình thì điện thoại có thể ngừng gửi.
+- Kịch bản trình duyệt cho tin mời mua chỉ chạy từ 8 tới 21 giờ, lần này chạy ngoài giờ nên **bỏ qua**.
 - Tệp `.bat` trên máy Windows thật; đóng gói Docker; Vercel, Supabase, máy chủ thuê.
 - Chuyển khoản thật, SePay thật (mới gửi tin giả lập đúng khuôn).
 - Đọc chữ từ ảnh chụp thật bằng điện thoại (giấy nhăn, bóng đèn, chữ mờ).
@@ -102,6 +109,18 @@ Cập nhật: 26/12/2026. Phiên sau đọc file này trước.
 1. Mở web trên máy bạn, đi hết một vòng theo README.
 2. Xem `docs/CAN_HOI.md`, thay số giả định.
 3. Đưa lên mạng theo `docs/DUA_LEN_MANG.md`.
+
+## Giai đoạn 16 có gì (26/12/2026)
+
+- [x] Tên Rau Ni, câu "Đặt rau từ khi còn trên luống", logo riêng, mỗi vai một màu rau
+- [x] Trang Cách hoạt động làm lại: đi theo một bó rau
+- [x] Trang Nấu gì: chọn rau trước, ra bảng món
+- [x] Giao hàng: phí theo quận, khung giờ, tự tới lấy, người giao, bản đồ theo dõi, giao hỏng, trả về, Ahamove
+- [x] Máy đọc giấy đăng ký, chứng nhận, nhãn thuốc, gói hạt. Nhắc khi chụp nhầm
+- [x] Nói một câu nhiều việc, máy tách ra. Nhận tên thuốc
+- [x] Trang Kết nối: SePay, Ahamove, email, AI, n8n, có nút thử
+- [x] Mục lục gọn: trang gần nhau gom thành thẻ
+- [x] Sửa lỗi: đọc nhầm mã số giấy thành số điện thoại; lấy nhầm người ký của nơi cấp giấy làm đại diện HTX
 
 ## Giai đoạn 15 có gì (26/12/2026)
 

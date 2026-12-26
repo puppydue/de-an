@@ -144,15 +144,16 @@ Cổng mặc định **3000**. Đổi bằng biến `PORT`. Với dữ liệu tr
 | `DATABASE_CA` | `src/data/postgres.ts` | Chứng chỉ, cần với Supabase |
 | `ANTHROPIC_API_KEY`, `AI_MODEL` | `src/ai/` | Trống thì chạy theo luật |
 | `AI_CHO_GIAY` | `src/ai/anthropic.ts` | Chờ AI tối đa bao nhiêu giây, mặc định 15 |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | `src/services/email.ts` | Máy chủ thư. Nên khai trong trang Cài đặt; khai ở đây thì thắng |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | `src/services/email.ts` | Máy chủ thư. Nên khai trong trang Kết nối; khai ở đây thì thắng |
 | `KHOA_TU_DONG` | `src/app/api/tu-dong/` | Khóa để nơi khác gọi việc tự động, ít nhất 24 ký tự |
 | `TAT_MANG` | `weather.ts`, `bulletin.ts` | `1` để không lấy thời tiết, tin báo. Dùng khi kiểm thử |
 | `TU_CHAY` | `src/khoi-dong.ts` | `tat` để web không tự chạy việc theo giờ |
-| `NGAN_HANG_BIN`, `NGAN_HANG_SO_TK`, `NGAN_HANG_TEN_TK` | `src/services/settings.ts` | Dự phòng. Nên khai trong trang Cài đặt |
+| `AHAMOVE_API_KEY`, `AHAMOVE_SO_DIEN_THOAI`, `AHAMOVE_MOI_TRUONG` | `src/services/ahamove.ts` | Nối Ahamove. Nên khai trong trang Kết nối |
+| `NGAN_HANG_BIN`, `NGAN_HANG_SO_TK`, `NGAN_HANG_TEN_TK` | `src/services/settings.ts` | Dự phòng. Nên khai trong trang Kết nối |
 | `PORT` | lệnh chạy | Cổng |
 | `TEST_DATABASE_URL` | `tests/chung.ts` | Chỉ dùng khi kiểm thử trên PostgreSQL ở ngoài |
 
-**Cấu hình đổi ngay trên web** (Quản lý → Cài đặt): tài khoản nhận tiền, khóa SePay, lịch tự mở đợt, số kg tối đa khi chưa trả tiền, phí sàn, số điện thoại, khung giờ giao, máy chủ thư. Cách gửi tin mời mua đổi ở trang Mời mua. Lưu ở bảng `settings`.
+**Khóa và tài khoản** điền ở trang Kết nối. **Cấu hình khác** (Cài đặt): phí giao, lịch tự mở đợt, số kg tối đa khi chưa trả tiền, phí sàn, số điện thoại, khung giờ giao, máy chủ thư. Cách gửi tin mời mua đổi ở trang Mời mua. Lưu ở bảng `settings`.
 
 **Con số giả định:** `src/config/gia-dinh.ts`. Số của từng loại rau, từng HTX sửa trong trang Quản lý; tệp này chỉ là số ban đầu.
 
@@ -387,7 +388,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 
 ### 5.28 Email
 - **Quy tắc:** khách khai email rồi phải bấm xác nhận trong thư. Tin về đơn gửi tới email đã xác nhận. Tin mời mua cần đánh dấu riêng (`email_marketing`), có nhãn [QC], có người gửi và ba cách từ chối. Hỏng thì thử lại, quá bốn lần thì thôi. Địa chỉ mẫu `example.com` không bao giờ gửi thật.
-- **Tệp:** `src/services/email.ts`, `src/domain/email.ts`, `src/services/links.ts`. **Trang:** `/tai-khoan`, `/dieu-phoi/tiep-thi/email`, `/dieu-phoi/quan-ly/cai-dat`.
+- **Tệp:** `src/services/email.ts`, `src/domain/email.ts`, `src/services/links.ts`. **Trang:** `/tai-khoan`, `/dieu-phoi/tiep-thi/email`, `/dieu-phoi/quan-ly/ket-noi`.
 - **Hành động:** `saveEmail`, `confirmEmail`, `stopMail`, `optOutFor`, `saveMail`, `testMail`. **CSDL:** `emails`, `households`.
 - **Lưu ý:** máy quét của hộp thư có thể tự mở đường dẫn, nên số lượt mở có thể cao hơn thật.
 
@@ -422,7 +423,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 
 ### 5.36 Máy đọc ảnh giấy tờ
 - **Quy tắc:** luôn chỉ là bản nháp. Có khóa AI thì AI đọc trước; không có thì Tesseract đọc trên máy chủ. Người chưa đăng nhập bị giới hạn lượt mỗi giờ.
-- **Tệp:** `src/services/reading.ts`, `src/ai/doc-chu.ts`, `src/domain/doc-reader.ts`, `src/ui/doc-anh.tsx`.
+- **Tệp:** `src/services/reading.ts`, `src/ai/doc-chu.ts`, `src/domain/doc-reader.ts`, `src/domain/doc-may.ts`, `src/ui/doc-anh.tsx`.
 
 ### 5.37 Máy làm thay
 - **Quy tắc:** mặc định tắt. Không mở hái khi còn cách ly, không chốt khi có hộ hụt, không duyệt kế hoạch gieo. Mỗi lần làm đều ghi `audit_logs`.
@@ -449,8 +450,28 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 - **Thứ tự ưu tiên:** HTX sửa tay → máy học → số ngày riêng của HTX → nhiệt giả định → số ngày chung.
 - **Tệp:** `src/domain/harvest-model.ts`, `src/services/coop-crops.ts` (`adoptModel`, `loadOldWeather`), `src/services/weather.ts` (`fetchOldWeather`), `scripts/thu-ngay-hai.ts`. **Trang:** `/htx/rau`. **Hành động:** `adoptModel`, `loadOldWeather`, `sampleBook`. **CSDL:** `coop_crops.learned`.
 
----
+### 5.43 Giao hàng
+- **Làm gì:** tính phí, lập chuyến, chia người giao, khách theo dõi trên bản đồ.
+- **Quy tắc:** phí theo quận, đủ mức thì miễn, tự tới lấy thì không mất. Không nhảy bước. Người giao chỉ thấy giỏ của mình; giao xong thì thông tin khách tự ẩn. Trả về thì hủy đơn, điều phối chọn hoàn tiền hay không. Không tìm đường ngắn nhất. Mỗi bước đều ghi `audit_logs`.
+- **Tệp:** `src/domain/giao-hang.ts`, `src/services/delivery.ts`, `src/ui/theo-doi.tsx`, `src/ui/nguoi-giao.tsx`, `src/ui/ban-do.tsx`. **Trang:** `/dieu-phoi/giao`, `/giao/[token]`, `/cho/don/[id]`. **CSDL:** `couriers`, `shipments`, `shipment_events`, cột `ship_*` của `preorders`. **Test:** `giao-hang.test.ts`.
 
+### 5.44 Nối Ahamove
+- **Quy tắc:** chưa có khóa thì không gọi gì. Gọi hỏng thì dừng, không tự gọi lại, để không tạo hai chuyến. Tin gửi về phải có khóa riêng.
+- **Tệp:** `src/services/ahamove.ts`, `delivery.ts::callAhamove`, `src/app/api/giao-hang/ahamove/route.ts`. Mới thử với máy chủ giả.
+
+### 5.45 Kết nối
+- **Làm gì:** một trang điền mọi khóa, có hướng dẫn và nút thử. Khóa nằm ở bảng `settings`, chỉ máy chủ đọc.
+- **Tệp:** `src/services/connections.ts`. **Trang:** `/dieu-phoi/quan-ly/ket-noi`. **Test:** `ket-noi.test.ts`.
+
+### 5.46 Mô hình đọc giấy tờ, nhãn thuốc
+- **Quy tắc:** chỉ điền nháp. Số cách ly phải đứng cạnh chữ "cách ly", nhiều số thì lấy số lớn, không thấy thì để trống. Chụp nhầm loại giấy thì nhắc.
+- **Tệp:** `src/domain/doc-may.ts`, `src/ai/sua-anh.ts`, `src/ai/doc-chu.ts`, `scripts/day-doc-anh.ts`, `src/config/mo-hinh-anh.json`. **Test:** `doc-may.test.ts`.
+
+### 5.47 Hiểu câu nói nhiều việc
+- **Quy tắc:** sửa chữ nghe nhầm, tách câu, nhận tên thuốc. Mỗi việc vẫn là một nháp riêng, người bấm lưu từng cái.
+- **Tệp:** `src/domain/nghe.ts`, `src/ui/voice.tsx`, `scripts/day-tu.ts`.
+
+---
 ## 6. Chi tiết từng tệp code
 
 ### 6.1 `src/domain/` — công thức
@@ -466,16 +487,19 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `cuon.ts` | Nhận ra một nhịp lăn chuột, tìm cảnh kế tiếp | `NHIP_DAU`, `DI`, `lan`, `mocKe` |
 | `dates.ts` | Ngày giờ Việt Nam, cộng trừ kg bằng gam, cách viết ngày, kg, tiền | `toUtc`, `addDays`, `diffDays`, `maxDate`, `mondayOf`, `monthOf`, `vnDate`, `vnTime`, `isDate`, `ngay`, `thuNgay`, `hoaDau`, `ThuNgay`, `gioNgay`, `grams`, `kgOf`, `floorKg`, `roundKg`, `soKg`, `tien` |
 | `dishes.ts` | Lọc món dị ứng, gợi ý theo luật, chặn lời chữa bệnh, kiểm kết quả AI, cộng giỏ rau | `containsAvoided`, `allowedDishes`, `howMany`, `suggestByRule`, `isMedicalClaim`, `acceptAiPicks`, `basketFromDishes` |
+| `doc-may.ts` | Mô hình đọc giấy tờ: đoán mỗi dòng là gì, lấy ô, số cách ly, bộ học | `NHAN`, `LOAI_GIAY`, `TEN_LOAI`, `boDau`, `netDong`, `netTo`, `doan`, `day`, `khac`, `timHoatChat`, `boNhan`, `soCachLy`, `docTo`, `giayHtx`, `nhanThuoc`, `goiHat` |
 | `doc-reader.ts` | Tìm tên, địa chỉ, ngày cách ly trong chữ đọc từ ảnh | `findPhone`, `cropsIn`, `readApplication`, `readLabel`, `readSeed` |
 | `email.ts` | Khung thư, nhãn [QC], phần từ chối, kiểm địa chỉ email | `subjectOf`, `renderEmail`, `cleanEmail`, `isExampleAddress` |
 | `fit.ts` | Chấm nhà nào hợp loại rau nào; giới hạn số tin, giờ gửi | `fitHome`, `underCap`, `inHours` |
 | `forecast.ts` | Các cách dự báo ngày hái, thứ tự ưu tiên, cách ly thuốc, kiểm được hái chưa | `forecastByDays`, `degreeDay`, `forecastByHeat`, `quarantineUntil`, `resolveForecast`, `canHarvest`, `growth` |
+| `giao-hang.ts` | Phí giao, các bước giao, chia người giao, đọc tin Ahamove, tính bản đồ | `SHIP_LABEL`, `canShip`, `FAIL_REASONS`, `shipFee`, `assignStops`, `readAhamove`, `laDiem`, `kmChimBay`, `phutToi`, `oBanDo`, `khungBanDo` |
 | `harvest-model.ts` | Mô hình học ngày hái từ sổ HTX: dạy, đoán, chấm công bằng với ba cách khác | `Climate`, `forecastByModel`, `fitHarvest`, `WAY_VN`, `tryHarvest` |
 | `invite.ts` | Câu mẫu mời mua, kiểm lời mời trước khi gửi | `inviteByRule`, `messageProblem` |
 | `learn.ts` | Mô hình tự huấn luyện: tách từ, dạy, đoán, ghép với luật | `KINDS`, `KIND_VN`, `BUCKETS`, `plain`, `tokens`, `features`, `bucket`, `predict`, `random`, `train`, `SURE`, `chooseKind` |
 | `matching.ts` | Chia đơn cho HTX, chọn rau thay, so với từng HTX bán riêng | `matchOrders`, `summarize`, `matchSeparately`, `pickSubstitute` |
 | `menu.ts` | Xếp thực đơn cả tuần, đổi món, cộng rau, đọc câu khách viết | `TRAY`, `weekday`, `dishesFor`, `basketOf`, `slotsOf`, `planWeek`, `finish`, `swapFor`, `readWish`, `restoreMenu` |
 | `metrics.ts` | Công thức số liệu báo cáo, tạo CSV | `ratio`, `preorderedRate`, `onTimeRate`, `forecastAccuracy`, `forecastBefore`, `reorderRate`, `suggestedRate`, `toCsv`, `readCsv` |
+| `nghe.ts` | Sửa chữ nghe nhầm, tách câu nhiều việc, nhận tên thuốc | `suaNghe`, `tachViec`, `O_TU`, `netTu`, `tuCua`, `tenThuoc` |
 | `old-book.ts` | Đọc sổ cũ, gộp tên rau, chỉnh số ngày hái có giữ lứa kiểm tra | `matchCrop`, `readDate`, `readNumber`, `readOldBook`, `calibrate` |
 | `order-status.ts` | Thứ tự trạng thái đơn, khi nào khách hủy được | `ORDER_LABEL`, `ORDER_STEPS`, `canMove`, `canCustomerCancel` |
 | `perish.ts` | Để thêm mấy ngày, giao trong mấy giờ, xếp rau mau hỏng trước | `shelfOf`, `byHurry`, `lastDayOnBed` |
@@ -484,6 +508,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `rescue.ts` | Các bước cứu rau theo số ngày còn lại | `rescueStage`, `RESCUE_LABEL` |
 | `sellable.ts` | Số kg còn bán; lứa thuộc đợt nào | `sellableKg`, `fitsDate`, `roundForBatch` |
 | `so-tay.ts` | Gom sổ theo ngày, trải đời lứa rau lên một dải, so các lần dự báo | `cachNay`, `nhomNgay`, `doiLua`, `lechDuBao`, `trucDuBao` |
+| `soi-lat.ts` | Đường đi của sợi lạt và lịch lứa mẫu ở trang Cách hoạt động | `duongLat`, `doDai`, `MAU_LUA`, `luaNgay` |
 | `sowing.ts` | Lượng cần gieo, diện tích, chọn luống, chia tuần | `needToSowKg`, `areaFor`, `plotProblem`, `inSeason`, `harvestWeekOf`, `planSowing` |
 | `tasks.ts` | Xếp việc cần làm, việc gấp lên đầu | `URGENCY`, `farmerTasks`, `managerTasks`, `marketTasks` |
 | `tinh-thu.ts` | Phép tính thử phần rau ế ở trang Hợp tác xã | `tinhThu` |
@@ -498,6 +523,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 |---|---|---|
 | `accounts.ts` | Tài khoản, mật khẩu, phiên, thiết lập lần đầu | `ROLE_LABEL`, `hashPassword`, `ticketId`, `checkPassword`, `throttle`, `readSession`, `signOut`, `signIn`, `insertUser`, `registerHousehold`, `issuePassword`, `createStaff`, `setUserActive`, `changePassword`, `signOutOthers`, `verifyOwn`, `askNewPassword`, `needsSetup`, `setup` |
 | `admin.ts` | Sửa HTX, nông hộ, luống, loại rau, món | `saveCoop`, `setCoopActive`, `saveFarmer`, `savePlot`, `saveCrop`, `saveDish`, `saveBrand`, `saveCoopPhoto` |
+| `ahamove.ts` | Gọi Ahamove: xin vé, hỏi giá, tạo chuyến, hủy | `AhaError`, `getAha`, `ahaEstimate`, `ahaCreate`, `ahaCancel` |
 | `ai-limit.ts` | Đếm lượt gọi AI trong ngày | `spendAi` |
 | `ai-log.ts` | Theo dõi AI, cho AI nghỉ khi hỏng liên tục | `aiResting`, `wakeAi`, `trackedAi`, `aiReport` |
 | `applications.ts` | HTX đăng ký tham gia, duyệt | `APPLY_PHOTOS`, `applyCoop`, `decideCoop`, `takenPhones`, `applicationChecks` |
@@ -505,31 +531,33 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `backup.ts` | Tạo và đọc tệp sao lưu | `dump`, `saveBackup`, `readBackup` |
 | `bulletin.ts` | Bản tin nhà nông: lấy tin, ghi giá, gom số liệu | `refreshNews`, `addPrice`, `addPriceSheet`, `pricesOf`, `sowingFit`, `getBulletin` |
 | `complaints.ts` | Góp ý sau khi nhận rau | `COMPLAINT_LABEL`, `openComplaint`, `answerComplaint` |
+| `connections.ts` | Khóa AI điền trên web, chuyển tin ra n8n, Zalo | `napKhoaAi`, `saveAi`, `dropAi`, `saveHook`, `hookOut`, `testHook` |
 | `coop-crops.ts` | Số riêng từng HTX cho từng loại rau, nhập sổ cũ, dùng máy học ngày hái | `shelves`, `saveShelf`, `importOldBook`, `calibrations`, `setDays`, `loadOldWeather`, `loadSampleBook`, `adoptModel` |
 | `core.ts` | Lỗi cho người dùng, kiểm quyền, nhật ký, tạo thông báo, tạo mã | `AppError`, `fail`, `SYSTEM`, `newId`, `newToken`, `requireRole`, `requireOwn`, `audit`, `notify`, `must`, `nameMaps` |
 | `dashboard.ts` | Số liệu cho ba trang tổng quan | `lastWeeks`, `farmerHome`, `coopHome`, `marketHome` |
+| `delivery.ts` | Lập chuyến, người giao, theo dõi, nhận tin Ahamove, trả hàng | `makeShipments`, `closeShipment`, `shareAll`, `saveCourier`, `assignShipment`, `returnShipment`, `cancelAhamove`, `courierView`, `gateForCourier`, `courierAct`, `courierAt`, `trackOrder`, `pinHome`, `ahamoveNews`, `callAhamove`, `shipJob`, `saveAha`, `dropAha`, `testAha` |
 | `email.ts` | Cài máy chủ thư, xác nhận địa chỉ, xếp hàng, gửi, ngừng nhận | `getSmtp`, `smtpSender`, `mailError`, `saveMail`, `mailGaps`, `senderOf`, `saveEmail`, `verifyTicket`, `confirmEmail`, `stopMarketing`, `optOutTicket`, `optOut`, `optOutFor`, `enqueueNotices`, `sendQueued`, `mailJob`, `testMail`, `openNotice`, `openByTicket` |
 | `farm.ts` | Sổ tay nông hộ, dự báo, hàng đã hứa | `LOG_LABEL`, `daysOf`, `tempsOf`, `reforecast`, `insertBatch`, `createBatch`, `addLog`, `endBatch`, `editForecast`, `addFinance`, `addContact`, `insertCommitment`, `addCommitment`, `cancelCommitment`, `forecastAll`, `farmBook` |
 | `issues.ts` | Đơn thiếu rau hoặc bị dời: đổi, dời, hoàn tiền | `addRefund`, `closeIfEmpty`, `openIssue`, `flagAffectedOrders`, `ensureTicket`, `resolveIssue`, `refundUnanswered`, `todayOf` |
 | `jobs.ts` | Nội dung từng việc tự động | `JOBS`, `runDaily`, `isJob` |
 | `links.ts` | Đường dẫn có chữ ký trong email | `signer`, `readTicket` |
-| `market.ts` | Chợ, đặt, hủy, gói tuần, đánh giá, trang nguồn gốc | `getMarket`, `insertOrder`, `placeOrder`, `placeOrders`, `cancelOrder`, `releaseOrder`, `orderFromPlan`, `savePlan`, `stopPlan`, `saveHousehold`, `addReview`, `orderTotal`, `orderSummary`, `getReceipt` |
+| `market.ts` | Chợ, đặt, hủy, gói tuần, đánh giá, trang nguồn gốc | `getMarket`, `insertOrder`, `placeOrder`, `placeOrders`, `cancelOrder`, `releaseOrder`, `orderFromPlan`, `savePlan`, `stopPlan`, `saveHousehold`, `addReview`, `orderDue`, `orderTotal`, `orderSummary`, `getReceipt` |
 | `marketing.ts` | Mời mua, sáu loại tin tự động, bản nháp, kết quả | `FLOWS`, `KIND_LABEL`, `buyerBook`, `capOf`, `planInvite`, `writeInvite`, `sendInvite`, `inviteAuto`, `careFlows`, `draftGroups`, `releaseDrafts`, `sendGroup`, `dropGroup`, `clearStaleDrafts`, `flowStats` |
 | `menu.ts` | Gom món và rau đang bán cho thực đơn, lưu thực đơn, hỏi AI món hợp | `menuBase`, `saveMenu`, `aiLikes` |
 | `metrics.ts` | Gom dữ liệu để tính số liệu và bảng so sánh | `getMetrics`, `demandTest`, `getComparisons` |
 | `notices.ts` | Hộp thông báo, đẩy ra điện thoại | `ownNotices`, `markRead`, `pushKeys`, `subscribe`, `unsubscribe`, `pushPending` |
 | `payments.ts` | Tiền ngân hàng báo vào, tiền trả HTX, tài khoản hoàn tiền | `readSepay`, `receiveBank`, `assignPayment`, `ignorePayment`, `payoutTable`, `recordPayout`, `saveRefundAccount` |
-| `people.ts` | Danh sách quận, kiểm số điện thoại | `DISTRICTS`, `cleanPhone` |
+| `people.ts` | Danh sách quận, kiểm số điện thoại | `cleanPhone` |
 | `photos.ts` | Lưu và mở ảnh, kiểm ai được xem | `PUBLIC`, `openDataUrl`, `savePhoto`, `openPhoto`, `itemPhoto` |
 | `planning.ts` | Tính, duyệt, từ chối kế hoạch gieo | `proposeSowing`, `runSowing`, `approveSowing`, `approveMany`, `judgeSowing`, `rejectSowing` |
 | `plots.ts` | Diện tích còn trống của luống | `freePlots` |
 | `privacy.ts` | Khách tải và xóa dữ liệu của mình | `exportMine`, `eraseMine` |
-| `reading.ts` | Nhận ảnh, giới hạn lượt, gọi máy đọc | `readPhoto` |
+| `reading.ts` | Đọc ảnh giấy tờ thành bản nháp, đếm lượt | `readPhoto` |
 | `rescue.ts` | Danh sách rau sắp dư, soạn và gửi tin, quyết định cuối | `rescueList`, `boostedCrops`, `prepareRescue`, `draftNow`, `sendDrafts`, `DECISIONS`, `decideLeftover` |
-| `rounds.ts` | Vòng đời đợt: mở, nhận tiền, khóa, hái, giao, nhận | `createRound`, `insertRound`, `confirmPaid`, `receiveMoney`, `confirmRefund`, `lockAndMatch`, `lockRound`, `startHarvest`, `startTicket`, `finishHarvest`, `finishTicket`, `startDelivery`, `deliverRound`, `receiveOrder` |
+| `rounds.ts` | Vòng đời đợt: mở, nhận tiền, khóa, hái, giao, nhận | `move`, `createRound`, `insertRound`, `confirmPaid`, `receiveMoney`, `confirmRefund`, `lockAndMatch`, `lockRound`, `finishRound`, `startHarvest`, `startTicket`, `finishHarvest`, `finishTicket`, `startDelivery`, `deliverRound`, `receiveOrder` |
 | `scheduler.ts` | Đồng hồ: việc nào chạy lúc nào | `PLANS`, `tick`, `startScheduler` |
 | `session.ts` | Cookie, ai đang đăng nhập, chuyển về đúng trang của vai | `DEMO_COOKIE`, `HOME`, `sessionToken`, `currentSession`, `currentUser`, `requireAny`, `requireUser`, `setSession`, `caller`, `sameOrigin` |
-| `settings.ts` | Cài đặt đổi trên web, các khóa bí mật | `getSettings`, `getSecrets`, `saveSecrets`, `patchSettings`, `saveBank`, `saveShop`, `saveAutoRound`, `saveMarketing`, `saveAutoDeliver`, `saveNews`, `money` |
+| `settings.ts` | Cài đặt đổi trên web, các khóa bí mật | `getSettings`, `getSecrets`, `saveSecrets`, `patchSettings`, `saveBank`, `saveShop`, `saveShip`, `saveAutoRound`, `saveMarketing`, `saveAutoDeliver`, `saveNews`, `money` |
 | `shelf.ts` | Rau đang nhận đặt, cho giỏ hàng | `hangCua`, `loadHang`, `loadShelf` |
 | `shop.ts` | Chi tiết rau, yêu thích, sổ địa chỉ, ảnh cổng, hỏi đáp, giờ từng bước của đơn | `productStory`, `ratings`, `toggleFavorite`, `addAddress`, `dropAddress`, `chosenAddress`, `saveGate`, `askQuestion`, `answerQuestion`, `orderTimes`, `usual` |
 | `site.ts` | Dữ liệu cho website công khai | `getSite` |
@@ -544,6 +572,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | Tệp | Việc | Hàm, hằng chính |
 |---|---|---|
 | `db.ts` | Khuôn chung: đọc có phân quyền, đọc hệ thống, ghi | — |
+| `demo-giao.ts` | Đợt đang giao dở, chỉ có ở bản xem thử | `themChuyenGiao` |
 | `demo.ts` | Bản xem thử: dữ liệu trong một tệp JSON | `DemoDatabase`, `emptyState` |
 | `embedded.ts` | PostgreSQL chạy ngay trong ứng dụng (PGlite) | `EmbeddedDatabase` |
 | `index.ts` | Chọn nơi lưu theo DATA_MODE | `getDb`, `demoDb` |
@@ -568,12 +597,17 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 |---|---|---|
 | `anthropic.ts` | Gọi Claude API | `anthropicProvider` |
 | `bo-cham.ts` | Bộ mẫu để sinh viên chấm AI (giả định) | `NGAY_GOC`, `CAU_NOI`, `CAU_KHO`, `HO_MAU`, `RAU_MAU` |
-| `doc-chu.ts` | Đọc chữ trong ảnh ngay trên máy chủ | `readText` |
-| `index.ts` | Hai việc dùng AI, tự chuyển sang luật khi AI hỏng | `getAi`, `chooseDishes`, `likedDishes`, `draftFromVoice`, `draftInvite`, `readImage`, `writeDigest` |
-| `may-hoc.ts` | Nạp mô hình đã dạy, quyết định loại việc của câu nói | `decideKind`, `moHinh` |
+| `doc-chu.ts` | Đọc chữ trong ảnh ngay trên máy chủ | `docAnh` |
+| `dong-chu.ts` | Lấy từng dòng chữ, cỡ chữ, độ chắc từ kết quả Tesseract | `layDong` |
+| `index.ts` | Hai việc dùng AI, tự chuyển sang luật khi AI hỏng | `datKhoaAi`, `getAi`, `chooseDishes`, `likedDishes`, `draftFromVoice`, `draftInvite`, `readImage`, `writeDigest` |
+| `may-doc.ts` | Mở mô hình đọc giấy tờ, giữ điểm chấm | `moHinhAnh`, `diemAnh` |
+| `may-hoc.ts` | Nạp mô hình đã dạy, quyết định loại việc của câu nói | `nheThuoc`, `chiaCau`, `decideKind`, `chamTu`, `moHinh` |
 | `provider.ts` | Khuôn chung, để thay nhà cung cấp AI khác | — |
+| `sua-anh.ts` | Sửa ảnh trước khi đọc: xoay, cắt nền, phóng to, tăng tương phản | `suaAnh` |
 | `anh.ts` | Tra ảnh theo mã, từ anh.json | `ANH` |
 | `gia-dinh.ts` | Mọi con số giả định ban đầu | `CROPS`, `GIA_DINH`, `WARM`, `warmOf`, `DAT`, `NGUON_TIN` |
+| `hoat-chat.ts` | Tên hoạt chất, để sửa lỗi đọc chữ | `HOAT_CHAT` |
+| `khu-vuc.ts` | Các khu vực chợ giao hàng | `DISTRICTS` |
 | `man-hinh.ts` | Danh sách ảnh chụp màn hình dùng trong khung điện thoại | `MAN_HINH` |
 
 ### 6.5 `src/ui/` — giao diện
@@ -581,7 +615,8 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | Tệp | Việc | Hàm, hằng chính |
 |---|---|---|
 | `audit.tsx` | Danh sách nhật ký thay đổi | `AuditList` |
-| `ban-an.tsx` | Dải ảnh món trượt ngang, danh sách món chữ lớn | `BanAn`, `ThucDonDai` |
+| `ban-an.tsx` | Trang Nấu gì: chọn rau, ra bảng món | `ThucDonRau` |
+| `ban-do.tsx` | Bản đồ nhỏ, ảnh nền OpenStreetMap | `BanDo` |
 | `ban-tin.tsx` | Trang bản tin nhà nông | `BanTin` |
 | `bao-kg.tsx` | Nông hộ báo số kg đã hái | `BaoKg` |
 | `batch.tsx` | Đầu trang của một lứa: ảnh, ngày hái, tiến độ | `METHOD`, `BatchHead` |
@@ -605,23 +640,25 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `dish-picker.tsx` | Thẻ món, chọn món | `DishPicker` |
 | `doc-anh.tsx` | Nút chụp ảnh để máy đọc | `ThaAnh`, `dienO` |
 | `don-list.tsx` | Danh sách đơn, tìm và lọc | `DonList` |
-| `duong-di.tsx` | Đường đi của bó rau tự chạy từng bước; lịch cách ly của một lứa | `DuongDi`, `LichLua` |
 | `farmers.tsx` | Danh sách nông hộ, luống, cấp mật khẩu | `loadFarmers`, `Farmers`, `IssueForm` |
 | `form.tsx` | Khung biểu mẫu và nút gửi, hiện lỗi; câu báo khi biểu mẫu biến mất | `Submit`, `Flash`, `ActionForm` |
 | `ghi-gia.tsx` | Ghi giá ngoài chợ | `GhiGia`, `DanBangGia` |
+| `ghim-nha.tsx` | Nút ghim vị trí nhà | `GhimNha` |
 | `gio.tsx` | Giỏ hàng trượt | `useGio`, `dongGio`, `moGio`, `bayVaoGio`, `Stepper`, `ThemGio`, `TimRau`, `GioNut`, `ThanhGio`, `MonHang` |
 | `hien.tsx` | Khối tự hiện khi lướt tới | `HienDan`, `ChuHien` |
 | `htx-ke.tsx` | Trang Hợp tác xã: câu chuyện một đợt rau, phép tính thử | `MotDot`, `TinhUe` |
 | `invite-composer.tsx` | Ô soạn lời mời, chọn nhà | `InviteComposer` |
 | `log-list.tsx` | Danh sách việc đã ghi | `LogList` |
 | `logo-htx.tsx` | Logo HTX, chưa có thì hiện chữ cái đầu | `LogoHtx` |
-| `logo.tsx` | Logo | `Logo` |
+| `logo.tsx` | Logo Rau Ni: bó rau buộc lạt | `BoRau`, `Logo` |
 | `luong.tsx` | Ảnh loại rau thay cho món chưa có ảnh | `DiaMon` |
 | `metrics.tsx` | Danh sách chỉ số | `MetricList` |
+| `mo-theo-neo.tsx` | Mở sẵn mục theo dấu # trên đường dẫn | `MoTheoNeo` |
 | `mua-lai.tsx` | Rau hay mua, một chạm vào giỏ | `MuaLai` |
 | `mua-vu.tsx` | Bảng tháng nào gieo rau gì | `MuaVu` |
-| `muc.ts` | Mục lục của bốn vai, ảnh đầu trang từng mục, mục cha | `NAV`, `MORE`, `anhTrang`, `THUOC`, `mucCha` |
-| `nav.tsx` | Thanh điều hướng, tìm mục, đường quay lại | `DuongVe`, `AnhDau`, `BottomNav`, `SideNav`, `TopNav` |
+| `muc.ts` | Mục lục của bốn vai, ảnh đầu trang từng mục, mục cha | `NAV`, `NHOM`, `theCua`, `MORE`, `moiTrang`, `anhTrang`, `THUOC`, `mucCha` |
+| `nav.tsx` | Thanh điều hướng, tìm mục, đường quay lại | `DuongVe`, `TheTrang`, `AnhDau`, `BottomNav`, `SideNav`, `TopNav` |
+| `nguoi-giao.tsx` | Màn hình người giao | `NguoiGiao` |
 | `notices.tsx` | Danh sách thông báo | `Notices`, `NoticeCard` |
 | `o-hinh.tsx` | Ô nhập có biểu tượng | `OHinh` |
 | `o-so.tsx` | Ô số có nhãn: lưới, dòng, bảng | `LuoiSo`, `BangSo`, `DongSo` |
@@ -645,13 +682,14 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `soi-tem.tsx` | Tem rau trên ảnh thật, bấm từng dòng để hiểu | `SoiTem` |
 | `sow-form.tsx` | Ô ghi lứa mới | `SowForm` |
 | `thanh-toan.tsx` | Trang thanh toán | `ThanhToan` |
+| `theo-bo-rau.tsx` | Trang Cách hoạt động: đi theo một bó rau | `TheoBoRau` |
+| `theo-doi.tsx` | Khối theo dõi giao hàng trong đơn | `TheoDoi` |
 | `thuc-don-tab.tsx` | Ba thẻ của mục Thực đơn | `TabThucDon` |
 | `thuc-don.tsx` | Hỏi khẩu vị ba bước, thực đơn 7 ngày, giỏ rau cả tuần | `ThucDon` |
 | `tin-bao.tsx` | Danh sách tin báo, lọc theo mục | `CHU_DE`, `TinBao` |
 | `tong-quan.tsx` | Ô số, danh sách việc, lịch lứa rau | `OSo`, `HangSo`, `ViecCanLam`, `DuongDot`, `trangThai`, `LichLua`, `MayDaLam` |
 | `tra-loi.tsx` | Trả lời khách hỏi | `TraLoi` |
 | `tuong-tac.tsx` | Đếm giờ khóa đơn, chọn món ở trang chủ | `DemGio`, `HomNayNauGi` |
-| `vai-tro.tsx` | Bốn vai, mỗi vai vài màn hình thật | `VaiTro` |
 | `voice.tsx` | Ghi bằng giọng nói | `VoiceNote` |
 | `canh.ts` | Vẽ vườn 3D bằng WebGL: đất, cây, dây, thẻ, trời | `xLuong`, `moVuon` |
 | `cuon-canh.ts` | Cuộn theo cảnh bằng chuột, phím, ngón tay | `useCuonCanh` |
@@ -666,11 +704,15 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 
 | Tệp | Việc | Hàm, hằng chính |
 |---|---|---|
+| `doc.ts` | Cho Tesseract đọc ảnh mẫu, chép ra từng dòng chữ | — |
+| `ve.cjs` | Vẽ ảnh giấy tờ, nhãn thuốc giả để dạy máy. Cần Playwright | — |
 | `bo-cham.ts` | Tạo bảng chấm AI trong docs/cham | — |
 | `cap-mat-khau.ts` | Cấp mật khẩu tạm khi điều phối quên | — |
 | `cau-day.ts` | Khung câu dạy (giả định) | `KHUNG`, `soanCau` |
 | `chay-that.mjs` | Cài, đóng gói nếu cần, rồi mở bản thật hoặc xem thử | — |
+| `day-doc-anh.ts` | Dạy và chấm mô hình đọc giấy tờ: `npm run day-doc-anh` | — |
 | `day-may.ts` | Dạy và chấm mô hình: `npm run day-may` | — |
+| `day-tu.ts` | Dạy và chấm mô hình nhận tên thuốc: `npm run day-tu` | — |
 | `khoi-phuc.ts` | Nạp lại bản sao lưu | — |
 | `kich-hoat-viec.ts` | Gọi thử một việc tự động | — |
 | `kiem-thu-postgres.sh` | Kiểm thử trên PostgreSQL thật | — |
@@ -747,7 +789,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `/dieu-phoi/quan-ly/nguoi-dung` | Người dùng, cấp mật khẩu | điều phối |
 | `/dieu-phoi/quan-ly/rau` | Loại rau, giá, ảnh | điều phối |
 | `/dieu-phoi/quan-ly/mon` | Kho món | điều phối |
-| `/dieu-phoi/quan-ly/cai-dat` | Ngân hàng, SePay, lịch mở đợt | điều phối |
+| `/dieu-phoi/quan-ly/cai-dat` | Phí giao, lịch mở đợt, quy định, nguồn tin | điều phối |
 | `/dieu-phoi/quan-ly/may-chu` | Việc tự động, sao lưu | điều phối |
 | `/hop-tac-xa/dang-ky` | HTX gửi đăng ký | ai cũng xem |
 | `/xac-nhan-email/[ve]` | Xác nhận email | ai có thư |
@@ -771,6 +813,9 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `/cho/thuc-don` | Thực đơn cả tuần | gia đình |
 | `/nong-ho/luong` | Luống của tôi: thêm, sửa, ngừng dùng | nông hộ |
 | `/htx/gioi-thieu` | Logo, giấy chứng nhận, ảnh vườn, thông tin HTX | quản lý HTX |
+| `/dieu-phoi/giao` | Bảng giao hàng, người giao | điều phối |
+| `/dieu-phoi/quan-ly/ket-noi` | Điền khóa SePay, Ahamove, email, AI, n8n | điều phối |
+| `/giao/[token]` | Màn hình người giao | người có đường dẫn riêng |
 
 ### 7.2 Hành động (nút bấm)
 
@@ -787,6 +832,8 @@ Tất cả ở `src/app/hanh-dong.ts`. Mỗi hành động: lấy người đang
 | HTX đăng ký | `sendApplication`, `decideCoopApplication`, `confirmEmail`, `stopMail` |
 | Tiền, góp ý | `assignPayment`, `ignorePayment`, `recordPayout`, `saveRefundAccount`, `openComplaint`, `answerComplaint` |
 | Quản lý danh mục, người dùng, cài đặt | `saveCoop`, `setCoopActive`, `saveFarmer`, `savePlot`, `saveBrand`, `saveMenu`, `menuLikes`, `saveCrop`, `saveDish`, `createStaff`, `issuePassword`, `setUserActive`, `saveBank`, `saveShop`, `saveAutoRound` |
+| Giao hàng | `giaoHang`, `shareAll`, `saveCourier`, `assignShipment`, `cancelAhamove`, `returnShipment`, `pinHome`, `saveShip` |
+| Kết nối | `saveAha`, `dropAha`, `testAha`, `saveAi`, `dropAi`, `saveHook`, `testHook` |
 
 ### 7.3 API
 
@@ -802,12 +849,15 @@ Tất cả ở `src/app/hanh-dong.ts`. Mỗi hành động: lấy người đang
 | `GET /api/xuat/so-lieu`, `/api/xuat/du-bao` | điều phối | Tải CSV |
 | `POST /api/sao-luu` | điều phối, gõ lại mật khẩu | Tải bản sao lưu |
 | `GET /api/du-lieu-cua-toi` | gia đình | Khách tải dữ liệu của mình |
+| `POST /api/giao-hang/ahamove` | Ahamove, kèm đầu mục `apikey` | Nhận tin chuyến giao đổi trạng thái |
+| `POST /api/vi-tri` | người giao, kèm mã đường dẫn | Báo vị trí xe khi đang mang giỏ |
+| `GET /giao/<mã>/cong/<chuyến>` | người giao đang mang giỏ đó | Ảnh cổng nhà |
 
 ---
 
 ## 8. Cơ sở dữ liệu
 
-PostgreSQL, **47 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy tự động lúc mở web, mỗi tệp một lần (ghi ở bảng `he_thong.da_chay`, xem `src/data/migrate.ts`). Kiểu của từng cột: `src/data/types.ts`. Giờ lưu theo UTC.
+PostgreSQL, **50 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy tự động lúc mở web, mỗi tệp một lần (ghi ở bảng `he_thong.da_chay`, xem `src/data/migrate.ts`). Kiểu của từng cột: `src/data/types.ts`. Giờ lưu theo UTC.
 
 | Bảng | Chứa gì | Cột chính |
 |---|---|---|
@@ -821,13 +871,13 @@ PostgreSQL, **47 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy
 | `contacts` | Danh bạ | cooperative_id, name, kind, phone, note |
 | `forecasts` | Mọi lần dự báo, để tính sai số | batch_id, cooperative_id, made_on, method, harvest_from, harvest_to, quarantine_until, is_chosen, reason, created_by |
 | `commitments` | Hàng đã hứa ngoài sàn | cooperative_id, crop_id, batch_id, buyer, kg, deliver_on, status |
-| `households` | Gia đình | name, size, tastes, avoid, meals_per_week, district, accepts_messages, phone, address, delivery_note, refund_account, consent_at, email, email_verified_at, email_marketing, email_consent_at, favorites, addresses, gate_photo, menu |
+| `households` | Gia đình | name, size, tastes, avoid, meals_per_week, district, accepts_messages, phone, address, delivery_note, refund_account, consent_at, email, email_verified_at, email_marketing, email_consent_at, favorites, addresses, gate_photo, menu, lat, lng |
 | `users` | Người dùng và vai | name, role, cooperative_id, farmer_id, household_id, auth_user_id, active |
 | `dishes` | Kho món | name, intro, tags, allergens, self_prep, approved, photo_id |
 | `dish_ingredients` | Rau trong món, rau thay | dish_id, crop_id, grams_per_person, substitute_for |
 | `sale_rounds` | Đợt đặt | name, open_at, lock_at, harvest_on, deliver_on, status, locked_at, match_input |
 | `weekly_plans` | Gói tuần | household_id, items, status |
-| `preorders` | Đơn | round_id, household_id, weekly_plan_id, status, dish_ids, suggested_dish_ids, receipt_token, paid_at, delivered_at, cancel_reason, refund_due, refunded, paid_amount, ship_name, ship_phone, ship_address, ship_note |
+| `preorders` | Đơn | round_id, household_id, weekly_plan_id, status, dish_ids, suggested_dish_ids, receipt_token, paid_at, delivered_at, cancel_reason, refund_due, refunded, paid_amount, ship_name, ship_phone, ship_address, ship_note, ship_fee, ship_way, ship_slot, ship_district, ship_lat, ship_lng |
 | `preorder_items` | Dòng rau trong đơn | preorder_id, crop_id, ordered_kg, kg, price_per_kg, substituted_for |
 | `allocations` | Kết quả chia đơn, có lý do | round_id, preorder_id, preorder_item_id, batch_id, cooperative_id, farmer_id, crop_id, kg, actual_kg, reason, status |
 | `order_issues` | Việc chờ khách chọn | round_id, preorder_id, preorder_item_id, crop_id, kg, cause, suggest_crop_id, status, resolved_at |
@@ -858,6 +908,9 @@ PostgreSQL, **47 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy
 | `questions` | Khách hỏi về rau, câu trả lời | crop_id, household_id, body, answer, answered_by, cooperative_id, status, answered_at |
 | `harvest_reports` | Số kg nông hộ báo đã hái | round_id, cooperative_id, farmer_id, batch_id, kg, created_by |
 | `voice_samples` 🔒 | Câu nói nông hộ đồng ý cho dạy máy, không ghi ai nói | text, guess, kind |
+| `couriers` | Người giao: tên, số điện thoại, khu hay chạy, mã đường dẫn, vị trí cuối | name, phone, token, active, districts, lat, lng, seen_at |
+| `shipments` | Mỗi đơn một chuyến giao: ai giao, bước nào, mã Ahamove, ảnh lúc giao | preorder_id, round_id, household_id, carrier, courier_id, status, stop, tries, carrier_ref, carrier_name, carrier_phone, carrier_fee, carrier_error, tracking_url, proof_photo, fail_reason, updated_at, delivered_at |
+| `shipment_events` | Từng chặng của chuyến giao, khách xem được | shipment_id, household_id, status, note, by_name |
 
 🔒 = chỉ máy chủ đọc được, không vai nào xem được qua lớp phân quyền.
 
@@ -911,7 +964,7 @@ PostgreSQL, **47 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy
 ### Tiền
 | Hiện tượng | Xem ở đâu |
 |---|---|
-| Đơn hiện "Mã thử, không chuyển tiền được" | Chưa khai tài khoản trong Cài đặt — `settings.ts::saveBank` |
+| Đơn hiện "Mã thử, không chuyển tiền được" | Chưa khai tài khoản trong Kết nối — `settings.ts::saveBank` |
 | App ngân hàng không đọc được mã | Sai ngân hàng hoặc số tài khoản — `src/domain/vietqr.ts`, `bank.ts::BANKS` |
 | Tiền vào mà đơn không đổi | Xem mục "Tiền chưa rõ của đơn nào". SePay báo 401 là sai khóa. SePay không gọi được `localhost`, web phải có địa chỉ công khai — `src/app/api/ngan-hang/sepay/route.ts` |
 | Tiền trả HTX trống | Đợt chưa giao xong hết — `payments.ts::payoutTable` |
@@ -932,7 +985,7 @@ PostgreSQL, **47 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy
 | Không gửi được lời mời | Đọc câu báo: ngoài 8–21 giờ, nhà đã nhận đủ tin, hoặc lời mời có số sai — `invite.ts::messageProblem` |
 | Khách không nhận được email | Email chưa xác nhận, chưa đánh dấu nhận tin, hoặc chưa cài máy chủ thư — trang Các thư, `email.ts::mailGaps` |
 | Gmail báo sai mật khẩu | Phải dùng Mật khẩu ứng dụng, không phải mật khẩu Gmail — `email.ts::mailError` |
-| Nút trong thư mở sai trang | Địa chỉ web trong Cài đặt email chưa đúng |
+| Nút trong thư mở sai trang | Địa chỉ web trong Kết nối, mục Email chưa đúng |
 | Sổ cũ bị bỏ nhiều dòng | Đọc lý do từng dòng; thêm tên gọi khác ở trang Loại rau — `src/domain/old-book.ts` |
 | "Không có quyền đọc bảng" | Trang đọc bảng 🔒 bằng `db.read`. Kiểm vai trước rồi dùng `db.system` |
 
@@ -978,7 +1031,7 @@ PostgreSQL, **47 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy
 
 ## 11. Kiểm thử
 
-Chạy: `npm test` (371 kiểm thử). Phần nghiệp vụ chạy **hai lượt**: trên bản xem thử và trên PostgreSQL trong ứng dụng, để hai bản luôn cho cùng kết quả. Dữ liệu kiểm thử tách riêng, không đụng `.data/`. Không gọi AI thật, không gửi thông báo thật, không chuyển tiền.
+Chạy: `npm test` (406 kiểm thử). Phần nghiệp vụ chạy **hai lượt**: trên bản xem thử và trên PostgreSQL trong ứng dụng, để hai bản luôn cho cùng kết quả. Dữ liệu kiểm thử tách riêng, không đụng `.data/`. Không gọi AI thật, không gửi thông báo thật, không chuyển tiền.
 
 | Tệp | Kiểm tra |
 |---|---|
@@ -994,6 +1047,10 @@ Chạy: `npm test` (371 kiểm thử). Phần nghiệp vụ chạy **hai lượt
 | `tests/so-tay.test.ts` | Lăn một nhịp một cảnh, gom sổ theo ngày, đời lứa rau, dự báo lệch mấy ngày |
 | `tests/tinh-thu.test.ts` | Phép tính thử phần rau ế |
 | `tests/vuon.test.ts` | Vườn trang chủ: đúng cảnh, không hái khi còn cách ly, xếp luống theo số kg |
+| `tests/giao-hang.test.ts` | Phí, chia người giao, từng chặng, theo dõi, Ahamove qua máy chủ giả, trả hàng hoàn đủ tiền |
+| `tests/doc-may.test.ts` | Đọc giấy tờ, nhãn thuốc có chữ sai; tách câu nhiều việc; nhận tên thuốc |
+| `tests/ket-noi.test.ts` | Khóa AI điền trên web, chuyển tin có chữ ký |
+| `tests/soi-lat.test.ts` | Sợi lạt và lịch lứa mẫu ở trang Cách hoạt động |
 | `tests/mua-sam.test.ts` | Giỏ, địa chỉ, ảnh cổng, hỏi đáp, máy làm thay, bản tin, bảng tổng hợp, quyền xem |
 | `tests/trinh-duyet/chup-man-hinh.cjs`, `chup-huong-dan.cjs` | Chụp lại ảnh trong khung điện thoại và ảnh sách hướng dẫn |
 | `tests/chung.ts`, `tests/trong.ts` | Đồ dùng chung cho kiểm thử |

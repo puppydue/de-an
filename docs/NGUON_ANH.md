@@ -63,7 +63,7 @@ Vẽ riêng bằng code cho dự án. Chữ dựng từ phông Bitter (giấy ph
 
 ## Ảnh dạy máy đọc giấy tờ
 
-Vẽ bằng `scripts/anh-mau/ve.cjs`, tên và số đều bịa. Trên GitHub chỉ có phần chữ máy đọc được, không có ảnh. Ảnh nhãn thuốc trên trang của công ty VFC chỉ tải về để thử một lần, **không** đưa vào dự án và không dùng để dạy.
+Vẽ bằng `scripts/anh-mau/ve.cjs`, tên và số đều bịa. Trên GitHub chỉ có phần chữ máy đọc được, không có ảnh. Ảnh nhãn thuốc trên trang của công ty VFC chỉ tải về để chấm thử, **không** đưa vào dự án và không dùng để dạy.
 
 ## Ảnh nền bản đồ
 

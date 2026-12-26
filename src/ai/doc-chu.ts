@@ -2,7 +2,8 @@ import "server-only";
 /** Đọc chữ trong ảnh ngay trên máy chủ, không gửi ảnh ra ngoài, không cần khóa AI. Chữ in rõ thì đọc được; chữ viết tay thì không. */
 import path from "node:path";
 import type { Worker } from "tesseract.js";
-import { soCachLy, type DongChu } from "@/domain/doc-may";
+import { docTo, soCachLy, type DongChu } from "@/domain/doc-may";
+import { moHinhAnh } from "./may-doc";
 import { layDong } from "./dong-chu";
 import { suaAnh, type Luot } from "./sua-anh";
 
@@ -25,7 +26,7 @@ export function docAnh(image: Buffer, nhan: boolean): Promise<DongChu[]> {
       const doc = async (l: Luot) => layDong((await Promise.race([suaAnh(image, l).then((b) => w.recognize(b, {}, { blocks: true, text: false })), late])).data);
       let tot = await doc("thuong");
       if (diem(tot) < 90) for (const l of ["xoay90", "xoay270", "xoay180"] as const) { if (con() < 9000) break; const x = await doc(l); if (diem(x) > diem(tot) * 1.3) tot = x; if (diem(tot) > 200) break; }
-      if (nhan && con() > 8000 && !tot.some((d) => soCachLy(d.t))) { const co = new Set(tot.map((d) => d.t.toLowerCase())); tot = [...tot, ...(await doc("dao")).filter((d) => !co.has(d.t.toLowerCase()))]; }
+      if (nhan) for (const l of ["dao", "xanh"] as const) { if (con() < 8000 || (tot.some((d) => soCachLy(d.t)) && docTo(moHinhAnh(), tot).o.thuoc)) break; const co = new Set(tot.map((d) => d.t.toLowerCase())); tot = [...tot, ...(await doc(l)).filter((d) => !co.has(d.t.toLowerCase()))]; }
       return tot;
     } catch (e) { await close(); throw e; }
     finally { clearTimeout(stop); idle = setTimeout(close, 180_000); idle.unref(); }

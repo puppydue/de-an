@@ -47,7 +47,7 @@ export function kmChimBay(a: Diem, b: Diem): number { const r = Math.PI / 180, h
 export const phutToi = (km: number, truoc = 0) => Math.max(2, Math.round(((km * 1.4) / 20) * 60 + truoc * 4));
 export const oBanDo = (p: Diem, z: number) => { const n = 2 ** z, s = Math.sin((p.lat * Math.PI) / 180); return { x: ((p.lng + 180) / 360) * n, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n }; };
 /** Khung bản đồ đủ chứa mọi điểm: mức phóng, các ô ảnh 256 điểm và chỗ đặt ghim. */
-export function khungBanDo(ds: Diem[], w: number, h: number, le = 56) {
+export function khungBanDo(ds: Diem[], w: number, h: number, le = 40) {
   let z = 16; const o = () => ds.map((p) => oBanDo(p, z)), rong = () => { const v = o(); return [Math.max(...v.map((p) => p.x)) - Math.min(...v.map((p) => p.x)), Math.max(...v.map((p) => p.y)) - Math.min(...v.map((p) => p.y))]; };
   while (z > 9 && (rong()[0] * 256 > w - le * 2 || rong()[1] * 256 > h - le * 2)) z--;
   const v = o(), cx = (Math.max(...v.map((p) => p.x)) + Math.min(...v.map((p) => p.x))) / 2, cy = (Math.max(...v.map((p) => p.y)) + Math.min(...v.map((p) => p.y))) / 2, x0 = cx * 256 - w / 2, y0 = cy * 256 - h / 2, o2: { x: number; y: number; left: number; top: number }[] = [];

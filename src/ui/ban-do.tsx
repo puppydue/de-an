@@ -4,7 +4,7 @@ import { Home, Store } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { khungBanDo, type Diem } from "@/domain/giao-hang";
 import { BoRau } from "./logo";
-export function BanDo({ hub, home, xe, cao = 320 }: { hub: Diem | null; home: Diem | null; xe: Diem | null; cao?: number }) {
+export function BanDo({ hub, home, xe, cao = 380 }: { hub: Diem | null; home: Diem | null; xe: Diem | null; cao?: number }) {
   const ref = useRef<HTMLDivElement>(null), [w, setW] = useState(0), ds = [["hub", hub], ["home", home], ["xe", xe]].filter((x): x is [string, Diem] => !!x[1]);
   useEffect(() => { const o = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width))); o.observe(ref.current!); return () => o.disconnect(); }, []);
   if (!ds.length) return null;

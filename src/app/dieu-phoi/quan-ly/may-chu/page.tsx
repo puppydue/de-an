@@ -12,7 +12,7 @@ import type { CoopAuto } from "@/data/types";
 import { LuoiSo } from "@/ui/o-so";
 import { Empty, Field, Title } from "@/ui/shell";
 export const metadata = { title: "Việc tự động" };
-const NAME: Record<string, string> = { "sao-luu": "Sao lưu dữ liệu", "don-dep": "Dọn dữ liệu cũ", "du-bao": "Dự báo lại ngày hái", "mo-dot": "Mở đợt mới", "nhac-khach": "Nhắc khách trả tiền, nhận rau", "ke-hoach-gieo": "Tính kế hoạch gieo", "khoa-don": "Khóa đơn, chia đơn", "gui-thong-bao": "Đẩy thông báo", "cham-soc": "Chăm sóc khách", "tong-ket-tuan": "Tóm tắt tuần cho HTX", "gui-email": "Gửi email", "tin-tuc": "Lấy tin và giá trên báo", "lam-thay": "Làm thay HTX" };
+const NAME: Record<string, string> = { "sao-luu": "Sao lưu dữ liệu", "don-dep": "Dọn dữ liệu cũ", "du-bao": "Dự báo lại ngày hái", "mo-dot": "Mở đợt mới", "nhac-khach": "Nhắc khách trả tiền, nhận rau", "ke-hoach-gieo": "Tính kế hoạch gieo", "khoa-don": "Khóa đơn, chia đơn", "gui-thong-bao": "Đẩy thông báo", "cham-soc": "Chăm sóc khách", "tong-ket-tuan": "Tóm tắt tuần cho HTX", "gui-email": "Gửi email", "tin-tuc": "Lấy tin và giá trên báo", "lam-thay": "Làm thay HTX", "giao-hang": "Lập chuyến giao" };
 type Viec = { job?: string; ten: string; lam: string; luc: string; on: boolean | "mot-phan"; note?: string; href?: string };
 const TT = { on: ["Đang bật", ""], off: ["Đang tắt", "chip-xam"], part: ["Bật một phần", "chip-nghe"] } as const;
 export default async function Page() {
@@ -28,11 +28,12 @@ export default async function Page() {
       { job: "mo-dot", ten: "Mở đợt đặt mới", lam: "Mở đợt và giữ sẵn rau cho các nhà có gói mỗi tuần.", luc: "Mỗi ngày, từ 7 giờ", on: s.autoRound.on, href: "/dieu-phoi/quan-ly/cai-dat#tu-dong" },
       { job: "khoa-don", ten: "Khóa đơn, chia đơn", lam: "Đúng giờ khóa thì hủy đơn chưa trả tiền, chia đơn cho HTX theo quy tắc, tạo phiếu hái.", luc: "Xem mỗi phút", on: true },
       { ten: "Bắt đầu giao", lam: "Mọi HTX gom xong thì đơn chuyển sang “Đang giao” và báo khách.", luc: "Xem mỗi phút", on: s.autoDeliver, href: "/dieu-phoi/quan-ly/cai-dat#tu-dong" },
+      { ten: "Lập chuyến, chia người giao", lam: "Đơn vào bước giao là có chuyến, chia theo khu. Đã nối Ahamove thì máy gọi tài xế.", luc: "Xem mỗi phút", on: s.ship.autoAssign, href: "/dieu-phoi/quan-ly/cai-dat#giao" },
       ...(Object.keys(AUTO_LABEL) as (keyof CoopAuto)[]).map((k): Viec => ({ ten: AUTO_LABEL[k][0], lam: AUTO_LABEL[k][1], luc: "Xem mỗi phút", on: coop(k), note: `${x.coops.filter((c) => c.auto[k]).length} trên ${x.coops.length} HTX đã bật` }))]],
     ["Nhắn khách", "Lời mời mua chỉ gửi cho nhà đã đồng ý nhận.", [
       { job: "nhac-khach", ten: "Nhắc trả tiền, nhắc nhận rau", lam: "Nhắc trước giờ khóa đơn 24 giờ và trước ngày giao một ngày.", luc: "Mỗi ngày, từ 8 giờ", on: true },
       ...(Object.keys(FLOWS) as FlowId[]).map((k): Viec => ({ ten: FLOWS[k].name, lam: hoaDau(FLOWS[k].when), luc: "Mỗi ngày, từ 9 giờ", on: flow(k) === "auto" ? true : flow(k) === "draft" ? "mot-phan" : false, note: flow(k) === "draft" ? "Máy soạn nháp, bạn bấm gửi" : undefined, href: "/dieu-phoi/tiep-thi" })),
-      { job: "gui-email", ten: "Gửi email", lam: "Chép thông báo sang email cho nhà đã xác nhận email.", luc: "Xem mỗi phút", on: !!smtp, note: smtp ? undefined : "Chưa khai máy chủ thư", href: "/dieu-phoi/quan-ly/cai-dat#email" }]],
+      { job: "gui-email", ten: "Gửi email", lam: "Chép thông báo sang email cho nhà đã xác nhận email.", luc: "Xem mỗi phút", on: !!smtp, note: smtp ? undefined : "Chưa khai máy chủ thư", href: "/dieu-phoi/quan-ly/ket-noi#email" }]],
     ["Giữ hệ thống", "", [
       { job: "tong-ket-tuan", ten: "Tóm tắt tuần", lam: "Gửi mỗi HTX và bạn bản tóm tắt tuần vừa qua.", luc: "Thứ hai, từ 7 giờ", on: true },
       { job: "sao-luu", ten: "Sao lưu dữ liệu", lam: "Chép toàn bộ dữ liệu ra tệp, để lỡ hỏng máy còn lấy lại.", luc: "Mỗi ngày, từ 2 giờ", on: real && !process.env.VERCEL, note: real ? undefined : "Bản xem thử không cần" },

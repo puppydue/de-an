@@ -88,7 +88,7 @@ export async function registerHousehold(db: Database, i: { phone: string; passwo
   const hash = await hashPassword(i.password);
   return db.write(async (w) => {
     const id = newId("GD"), t = now.toISOString();
-    await w.insert("households", { id, name, size: i.size, tastes: [], avoid: [], meals_per_week: 5, district: i.district, accepts_messages: i.messages ?? false, phone, address, delivery_note: null, refund_account: null, consent_at: t, created_at: t, email: null, email_verified_at: null, email_marketing: false, email_consent_at: null, favorites: [], addresses: [], gate_photo: null, menu: null });
+    await w.insert("households", { id, name, size: i.size, tastes: [], avoid: [], meals_per_week: 5, district: i.district, accepts_messages: i.messages ?? false, phone, address, delivery_note: null, refund_account: null, consent_at: t, created_at: t, email: null, email_verified_at: null, email_marketing: false, email_consent_at: null, favorites: [], addresses: [], gate_photo: null, menu: null, lat: null, lng: null });
     const user = await insertUser(w, now, { name, role: "household", household_id: id });
     await insertAccount(w, now, user.id, phone, hash, false);
     await audit(w, now, user, { entity: "user", entity_id: user.id, action: "Đăng ký tài khoản", reason: "Gia đình tự đăng ký và đồng ý cho lưu thông tin" });

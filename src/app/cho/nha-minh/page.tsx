@@ -8,6 +8,7 @@ import { DISTRICTS } from "@/services/people";
 import { AddressFields } from "@/ui/dia-chi";
 import { ThaAnh } from "@/ui/doc-anh";
 import { ActionForm, Submit } from "@/ui/form";
+import { GhimNha } from "@/ui/ghim-nha";
 import { OHinh } from "@/ui/o-hinh";
 import { Photo } from "@/ui/photo";
 import { Field, Title } from "@/ui/shell";
@@ -27,6 +28,7 @@ export default async function Page() {
           <Submit>Lưu</Submit>
         </ActionForm>
         <div className="grid gap-6">
+          <GhimNha co={h.lat !== null} />
           <section className="the-so"><h2 className="flex items-center gap-2"><DoorOpen className="size-6 text-la" aria-hidden="true" />Ảnh cổng nhà</h2><p className="phu mt-1 text-sm">Người giao chỉ thấy ảnh khi đang giao đơn của bạn.</p>{h.gate_photo ? <><Photo id="cong" photo={h.gate_photo} className="mt-3 aspect-[4/3] w-full rounded-2xl" sizes="340px" /><ActionForm action={saveGate} confirm="Gỡ ảnh cổng nhà?"><Submit className="lien-nho">Gỡ ảnh</Submit></ActionForm></> : <ActionForm action={saveGate} className="mt-3 grid gap-3"><ThaAnh name="photo" title="Chụp cổng nhà" hint="Thấy rõ số nhà là tốt nhất" hinh="cong" /><Submit className="nut nut-vien">Lưu ảnh</Submit></ActionForm>}</section>
           <section className="the-so"><h2>Sổ địa chỉ</h2>{h.addresses.length > 0 && <ul className="mt-2 divide-y divide-vien">{h.addresses.map((a) => <li key={a.label} className="flex items-start gap-3 py-3"><MapPin className="mt-0.5 size-5 shrink-0 text-la" aria-hidden="true" /><span className="flex-1"><b>{a.label}</b><span className="phu block text-sm">{a.name}, {a.phone}. {a.address}, {a.district}</span></span><ActionForm action={dropAddress} hidden={{ label: a.label }} confirm={`Bỏ địa chỉ "${a.label}"?`}><Submit className="grid size-11 place-items-center rounded-full text-mo hover:bg-[#fbe6e4] hover:text-ot"><Trash2 className="size-5" aria-hidden="true" /><span className="sr-only">Bỏ {a.label}</span></Submit></ActionForm></li>)}</ul>}
             {h.addresses.length < 5 && <details className="mt-1"><summary className="lien-nho"><MapPinPlus className="size-5" aria-hidden="true" />Thêm nơi nhận khác</summary><ActionForm action={addAddress} reset className="mt-3 grid gap-4"><AddressFields districts={DISTRICTS} /><Submit className="nut nut-vien">Lưu địa chỉ</Submit></ActionForm></details>}</section>

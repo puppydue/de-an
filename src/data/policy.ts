@@ -25,7 +25,7 @@ export function canSee<T extends TableName>(user: User, table: T, row: Tables[T]
     case "notices":
       return r.status === "sent" && ((role === "manager" && r.cooperative_id === user.cooperative_id && r.cooperative_id !== null) || (role === "farmer" && r.farmer_id === user.farmer_id && r.farmer_id !== null) || (role === "household" && r.household_id === user.household_id && r.household_id !== null));
     case "households": return role === "household" && r.id === user.household_id;
-    case "preorders": case "weekly_plans": case "reviews": case "complaints": case "emails":
+    case "preorders": case "weekly_plans": case "reviews": case "complaints": case "emails": case "shipments": case "shipment_events":
       return role === "household" && r.household_id === user.household_id;
     case "preorder_items": case "order_issues":
       return role === "household" && orderOwner(r.preorder_id as string) === user.household_id;

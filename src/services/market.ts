@@ -3,6 +3,7 @@ import type { Database, Reader, Writer } from "@/data/db";
 import type { CropBatch, Household, SaleRound, User, WeeklyPlan } from "@/data/types";
 import { grams, kgOf, roundKg, soKg, tien } from "@/domain/dates";
 import { canCustomerCancel, canMove, ORDER_LABEL } from "@/domain/order-status";
+import { shipFee, type ShipWay } from "@/domain/giao-hang";
 import { addRefund } from "./issues";
 import { audit, fail, must, nameMaps, newId, newToken, notify, requireRole, type Actor } from "./core";
 import { cleanPhone, DISTRICTS } from "./people";
@@ -33,7 +34,7 @@ export async function getMarket(db: Database): Promise<{ rounds: MarketRound[]; 
 }
 
 export interface ShipTo { name: string; phone: string; address: string; district: string; note?: string }
-export interface OrderInput { /** Giao nơi khác cho riêng đơn này. */ ship?: ShipTo | null; roundId: string; items: { cropId: string; kg: number }[]; dishIds?: string[]; suggestedDishIds?: string[]; shipNote?: string | null }
+export interface OrderInput { way?: ShipWay; slot?: string | null;  /** Giao nơi khác cho riêng đơn này. */ ship?: ShipTo | null; roundId: string; items: { cropId: string; kg: number }[]; dishIds?: string[]; suggestedDishIds?: string[]; shipNote?: string | null }
 const cleanItems = (items: { cropId: string; kg: number }[]) => {
   const m = new Map<string, number>();
   for (const i of items) {
@@ -61,9 +62,11 @@ export async function insertOrder(w: Writer, now: Date, actor: Actor, householdI
     const left = s.pool(round.id, x.cropId).leftKg;
     if (grams(x.kg) > grams(left)) fail(left > 0 ? `${names.crop(x.cropId)} chỉ còn ${soKg(left)}. Bạn giảm bớt giúp nhé.` : `${names.crop(x.cropId)} vừa hết trong đợt này.`);
   }
+  const { ship } = await getSettings(w), way: ShipWay = i.way === "pickup" && ship.pickup ? "pickup" : "home", district = i.ship?.district ?? home.district, slot = i.slot && ship.slots.includes(i.slot) ? i.slot : ship.slots[0] ?? null;
+  const goods = orderTotal(await Promise.all(items.map(async (x) => ({ kg: x.kg, price_per_kg: (await w.get("crops", x.cropId))!.price_per_kg })))), ship_fee = shipFee(ship, way, district, goods);
   if (!weeklyPlanId) await checkUnpaid(w, householdId, items);
   const id = newId("DON"), only = (ids?: string[]) => [...new Set(ids ?? [])].filter((d) => known.has(d)).slice(0, 20);
-  await w.insert("preorders", { id, round_id: round.id, household_id: householdId, weekly_plan_id: weeklyPlanId, status: "placed", dish_ids: only(i.dishIds), suggested_dish_ids: only(i.suggestedDishIds), receipt_token: newToken(), paid_at: null, delivered_at: null, cancel_reason: null, refund_due: 0, refunded: 0, created_at: t, paid_amount: 0, ship_name: i.ship?.name ?? home.name, ship_phone: i.ship?.phone ?? home.phone, ship_address: i.ship ? `${i.ship.address}, ${i.ship.district}` : home.address ? `${home.address}, ${home.district}` : home.district, ship_note: i.ship ? i.ship.note ?? null : i.shipNote ?? home.delivery_note });
+  await w.insert("preorders", { id, round_id: round.id, household_id: householdId, weekly_plan_id: weeklyPlanId, status: "placed", dish_ids: only(i.dishIds), suggested_dish_ids: only(i.suggestedDishIds), receipt_token: newToken(), paid_at: null, delivered_at: null, cancel_reason: null, refund_due: 0, refunded: 0, created_at: t, paid_amount: 0, ship_name: i.ship?.name ?? home.name, ship_phone: i.ship?.phone ?? home.phone, ship_address: i.ship ? `${i.ship.address}, ${i.ship.district}` : home.address ? `${home.address}, ${home.district}` : home.district, ship_note: i.ship ? i.ship.note ?? null : i.shipNote ?? home.delivery_note, ship_fee, ship_way: way, ship_slot: slot, ship_district: district, ship_lat: i.ship ? null : home.lat, ship_lng: i.ship ? null : home.lng });
   for (const x of items) {
     const crop = (await w.get("crops", x.cropId))!, left = s.pool(round.id, x.cropId).leftKg;
     await w.insert("preorder_items", { id: newId("DR"), preorder_id: id, crop_id: x.cropId, ordered_kg: x.kg, kg: x.kg, price_per_kg: crop.price_per_kg, substituted_for: null });
@@ -109,7 +112,7 @@ export async function cancelOrder(db: Database, user: User, orderId: string) {
 export async function releaseOrder(w: Writer, now: Date, actor: Actor, orderId: string, reason: string) {
   const o = (await w.get("preorders", orderId))!, items = await w.list("preorder_items", { preorder_id: orderId }), names = await nameMaps(w);
   if (!canMove(o.status, "cancelled")) fail("Đơn này không hủy được.");
-  if (o.paid_at) await addRefund(w, o.id, items.reduce((s, i) => s + i.kg * i.price_per_kg, 0)); else if (o.paid_amount > 0) await addRefund(w, o.id, o.paid_amount);
+  if (o.paid_at) await addRefund(w, o.id, orderDue(o, items)); else if (o.paid_amount > 0) await addRefund(w, o.id, o.paid_amount);
   await w.update("preorders", o.id, { status: "cancelled", cancel_reason: reason });
   for (const x of await w.list("order_issues", { preorder_id: o.id, status: "pending" })) await w.update("order_issues", x.id, { status: "cleared", resolved_at: now.toISOString() });
   const s = await loadSupply(w);
@@ -162,7 +165,8 @@ export async function saveHousehold(db: Database, user: User, i: Pick<Household,
     await w.update("households", user.household_id!, { name, address, phone, district: i.district, delivery_note: (i.delivery_note ?? "").trim().slice(0, 200) || null, size: i.size, meals_per_week: i.meals_per_week, accepts_messages: i.accepts_messages, tastes: tidy(i.tastes), avoid: tidy(i.avoid) });
     await w.update("users", user.id, { name });
     // Đơn chưa giao thì đổi luôn địa chỉ trên đơn.
-    for (const o of await w.list("preorders", { household_id: user.household_id!, status: ["placed", "paid", "locked", "matched", "harvesting"] })) if (o.ship_address === oldShip) await w.update("preorders", o.id, { ship_name: name, ship_phone: phone, ship_address: `${address}, ${i.district}`, ship_note: (i.delivery_note ?? "").trim().slice(0, 200) || null });
+    for (const o of await w.list("preorders", { household_id: user.household_id!, status: ["placed", "paid", "locked", "matched", "harvesting"] })) if (o.ship_address === oldShip) await w.update("preorders", o.id, { ship_name: name, ship_phone: phone, ship_address: `${address}, ${i.district}`, ship_note: (i.delivery_note ?? "").trim().slice(0, 200) || null, ...(was.district !== i.district || was.address !== address ? { ship_district: i.district, ship_lat: null, ship_lng: null } : {}) });
+    if (was.address !== address || was.district !== i.district) await w.update("households", user.household_id!, { lat: null, lng: null });
   });
 }
 export async function addReview(db: Database, user: User, i: { orderId: string; rating: number; comment: string; photo?: string }) {
@@ -178,6 +182,8 @@ export async function addReview(db: Database, user: User, i: { orderId: string; 
     await w.insert("reviews", { id, preorder_id: o.id, household_id: o.household_id, rating: i.rating, comment: i.comment.trim().slice(0, 500) || null, photo_id, created_at: now.toISOString() });
   });
 }
+/** Số tiền khách phải chuyển: tiền rau cộng phí giao. */
+export const orderDue = (o: { ship_fee: number }, items: { kg: number; price_per_kg: number }[]) => orderTotal(items) + o.ship_fee;
 export const orderTotal = (items: { kg: number; price_per_kg: number }[]) => Math.round(items.reduce((s, i) => s + i.kg * i.price_per_kg, 0));
 export const orderSummary = (items: { kg: number; crop_id: string }[], crop: (id: string) => string) => items.filter((i) => i.kg > 0).map((i) => `${soKg(i.kg)} ${crop(i.crop_id).toLowerCase()}`).join(", ") || "không còn rau";
 export { tien };

@@ -4,6 +4,8 @@ import { GIA_DINH, NGUON_TIN } from "@/config/gia-dinh";
 import type { Database, Reader, Writer } from "@/data/db";
 import type { User } from "@/data/types";
 import { tien } from "@/domain/dates";
+import type { FeeRule } from "@/domain/giao-hang";
+import { DISTRICTS } from "@/config/khu-vuc";
 import { audit, fail, requireRole } from "./core";
 
 export interface AutoRound { on: boolean; /** 0 = chủ nhật */ harvestWeekday: number; deliverAfterDays: number; openDaysBefore: number; lockHour: number }
@@ -14,14 +16,21 @@ export interface Marketing { flows: Record<FlowId, FlowMode>; perDay: number; pe
 /** Thông tin người gửi, bắt buộc phải có trong email quảng cáo. */
 export interface MailInfo { senderName: string; address: string; replyTo: string; site: string }
 export interface Smtp { host: string; port: number; user: string; pass: string; from: string }
-export interface Settings { bank: { bin: string; account: string; name: string } | null; hotline: string; deliveryHours: string; maxUnpaidKg: number; feePercent: number; autoRound: AutoRound; /** Tới ngày giao, mọi HTX gom xong thì tự chuyển đơn sang "Đang giao". */ autoDeliver: boolean; /** Nguồn tin báo (RSS) cho bản tin nhà nông. */ news: { name: string; url: string }[]; marketing: Marketing; mail: MailInfo }
-export interface Secrets { smtp?: Smtp | null; /** Khóa ký các đường dẫn trong email. */ linkKey?: string; bankKey: string; vapid: { publicKey: string; privateKey: string } | null; setupCode: string }
+export interface Hub { name: string; address: string; lat: number | null; lng: number | null }
+/** carrier: ai giao. own là người của chợ, ahamove là gọi tài xế Ahamove. */
+export interface ShipRule extends FeeRule { slots: string[]; pickup: boolean; hub: Hub; carrier: "own" | "ahamove"; autoAssign: boolean }
+export interface Settings { ship: ShipRule; bank: { bin: string; account: string; name: string } | null; hotline: string; deliveryHours: string; maxUnpaidKg: number; feePercent: number; autoRound: AutoRound; /** Tới ngày giao, mọi HTX gom xong thì tự chuyển đơn sang "Đang giao". */ autoDeliver: boolean; /** Nguồn tin báo (RSS) cho bản tin nhà nông. */ news: { name: string; url: string }[]; marketing: Marketing; mail: MailInfo }
+export interface AhaKey { apiKey: string; mobile: string; /** thu là máy chủ thử của Ahamove, that là chạy thật. */ env: "thu" | "that"; hookKey: string; token?: string; tokenAt?: string }
+/** Nơi nhận tin của chợ: n8n, Zapier hay máy chủ riêng. */
+export interface Hook { url: string; secret: string; phone: boolean }
+export interface Secrets { ai?: { key: string; model: string } | null; hook?: Hook | null; aha?: AhaKey | null; smtp?: Smtp | null; /** Khóa ký các đường dẫn trong email. */ linkKey?: string; bankKey: string; vapid: { publicKey: string; privateKey: string } | null; setupCode: string }
 
-const DEFAULTS: Settings = { bank: null, hotline: "", deliveryHours: "", maxUnpaidKg: GIA_DINH.maxUnpaidKg, feePercent: GIA_DINH.platformFeePercent, autoRound: { on: false, harvestWeekday: 6, deliverAfterDays: 0, openDaysBefore: 6, lockHour: 18 }, autoDeliver: false, news: NGUON_TIN,
+const DEFAULTS: Settings = { ship: { fees: Object.fromEntries(DISTRICTS.map((d) => [d, 0])), freeFrom: 0, slots: [], pickup: false, hub: { name: "Điểm gom của chợ", address: "", lat: null, lng: null }, carrier: "own", autoAssign: true }, bank: null, hotline: "", deliveryHours: "", maxUnpaidKg: GIA_DINH.maxUnpaidKg, feePercent: GIA_DINH.platformFeePercent, autoRound: { on: false, harvestWeekday: 6, deliverAfterDays: 0, openDaysBefore: 6, lockHour: 18 }, autoDeliver: false, news: NGUON_TIN,
   marketing: { flows: { welcome: "auto", dishes: "auto", rescue: "draft", winback: "draft", plan: "auto", after: "auto" }, perDay: GIA_DINH.marketingPerDay, perWeek: GIA_DINH.marketingPerWeek, emailsPerDay: GIA_DINH.emailsPerDay }, mail: { senderName: "Rau Ni", address: "", replyTo: "", site: "" } };
 export async function getSettings(r: Reader): Promise<Settings> {
   const v = (await r.get("settings", "chung"))?.value as Partial<Settings> | undefined, s = { ...DEFAULTS, ...v }, e = process.env;
   s.marketing = { ...DEFAULTS.marketing, ...v?.marketing, flows: { ...DEFAULTS.marketing.flows, ...v?.marketing?.flows } };
+  s.ship = { ...DEFAULTS.ship, ...v?.ship };
   s.mail = { ...DEFAULTS.mail, ...v?.mail };
   s.mail.site = (s.mail.site || e.DIA_CHI_WEB || "").replace(/\/+$/, "");
   if (!s.bank && e.NGAN_HANG_BIN && e.NGAN_HANG_SO_TK) s.bank = { bin: e.NGAN_HANG_BIN, account: e.NGAN_HANG_SO_TK, name: e.NGAN_HANG_TEN_TK ?? "" };
@@ -63,6 +72,14 @@ export async function saveShop(db: Database, user: User, i: { hotline: string; d
   if (!(i.maxUnpaidKg >= 1 && i.maxUnpaidKg <= 1000)) fail("Số kg giữ chỗ từ 1 tới 1000.");
   if (!(i.feePercent >= 0 && i.feePercent <= 50)) fail("Phí sàn từ 0 tới 50%.");
   return patchSettings(db, user, { hotline: i.hotline.trim().slice(0, 40), deliveryHours: i.deliveryHours.trim().slice(0, 80), maxUnpaidKg: i.maxUnpaidKg, feePercent: i.feePercent }, `Giữ chỗ tối đa ${i.maxUnpaidKg} kg, phí sàn ${i.feePercent}%`);
+}
+export async function saveShip(db: Database, user: User, i: ShipRule) {
+  if (Object.entries(i.fees).some(([d, f]) => !DISTRICTS.includes(d) || !Number.isInteger(f) || f < 0 || f > 200000)) fail("Phí giao từ 0 tới 200.000đ.");
+  if (!Number.isInteger(i.freeFrom) || i.freeFrom < 0) fail("Mức miễn phí chưa đúng.");
+  const slots = [...new Set(i.slots.map((s) => s.trim().slice(0, 40)).filter(Boolean))].slice(0, 6), hub = { ...i.hub, name: i.hub.name.trim().slice(0, 80) || "Điểm gom của chợ", address: i.hub.address.trim().slice(0, 200) };
+  if ((i.pickup || i.carrier === "ahamove") && !hub.address) fail("Hãy ghi địa chỉ điểm gom.");
+  if (hub.lat !== null && (Math.abs(hub.lat - 16.05) > 0.6 || Math.abs((hub.lng ?? 0) - 108.2) > 0.6)) fail("Tọa độ điểm gom không nằm quanh Đà Nẵng.");
+  return patchSettings(db, user, { ship: { ...i, slots, hub } }, `Giao hàng: ${i.carrier === "own" ? "người của chợ" : "Ahamove"}, miễn phí từ ${tien(i.freeFrom)}`);
 }
 export async function saveAutoRound(db: Database, user: User, i: AutoRound) {
   const whole = (n: number, a: number, b: number) => Number.isInteger(n) && n >= a && n <= b;

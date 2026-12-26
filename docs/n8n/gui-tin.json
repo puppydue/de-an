@@ -1,0 +1,102 @@
+{
+  "name": "Rau Ni: chuyển tin",
+  "nodes": [
+    {
+      "id": "w1",
+      "name": "Nhận tin từ Rau Ni",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "rau-ni-tin",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rau-ni-tin",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "w2",
+      "name": "Chỉ lấy tin về đơn hàng",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.body.moi_mua }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "w3",
+      "name": "Gửi tiếp (đổi địa chỉ này)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ],
+      "disabled": true,
+      "parameters": {
+        "method": "POST",
+        "url": "https://DIA-CHI-ZALO-HOAC-TELEGRAM",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ phone: $json.body.nguoi_nhan.dien_thoai, text: $json.body.tieu_de + '. ' + $json.body.noi_dung }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Nhận tin từ Rau Ni": {
+      "main": [
+        [
+          {
+            "node": "Chỉ lấy tin về đơn hàng",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chỉ lấy tin về đơn hàng": {
+      "main": [
+        [
+          {
+            "node": "Gửi tiếp (đổi địa chỉ này)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

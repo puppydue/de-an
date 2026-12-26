@@ -12,10 +12,13 @@ export interface Bench { db: Database; setDays(n: number): void; user(id: string
 export const START = new Date("2026-03-04T02:00:00Z"); // 9 giờ sáng 04/03/2026 giờ Việt Nam
 const uuid = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
 
+/** Các bài về tiền và kg tính không phí giao. Bài giao-hang.test.ts tự bật phí. */
+const noFee = (db: Database) => db.write((w) => w.remove("settings", "chung"));
 export async function demoBench(): Promise<Bench> {
   let days = 0;
-  const seed = buildSeed(START);
-  return { db: new DemoDatabase(null, () => new Date(START.getTime() + days * 86400000)), setDays: (n) => { days = n; }, seed, user: (id) => seed.users.find((u) => u.id === id)! };
+  const seed = buildSeed(START), db = new DemoDatabase(null, () => new Date(START.getTime() + days * 86400000));
+  await noFee(db);
+  return { db, setDays: (n) => { days = n; }, seed, user: (id) => seed.users.find((u) => u.id === id)! };
 }
 /** Nạp dữ liệu mẫu vào một cơ sở dữ liệu thật và gắn đồng hồ chỉnh được. */
 async function fill(db: SqlDatabase): Promise<Bench> {
@@ -24,6 +27,7 @@ async function fill(db: SqlDatabase): Promise<Bench> {
   let days = 0;
   db.now = async () => new Date(START.getTime() + days * 86400000);
   await db.write(async (w) => { for (const t of TABLE_NAMES) if (seed[t].length) await w.insert(t, seed[t]); });
+  await noFee(db);
   return { db, setDays: (n) => { days = n; }, seed, user: (id) => seed.users.find((x) => x.id === id)! };
 }
 /** PostgreSQL chạy sẵn trong ứng dụng: đúng thứ bản thật dùng khi không khai DATABASE_URL. */

@@ -5,6 +5,7 @@
 import type { Database } from "@/data/db";
 import { vnDate } from "@/domain/dates";
 import { saveBackup } from "./backup";
+import { napKhoaAi } from "./connections";
 import { newId, notify } from "./core";
 import { JOBS } from "./jobs";
 
@@ -43,6 +44,7 @@ export async function tick(db: Database, dir: string): Promise<string[]> {
     }).catch((e) => console.error("[VIỆC TỰ ĐỘNG] không ghi được kết quả:", e));
     did.push(job);
   };
+  await napKhoaAi(db).catch(() => undefined);
   // Khóa đơn phải đúng giờ nên phút nào cũng xem.
   if ((await db.system((r) => r.list("sale_rounds", { status: "open" }))).some((r) => r.lock_at <= now.toISOString())) await step("khoa-don", () => JOBS["khoa-don"](db), null);
   const done = new Map((await db.system((r) => r.list("job_runs", { ran_on: vnDate(now) }))).map((x) => [x.id, x]));
@@ -54,6 +56,7 @@ export async function tick(db: Database, dir: string): Promise<string[]> {
   }
   const auto = await JOBS["lam-thay"](db).catch((e) => { console.error("[VIỆC TỰ ĐỘNG] lam-thay:", e); return { did: [] }; });
   if (auto.did.length) did.push("lam-thay");
+  await step("giao-hang", () => JOBS["giao-hang"](db), null);
   await step("gui-thong-bao", () => JOBS["gui-thong-bao"](db), null);
   await step("gui-email", () => JOBS["gui-email"](db), null);
   return did;

@@ -22,7 +22,7 @@ export function Flash() {
 }
 const flash = (detail: string) => window.dispatchEvent(new CustomEvent("cl:bao", { detail }));
 /** Biểu mẫu báo kết quả ngay bên dưới. Có lỗi thì giữ nguyên chữ đã gõ. `confirm` hỏi lại trước việc khó quay lui. */
-export function ActionForm({ action, children, className, hidden, confirm, reset, onDone }: { action: FormAction; children: ReactNode; className?: string; hidden?: Record<string, string | number>; confirm?: string; reset?: boolean; onDone?: () => void }) {
+export function ActionForm({ id, action, children, className, hidden, confirm, reset, onDone }: { id?: string; action: FormAction; children: ReactNode; className?: string; hidden?: Record<string, string | number>; confirm?: string; reset?: boolean; onDone?: () => void }) {
   const gone = useRef(false), fresh = useRef<{ text: string; at: number } | null>(null), ref = useRef<HTMLFormElement>(null), done = useRef(onDone);
   const [state, run, pending] = useActionState(async (prev: Result, data: FormData) => { const r = await action(prev, data); if (r?.ok) { if (gone.current) flash(r.ok); else fresh.current = { text: r.ok, at: Date.now() }; } return r ?? {}; }, {} as Result);
   // Biểu mẫu biến mất ngay sau khi xong việc: người dùng chưa kịp đọc, nên chuyển câu báo lên đầu trang.
@@ -31,7 +31,7 @@ export function ActionForm({ action, children, className, hidden, confirm, reset
   useEffect(() => { if (state.ok) { if (reset) ref.current?.reset(); done.current?.(); } }, [state, reset]);
   return (
     <Pending value={pending}>
-      <form ref={ref} className={className} onSubmit={(e) => {
+      <form id={id} ref={ref} className={className} onSubmit={(e) => {
         e.preventDefault();
         if (pending || (confirm && !window.confirm(confirm))) return;
         const data = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);

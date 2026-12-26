@@ -1,6 +1,7 @@
 /** Kiểm tra số điện thoại, khu vực. Không đụng tới cơ sở dữ liệu. */
+import { DISTRICTS } from "@/config/khu-vuc";
 import { fail } from "./core";
-export const DISTRICTS = ["Hải Châu", "Thanh Khê", "Sơn Trà", "Ngũ Hành Sơn", "Liên Chiểu", "Cẩm Lệ", "Hòa Vang"];
+export { DISTRICTS };
 /** "+84 905 123 456" hay "0905.123.456" đều thành "0905123456". */
 export function cleanPhone(raw: string): string {
   let p = raw.replace(/[\s.\-()]/g, "");

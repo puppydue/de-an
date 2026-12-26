@@ -4,6 +4,7 @@ import type { Database } from "@/data/db";
 import { addDays, thuNgay, vnDate } from "@/domain/dates";
 import { notify, SYSTEM } from "./core";
 import { runAuto } from "./auto";
+import { shipJob } from "./delivery";
 import { refreshNews } from "./bulletin";
 import { mailJob } from "./email";
 import { forecastAll } from "./farm";
@@ -94,6 +95,8 @@ export const JOBS = {
   "tin-tuc": async (db: Database) => refreshNews(db, true),
   /** Đầu tuần: gửi mỗi HTX và điều phối bản tóm tắt tuần vừa qua. */
   "tong-ket-tuan": async (db: Database) => weeklySummary(db),
+  /** Lập chuyến cho đơn đang giao, chia người giao, gọi tài xế Ahamove nếu đã nối. */
+  "giao-hang": async (db: Database) => shipJob(db),
   /** Dọn phiên hết hạn, bản nháp cũ, thư và nhật ký AI để quá 90 ngày. */
   "don-dep": async (db: Database) => {
     const now = await db.now(), t = now.toISOString(), old90 = new Date(now.getTime() - 90 * 86400000).toISOString();
@@ -109,7 +112,7 @@ export const JOBS = {
 };
 /** Bản xem thử không có n8n: mỗi lần tua một ngày thì chạy luôn các việc của ngày đó. */
 export async function runDaily(db: Database) {
-  for (const job of ["khoa-don", "lam-thay", "du-bao", "nhac-khach", "cham-soc", "don-dep", "gui-email"] as const) await JOBS[job](db, null);
+  for (const job of ["khoa-don", "lam-thay", "giao-hang", "du-bao", "nhac-khach", "cham-soc", "don-dep", "gui-email"] as const) await JOBS[job](db, null);
   const day = new Date(`${vnDate(await db.now())}T00:00:00Z`).getUTCDay();
   if (day === 0) await JOBS["ke-hoach-gieo"](db);
   if (day === 1) await JOBS["tong-ket-tuan"](db);

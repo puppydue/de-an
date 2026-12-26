@@ -10,9 +10,12 @@ import { anthropicProvider } from "./anthropic";
 import { decideKind } from "./may-hoc";
 import type { AiProvider } from "./provider";
 
+/** Khóa điền trên web, nhớ chung cho cả máy chủ. Khóa trong .env.local thì được ưu tiên. */
+const nho = globalThis as unknown as { rauNiAi?: { key: string; model: string } | null };
+export const datKhoaAi = (x: { key: string; model: string } | null) => { nho.rauNiAi = x; };
 export function getAi(): AiProvider | null {
-  const key = process.env.ANTHROPIC_API_KEY?.trim();
-  return key ? anthropicProvider(key, process.env.AI_MODEL?.trim() || "claude-opus-5-6") : null;
+  const env = process.env.ANTHROPIC_API_KEY?.trim(), key = env || nho.rauNiAi?.key;
+  return key ? anthropicProvider(key, (env ? process.env.AI_MODEL?.trim() : nho.rauNiAi?.model) || "claude-opus-5-6") : null;
 }
 const logFailure = (what: string, e: unknown) => console.warn(`[AI] ${what} không dùng được, chuyển sang luật:`, e instanceof Error ? e.message.slice(0, 200) : "lỗi lạ");
 

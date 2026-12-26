@@ -37,6 +37,9 @@ import * as Notices from "@/services/notices";
 import * as Pay from "@/services/payments";
 import { eraseMine } from "@/services/privacy";
 import * as Settings from "@/services/settings";
+import * as Ship from "@/services/delivery";
+import * as Noi from "@/services/connections";
+import { DISTRICTS } from "@/config/khu-vuc";
 import { caller, COOKIE, currentSession, currentUser, DEMO_COOKIE, HOME, sessionToken, setSession } from "@/services/session";
 import type { Result } from "@/ui/form";
 
@@ -203,7 +206,7 @@ export async function checkout(_: Result, d: FormData): Promise<Result & { done?
     const by = new Map<string, { cropId: string; kg: number }[]>();
     for (const k of d.keys()) { const [tag, round, crop] = k.split("|"); if (tag === "kg" && round && crop) by.set(round, [...(by.get(round) ?? []), { cropId: crop, kg: num(d, k) }]); }
     const db = getDb(), label = str(d, "ship"), note = str(d, "note"), ship = await Shop.chosenAddress(db, u, label, note);
-    ids = await Market.placeOrders(db, u, [...by].map(([roundId, items], i) => ({ roundId, items, ship, shipNote: note.slice(0, 200) || null, ...(i === 0 ? { dishIds: d.getAll("dish").map(String), suggestedDishIds: d.getAll("suggested").map(String) } : {}) })));
+    ids = await Market.placeOrders(db, u, [...by].map(([roundId, items], i) => ({ roundId, items, ship, way: str(d, "way") === "pickup" ? "pickup" as const : "home" as const, slot: str(d, "slot"), shipNote: note.slice(0, 200) || null, ...(i === 0 ? { dishIds: d.getAll("dish").map(String), suggestedDishIds: d.getAll("suggested").map(String) } : {}) })));
     return "Đã giữ chỗ.";
   });
   return r.ok ? { ...r, done: ids.length === 1 ? `/cho/don/${ids[0]}?moi=1` : "/cho/don?moi=1" } : r;
@@ -327,3 +330,25 @@ export const setUserActive = async (_: Result, d: FormData) => run(async (u) => 
 export const saveBank = async (_: Result, d: FormData) => run(async (u) => { await Settings.saveBank(getDb(), u, { bin: str(d, "bin"), account: str(d, "account"), name: str(d, "name") }); return "Đã lưu tài khoản nhận tiền."; });
 export const saveShop = async (_: Result, d: FormData) => run(async (u) => { await Settings.saveShop(getDb(), u, { hotline: str(d, "hotline"), deliveryHours: str(d, "hours"), maxUnpaidKg: num(d, "max"), feePercent: num(d, "fee") }); return "Đã lưu cài đặt."; });
 export const saveAutoRound = async (_: Result, d: FormData) => run(async (u) => { await Settings.saveAutoRound(getDb(), u, { on: d.get("on") === "on", harvestWeekday: num(d, "weekday"), deliverAfterDays: num(d, "deliver"), openDaysBefore: num(d, "before"), lockHour: num(d, "hour") }); return "Đã lưu lịch mở đợt."; });
+
+// ----- Giao hàng -----
+/** Người giao bấm trên trang riêng, không có tài khoản, nên kiểm bằng vé trong đường dẫn. */
+export async function giaoHang(token: string, i: { id: string; act: string; reason?: string; photo?: string }): Promise<Result> {
+  try { const c = await caller(); Accounts.throttle(`giao:${c.ip}`, 300, 60); const ok = await Ship.courierAct(getDb(), String(token), { id: String(i.id), act: String(i.act), reason: i.reason && String(i.reason), photo: i.photo && String(i.photo) }); revalidatePath("/", "layout"); return { ok }; } catch (e) { if (e instanceof AppError) return { error: e.message }; console.error(e); return { error: "Chưa gửi được. Bạn bấm lại giúp nhé." }; }
+}
+export const shareAll = async () => run(async (u) => `Đã chia ${await Ship.shareAll(getDb(), u)} giỏ.`);
+export const saveCourier = async (_: Result, d: FormData) => run(async (u) => { await Ship.saveCourier(getDb(), u, { id: str(d, "id") || undefined, name: str(d, "name"), phone: str(d, "phone"), districts: d.getAll("district").map(String), active: d.get("off") !== "on" }); return "Đã lưu người giao."; });
+export const assignShipment = async (_: Result, d: FormData) => run(async (u) => { await Ship.assignShipment(getDb(), u, str(d, "id"), str(d, "to")); if (str(d, "to") === "ahamove") await Ship.callAhamove(getDb()); return "Đã đổi người giao."; });
+export const cancelAhamove = async (_: Result, d: FormData) => run(async (u) => { await Ship.cancelAhamove(getDb(), u, str(d, "id")); return "Đã hủy chuyến."; });
+export const returnShipment = async (_: Result, d: FormData) => run(async (u) => { await Ship.returnShipment(getDb(), u, str(d, "id"), d.get("refund") === "on"); return "Đã trả giỏ về chợ."; });
+export const pinHome = async (_: Result, d: FormData) => run(async (u) => { const bo = str(d, "lat") === ""; await Ship.pinHome(getDb(), u, bo ? null : { lat: num(d, "lat"), lng: num(d, "lng") }); return bo ? "Đã bỏ vị trí." : "Đã ghim vị trí nhà bạn."; });
+export const saveShip = async (_: Result, d: FormData) => run(async (u) => { const lat = num(d, "lat"), lng = num(d, "lng"), at = Number.isFinite(lat) && Number.isFinite(lng); await Settings.saveShip(getDb(), u, { fees: Object.fromEntries(DISTRICTS.map((x) => [x, num(d, `fee:${x}`)])), freeFrom: opt(d, "free") ?? 0, slots: str(d, "slots").split("\n"), pickup: d.get("pickup") === "on", hub: { name: str(d, "hubName"), address: str(d, "hubAddress"), lat: at ? lat : null, lng: at ? lng : null }, carrier: str(d, "carrier") === "ahamove" ? "ahamove" : "own", autoAssign: d.get("auto") === "on" }); return "Đã lưu cách giao hàng."; });
+
+// ----- Kết nối -----
+export const saveAha = async (_: Result, d: FormData) => run(async (u) => { await Ship.saveAha(getDb(), u, { apiKey: secret(d, "key"), mobile: str(d, "mobile"), env: str(d, "env") }); return "Đã lưu. Bấm “Thử kết nối” để kiểm tra."; });
+export const dropAha = async () => run(async (u) => { await Ship.dropAha(getDb(), u); return "Đã bỏ kết nối Ahamove."; });
+export const testAha = async () => run(async (u) => { Accounts.throttle(`aha:${u.id}`, 20, 60); return Ship.testAha(getDb(), u); });
+export const saveAi = async (_: Result, d: FormData) => run(async (u) => { await Noi.saveAi(getDb(), u, { key: secret(d, "key"), model: str(d, "model") }); wakeAi(); return "Đã lưu khóa. Bấm “Thử gọi AI” để kiểm tra."; });
+export const dropAi = async () => run(async (u) => { await Noi.dropAi(getDb(), u); return "Đã bỏ khóa. Web quay về luật và mô hình tự huấn luyện."; });
+export const saveHook = async (_: Result, d: FormData) => run(async (u) => { await Noi.saveHook(getDb(), u, { url: str(d, "url"), phone: d.get("phone") === "on" }); return "Đã lưu địa chỉ nhận tin."; });
+export const testHook = async () => run(async (u) => { Accounts.throttle(`noi:${u.id}`, 20, 60); await Noi.testHook(getDb(), u); return "Đã gửi tin thử. Mở nơi nhận để xem."; });

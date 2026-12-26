@@ -26,7 +26,7 @@ export async function openPhoto(db: Database, user: User | null, id: string): Pr
   const p = await db.system((r) => r.get("photos", id));
   if (!p || PUBLIC.has(p.kind)) return p;
   if (!user) return null;
-  const own = await db.read(user, (r) => r.get(({ log: "farm_logs", complaint: "complaints", apply: "coop_applications", gate: "households" } as const)[p.kind as "log"], p.ref));
+  const own = await db.read(user, (r) => r.get(({ log: "farm_logs", complaint: "complaints", apply: "coop_applications", gate: "households", proof: "shipments" } as const)[p.kind as "log"], p.ref));
   if (!own) return null;
   // Ảnh cổng nhà: chủ nhà luôn xem được; người của chợ chỉ xem được trong lúc đang giao đơn của nhà đó.
   if (p.kind === "gate" && user.role !== "household" && !(await db.read(user, (r) => r.list("preorders", { household_id: p.ref, status: "delivering" }))).length) return null;

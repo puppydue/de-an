@@ -7,10 +7,11 @@ import { matchOrders } from "@/domain/matching";
 import { canMove, ORDER_LABEL } from "@/domain/order-status";
 import { audit, fail, must, nameMaps, newId, notify, requireOwn, requireRole, SYSTEM, type Actor } from "./core";
 import { addRefund, closeIfEmpty, ensureTicket, openIssue, refundUnanswered } from "./issues";
-import { orderFromPlan, orderTotal, releaseOrder } from "./market";
+import { orderDue, orderFromPlan, releaseOrder } from "./market";
+import { closeShipment, makeShipments } from "./delivery";
 import { basketsOf, loadSupply, matchBatchesOf } from "./supply";
 
-async function move(w: Writer, now: Date, actor: Actor, o: Preorder, to: OrderStatus, reason: string, more: Partial<Preorder> = {}) {
+export async function move(w: Writer, now: Date, actor: Actor, o: Preorder, to: OrderStatus, reason: string, more: Partial<Preorder> = {}) {
   if (!canMove(o.status, to)) fail(`Đơn đang ở bước "${ORDER_LABEL[o.status]}", không chuyển sang "${ORDER_LABEL[to]}" được.`);
   await w.update("preorders", o.id, { status: to, ...more });
   await audit(w, now, actor, { entity: "preorder", entity_id: o.id, action: `${ORDER_LABEL[o.status]} → ${ORDER_LABEL[to]}`, reason });
@@ -46,14 +47,14 @@ export async function confirmPaid(db: Database, user: User, orderId: string) {
   return db.write(async (w) => {
     const o = await must(w.get("preorders", orderId), "đơn");
     if (o.status !== "placed") fail(`Đơn đang ở bước "${ORDER_LABEL[o.status]}", không cần xác nhận tiền.`);
-    const missing = orderTotal(await w.list("preorder_items", { preorder_id: o.id })) - o.paid_amount;
+    const missing = orderDue(o, await w.list("preorder_items", { preorder_id: o.id })) - o.paid_amount;
     if (missing > 0) await w.insert("payments", { id: newId("TT"), preorder_id: o.id, amount: missing, method: "manual", bank_ref: null, memo: "Điều phối xác nhận tay", status: "matched", note: null, created_by: user.id, created_at: now.toISOString() });
     await receiveMoney(w, now, user, o, Math.max(0, missing), "Điều phối đã thấy tiền vào tài khoản");
   });
 }
 /** Cộng tiền vào đơn. Đủ thì chuyển sang "Đã trả tiền", dư thì ghi phải hoàn, thiếu thì báo khách. */
 export async function receiveMoney(w: Writer, now: Date, actor: Actor, order: Preorder, amount: number, reason: string) {
-  const paid = order.paid_amount + amount, total = orderTotal(await w.list("preorder_items", { preorder_id: order.id })), link = `/cho/don/${order.id}`;
+  const paid = order.paid_amount + amount, total = orderDue(order, await w.list("preorder_items", { preorder_id: order.id })), link = `/cho/don/${order.id}`;
   await w.update("preorders", order.id, { paid_amount: paid });
   if (order.status !== "placed") {
     // Đơn đã hủy hoặc đã trả đủ rồi mà tiền vẫn vào: trả lại khách.
@@ -134,7 +135,7 @@ export async function lockRound(db: Database, user: User, roundId: string) {
   return db.write((w) => lockAndMatch(w, now, user, roundId));
 }
 /** Hết đơn đang chạy thì đóng đợt. */
-async function finishRound(w: Writer, now: Date, roundId: string) {
+export async function finishRound(w: Writer, now: Date, roundId: string) {
   const busy = (await w.list("preorders", { round_id: roundId })).some((o) => !["delivered", "cancelled"].includes(o.status));
   if (!busy) { await w.update("sale_rounds", roundId, { status: "done" }); await audit(w, now, SYSTEM, { entity: "sale_round", entity_id: roundId, action: "Xong đợt", reason: "Mọi đơn đã giao hoặc hủy" }); }
 }
@@ -212,6 +213,7 @@ export async function deliverRound(w: Writer, now: Date, user: Actor, roundId: s
       await move(w, now, user, o, "delivering", "Rau đã gom về một điểm, bắt đầu giao"); n++;
       await notify(w, now, { household_id: o.household_id, kind: "delivering", ref: o.id, link: `/cho/don/${o.id}`, title: "Rau đang trên đường", body: "Nhận rau xong, bạn quét mã QR trên giỏ để xác nhận và xem nguồn gốc." });
     }
+    await makeShipments(w, now, user);
     await finishRound(w, now, roundId);
     return n;
 }
@@ -223,6 +225,7 @@ export async function receiveOrder(db: Database, user: User, orderId: string) {
     const o = await must(w.get("preorders", orderId), "đơn");
     if (user.role === "household" && o.household_id !== user.household_id) fail("Đây không phải đơn của bạn.");
     await move(w, now, user, o, "delivered", user.role === "household" ? "Khách xác nhận đã nhận" : "Điều phối xác nhận đã giao", { delivered_at: now.toISOString() });
+    await closeShipment(w, now, user, o.id);
     await finishRound(w, now, o.round_id);
   });
 }

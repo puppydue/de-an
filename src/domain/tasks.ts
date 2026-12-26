@@ -78,6 +78,6 @@ export function marketTasks(f: MarketFacts): Task[] {
   if (f.drafts) add("nhap", 2, `${f.drafts} tin mời mua soạn sẵn`, "Đọc lại rồi bấm gửi.", "/dieu-phoi/tiep-thi", "Xem tin");
   if (f.rescueKg > 0) add("cuu", 2, `${soKg(f.rescueKg)} rau tuần này chưa ai đặt`, "Có thể mời đúng nhà hay mua.", "/dieu-phoi/cuu-rau", "Xem rau dư");
   if (!f.rounds.some((r) => r.status === "open")) add("mo", 0, "Chưa có đợt nào đang mở", f.autoRound ? "Máy sẽ tự mở theo lịch đã đặt." : "Khách chưa đặt được rau.", "/dieu-phoi/dot", "Mở đợt");
-  if (f.noBank) add("nh", 1, "Chưa khai tài khoản nhận tiền", "Khách đang thấy mã thử.", "/dieu-phoi/quan-ly/cai-dat", "Khai ngay");
+  if (f.noBank) add("nh", 1, "Chưa khai tài khoản nhận tiền", "Khách đang thấy mã thử.", "/dieu-phoi/quan-ly/ket-noi", "Khai ngay");
   return sort(out);
 }

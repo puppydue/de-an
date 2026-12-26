@@ -23,6 +23,7 @@ export async function closeIfEmpty(w: Writer, now: Date, orderId: string) {
   if (o.status === "cancelled" || o.status === "delivered") return;
   const items = await w.list("preorder_items", { preorder_id: orderId }), pending = await w.list("order_issues", { preorder_id: orderId, status: "pending" });
   if (items.some((i) => i.kg > 0) || pending.length) return;
+  if (isPaid(o) && o.ship_fee > 0) await addRefund(w, orderId, o.ship_fee);
   await w.update("preorders", orderId, { status: "cancelled", cancel_reason: "Không còn rau để giao, đã hoàn tiền hoặc dời sang đợt khác" });
   await audit(w, now, SYSTEM, { entity: "preorder", entity_id: orderId, action: "Hủy đơn rỗng", reason: "Mọi loại rau trong đơn đã được hoàn hoặc dời" });
 }
@@ -147,7 +148,7 @@ async function settle(w: Writer, now: Date, actor: Actor, x: OrderIssue, order: 
     const s = await loadSupply(w), next = s.openRounds.find((r) => r.harvest_on > round.harvest_on && r.lock_at > now.toISOString() && grams(s.pool(r.id, x.crop_id).leftKg) >= grams(x.kg)) ?? fail(`Chưa có đợt sau nào đủ ${soKg(x.kg)} ${crop}. Bạn hãy đổi rau hoặc hoàn tiền.`);
     if (open) await shrink(w, order, item, x.kg, false);
     const id = newId("DON");
-    await w.insert("preorders", { id, round_id: next.id, household_id: order.household_id, weekly_plan_id: order.weekly_plan_id, status: isPaid(order) ? "paid" : "placed", dish_ids: order.dish_ids, suggested_dish_ids: order.suggested_dish_ids, receipt_token: newToken(), paid_at: order.paid_at, delivered_at: null, cancel_reason: null, refund_due: 0, refunded: 0, created_at: now.toISOString(), paid_amount: isPaid(order) ? Math.round(x.kg * item.price_per_kg) : 0, ship_name: order.ship_name, ship_phone: order.ship_phone, ship_address: order.ship_address, ship_note: order.ship_note });
+    await w.insert("preorders", { id, round_id: next.id, household_id: order.household_id, weekly_plan_id: order.weekly_plan_id, status: isPaid(order) ? "paid" : "placed", dish_ids: order.dish_ids, suggested_dish_ids: order.suggested_dish_ids, receipt_token: newToken(), paid_at: order.paid_at, delivered_at: null, cancel_reason: null, refund_due: 0, refunded: 0, created_at: now.toISOString(), paid_amount: isPaid(order) ? Math.round(x.kg * item.price_per_kg) : 0, ship_name: order.ship_name, ship_phone: order.ship_phone, ship_address: order.ship_address, ship_note: order.ship_note, ship_fee: 0, ship_way: order.ship_way, ship_slot: order.ship_slot, ship_district: order.ship_district, ship_lat: order.ship_lat, ship_lng: order.ship_lng });
     await w.insert("preorder_items", { id: newId("DR"), preorder_id: id, crop_id: x.crop_id, ordered_kg: 0, kg: x.kg, price_per_kg: item.price_per_kg, substituted_for: null });
     await done("moved");
     await audit(w, now, actor, { entity: "preorder", entity_id: order.id, action: "Dời sang đợt sau", reason: `Dời ${soKg(x.kg)} ${crop} sang ${next.name}, đơn mới ${id}`, kg_before: x.kg, kg_after: 0 });

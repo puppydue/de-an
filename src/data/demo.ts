@@ -7,7 +7,7 @@ import { SERVER_ONLY, TABLE_NAMES, type TableName, type Tables, type User } from
 
 export type State = { [T in TableName]: Tables[T][] };
 interface Saved { version: number; clockOffsetDays: number; tables: State }
-const VERSION = 4;
+const VERSION = 5;
 
 /** Bản demo: giữ dữ liệu trong bộ nhớ, chép ra tệp để tắt máy mở lại vẫn còn. */
 export class DemoDatabase implements Database {
@@ -15,8 +15,8 @@ export class DemoDatabase implements Database {
   private saved: Saved;
   private queue: Promise<unknown> = Promise.resolve();
 
-  constructor(private file: string | null, private clock: () => Date = () => new Date()) {
-    this.saved = this.load() ?? { version: VERSION, clockOffsetDays: 0, tables: buildSeed(this.clock()) };
+  constructor(private file: string | null, private clock: () => Date = () => new Date(), private them: (s: State, now: Date) => State = (s) => s) {
+    this.saved = this.load() ?? { version: VERSION, clockOffsetDays: 0, tables: this.them(buildSeed(this.clock()), this.clock()) };
   }
   private load(): Saved | null {
     if (!this.file || !fs.existsSync(this.file)) return null;
@@ -57,7 +57,7 @@ export class DemoDatabase implements Database {
   }
   /** Chỉ dùng khi xem thử: tua ngày, đặt lại dữ liệu mẫu. */
   async shiftClock(days: number) { this.saved.clockOffsetDays += days; this.persist(); }
-  async reset() { this.saved = { version: VERSION, clockOffsetDays: 0, tables: buildSeed(this.clock()) }; this.persist(); }
+  async reset() { this.saved = { version: VERSION, clockOffsetDays: 0, tables: this.them(buildSeed(this.clock()), this.clock()) }; this.persist(); }
   get offsetDays() { return this.saved.clockOffsetDays; }
 }
 

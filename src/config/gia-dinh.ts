@@ -87,6 +87,11 @@ export const GIA_DINH = {
   /** Lấy nhiệt độ cũ tối đa bấy nhiêu năm. */
   weatherYears: 10,
 
+  // ----- Giao hàng: phí, khung giờ và chỗ xuất phát của bản xem thử -----
+  ship: { fees: { "Hải Châu": 15000, "Thanh Khê": 15000, "Sơn Trà": 18000, "Ngũ Hành Sơn": 20000, "Liên Chiểu": 20000, "Cẩm Lệ": 15000, "Hòa Vang": 25000 } as Record<string, number>, freeFrom: 200000, slots: ["8 giờ tới 11 giờ", "15 giờ tới 18 giờ"], hub: { name: "Điểm gom Cẩm Lệ (giả định)", address: "Đường Mẫu, Cẩm Lệ", lat: 16.0136, lng: 108.2045 } },
+  /** Tâm gần đúng của từng quận, dùng khi khách chưa ghim nhà. Chỉ để ước chừng trên bản đồ. */
+  districtAt: { "Hải Châu": [16.0471, 108.2188], "Thanh Khê": [16.0641, 108.1869], "Sơn Trà": [16.0866, 108.2412], "Ngũ Hành Sơn": [16.0203, 108.2486], "Liên Chiểu": [16.0719, 108.1502], "Cẩm Lệ": [16.0153, 108.1996], "Hòa Vang": [15.9906, 108.1286] } as Record<string, readonly [number, number]>,
+
   // ----- Mục tiêu trong "Chốt đề tài", mục 13. Chỉnh sau khảo sát tháng 1. -----
   targets: { onTime: 0.8, forecast: 0.7, suggested: 0.3, reorder: 0.4 },
 } as const;

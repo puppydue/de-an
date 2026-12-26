@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { generateVAPIDKeys, sendNotification } from "web-push";
 import type { Database, Reader } from "@/data/db";
 import type { Notice, User } from "@/data/types";
+import { hookOut } from "./connections";
 import { fail } from "./core";
 import { getSecrets, saveSecrets } from "./settings";
 
@@ -41,6 +42,7 @@ export async function pushPending(db: Database, send?: Send): Promise<{ notices:
   const x = await db.system(async (r) => ({ list: await r.list("notices", { pushed_at: null, status: "sent" }, 300), subs: await r.list("push_subscriptions"), users: await r.list("users", { active: true }) }));
   if (!x.list.length) return { notices: 0, sent: 0 };
   await db.write(async (w) => { for (const n of x.list) await w.update("notices", n.id, { pushed_at: now.toISOString() }); });
+  await hookOut(db, x.list.filter((n) => n.created_at > old));
   if (!x.subs.length) return { notices: x.list.length, sent: 0 };
   if (!send) {
     const keys = await pushKeys(db), site = process.env.DIA_CHI_WEB ?? "";

@@ -4,6 +4,8 @@ Tôi đã chọn cách đơn giản nhất để làm tiếp. Đồng ý thì đ
 
 ## Cần hỏi HTX (số đang giả định)
 
+Có sẵn hai phiếu in ra dùng: `docs/phieu/Phieu_hoi_hop_tac_xa.docx` và `docs/phieu/Phieu_dung_thu.docx`. Phiếu đã điền thì cất trong `docs/phieu/da-dien/`, thư mục này không lên GitHub.
+
 Sửa ngay trên web: **Quản lý → Loại rau và giá** và **Quản lý → Hợp tác xã**. Tệp `src/config/gia-dinh.ts` chỉ là số ban đầu.
 
 1. Số ngày từ gieo tới hái, năng suất kg/m², tháng trồng, giá của từng loại rau.

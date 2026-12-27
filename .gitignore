@@ -10,3 +10,6 @@ coverage/
 .vercel/
 # Câu nói thật của nông dân: không đưa lên GitHub
 du-lieu-hoc/
+
+# Phiếu đã điền có tên, số điện thoại người thật: chỉ để trên máy
+docs/phieu/da-dien/

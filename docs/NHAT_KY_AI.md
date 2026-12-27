@@ -56,3 +56,4 @@ Cột cuối để trống cho sinh viên tự điền sau khi tự kiểm tra.
 | 26/12/2026 | Gọn mục lục bốn vai, cập nhật tài liệu | |
 | 27/12/2026 | Làm lại phần dưới của trang chủ và chân trang | |
 | 27/12/2026 | Làm lại giao diện điện thoại, iPad: thanh nổi, tấm trượt, vuốt ngang, sửa chỗ lệch | |
+| 27/12/2026 | Soạn phiếu hỏi hợp tác xã và phiếu dùng thử | |

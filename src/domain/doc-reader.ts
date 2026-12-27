@@ -1,6 +1,6 @@
 /** Từ chữ đọc được trong ảnh (giấy đăng ký, chứng nhận, nhãn thuốc, gói hạt) lấy ra các ô để điền NHÁP. Người dùng luôn xem lại rồi mới gửi. */
 export interface ApplicationDraft { name: string | null; area: string | null; contact: string | null; phone: string | null; certificate: string | null; farmers: number | null; crops: string[] }
-export interface LabelDraft { pesticide: string | null; quarantineDays: number | null }
+export interface LabelDraft { pesticide: string | null; quarantineDays: number | null; /** Khớp một tên trong danh mục của Bộ. */ trongDanhMuc?: boolean }
 export interface SeedDraft { cropId: string | null; variety: string | null }
 type Named = { id: string; name: string; aliases: string[] };
 

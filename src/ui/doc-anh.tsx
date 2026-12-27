@@ -28,7 +28,7 @@ export function ThaAnh({ name, title, hint, Icon, hinh, read, onRead, className 
     if (r.nham) { setState("loi"); setText(`Ảnh này giống ${r.nham} hơn. Bạn xem lại có chụp nhầm không.`); if (r.kind !== "application") return; }
     const n = onRead(r); if (r.nham) return;
     setState(n ? "" : "loi");
-    setText(n ? `Máy đã điền ${n} ô. Bạn xem lại cho đúng.` : "Ảnh chưa rõ chữ. Chụp thẳng, đủ sáng, hoặc gõ tay giúp nhé.");
+    setText(n ? `Máy đã điền ${n} ô. ${r.kind !== "label" ? "" : r.draft.trongDanhMuc ? "Tên thuốc khớp danh mục của Bộ. " : "Tên này chưa thấy trong danh mục của Bộ, bạn so kỹ với bao bì. "}Bạn xem lại cho đúng.` : "Ảnh chưa rõ chữ. Chụp thẳng, đủ sáng, hoặc gõ tay giúp nhé.");
   };
   return (
     <div className={className}><label className="tha-anh h-full" data-keo={over ? 1 : 0} data-co={src ? 1 : 0} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); void take(e.dataTransfer.files[0]); }}>

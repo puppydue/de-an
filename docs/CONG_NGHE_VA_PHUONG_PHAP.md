@@ -359,19 +359,20 @@ Nguyên tắc: **luật lọc trước, AI viết nháp, luật kiểm lại, ng
 
 **Chia việc:** mô hình chỉ đoán **loại việc**. Tên rau, số luống, số kg, ngày cách ly vẫn do luật lấy từ câu.
 
-**Ghép với luật:** mô hình chắc từ 50% trở lên thì theo mô hình, không thì theo luật và nhắc người xem kỹ. Hai trường hợp luật luôn thắng: việc chưa làm ("chưa tưới"), và phun thuốc (bỏ sót thì sai ngày cách ly).
+**Ghép với luật:** luật đoán gì cũng được đưa vào làm một dấu hiệu cho mô hình học. Sau đó theo mô hình, trừ hai trường hợp: việc **chưa làm** ("chưa tưới") thì luật luôn thắng; luật thấy **phun thuốc** thì mô hình phải chắc từ 80% mới được đổi ("phun mưa" là tưới), và luôn nhắc người xem kỹ. Bỏ sót lần phun là sai ngày cách ly.
 
-**Dữ liệu dạy:** 1.932 câu sinh từ các khung câu ở `scripts/cau-day.ts`. Đây là câu **giả định**, tự soạn.
+**Dữ liệu dạy:** 11.294 câu sinh từ khung câu ở `scripts/cau-day.ts`: nhiều động từ, tiếng miền Trung, câu có kèm lý do, câu mất dấu, chữ micro hay nghe nhầm. Tất cả là câu **giả định**, tự soạn. **Chưa có câu nông dân thật nào.** Dạy ba lần với ba cách xáo khác nhau rồi lấy trung bình cho ổn định.
 
-| Bộ câu | Số câu | Chỉ luật | Chỉ mô hình | Ghép |
+| Bộ câu | Số câu | Chỉ luật | Mô hình trước 27/12 | Bây giờ |
 | --- | --- | --- | --- | --- |
-| Thử chéo: chấm trên khung câu chưa từng học | 1.932 | 54,4% | 84,3% | **84,6%** |
-| Bộ câu chấm riêng | 95 | 36,8% | 98,9% | 94,7% |
-| Bộ câu chấm riêng, gõ không dấu | 95 | 22,1% | 89,5% | 83,2% |
+| Thử chéo: động từ chưa từng học | 11.294 | 48,9% | 84,6% (trên 1.932 câu cũ) | **93,0%** |
+| Bộ 1 | 95 | 36,8% | 94,7% | **96,8%** |
+| Bộ 1, gõ không dấu | 95 | 22,1% | 83,2% | **96,8%** |
+| Bộ 2, 3, 4: đã dùng để tìm chỗ yếu | 172 | 55,2% | 81% | **95,3%** |
+| **Bộ 5: soạn sau cùng, không dùng để chỉnh** | 40 | 70,0% | 82,5% (33 câu) | **87,5%** (35 câu) |
 
-**Đọc bảng này thế nào?** Khi báo cáo nên dùng dòng **thử chéo**. Bộ câu chấm riêng cho điểm quá đẹp, vì cùng một người soạn cả câu dạy lẫn câu chấm. Cả ba dòng đều là câu tự soạn, chưa nói được máy đúng bao nhiêu với nông dân thật.
+**Khi báo cáo nên dùng dòng bộ 5.** Bộ này nhỏ, một câu đã là 2,5%, nên hiểu là "khoảng 9 trên 10". Bộ 2, 3, 4 cho điểm đẹp hơn vì đã xem câu sai rồi dạy thêm. Mọi câu đều do cùng một người soạn, chưa nói được máy đúng bao nhiêu với nông dân thật.
 
-**Ba phần thêm ngày 26/12/2026:**
 
 | Phần | Cách làm | Ví dụ |
 | --- | --- | --- |
@@ -379,7 +380,14 @@ Nguyên tắc: **luật lọc trước, AI viết nháp, luật kiểm lại, ng
 | Tách một câu nhiều việc | Cắt ở "rồi", "xong", dấu phẩy. Mô hình phải thấy mỗi khúc là một việc riêng mới tách | "Hái 20 ký rồi tưới" thành hai việc |
 | Nhận tên thuốc | Mô hình xét từng chữ và các chữ hai bên | "xịt vicid cho cải" lấy được "vicid" |
 
-Tên thuốc: 474 câu có tên và phần lớn cách nói chưa từng học, luật đúng 20%, mô hình đúng **74%**. Câu đều tự soạn. Tệp: `src/domain/nghe.ts`, dạy bằng `npm run day-tu`.
+**Tên thuốc** được tìm theo hai bước:
+
+1. **Tra danh mục của Bộ.** 5.483 tên thương phẩm kèm hoạt chất, lấy từ Phụ lục I [Thông tư 75/2025/TT-BNNMT](https://www.ppd.gov.vn/FileUpload/Documents/Thuoc%20BVTV/25.12.30_PL%201%20-%20Danh%20m%E1%BB%A5c%20%C4%91%C6%B0%E1%BB%A3c%20ph%C3%A9p%20s%E1%BB%AD%20d%E1%BB%A5ng.pdf) và phần thêm của [Thông tư 28/2026/TT-BNNMT](https://www.ppd.gov.vn/FileUpload/Documents/Thuoc%20BVTV/26.07.03_PL%20TT28__01072026152914_signed.pdf). Đây là **dữ liệu thật**. Máy so theo âm đọc kiểu Việt, nên "ra đi ần" ra Radiant, "ri đô min gôn" ra Ridomil Gold.
+2. **Không có trong danh mục** ("nước gừng tỏi") thì mô hình tìm cụm từ nào là tên thuốc.
+
+Bộ 34 câu có tên thuốc: trước đúng 13, bây giờ đúng **33**. Bộ này đã dùng để tìm chỗ yếu nên điểm cao hơn thực tế. Riêng bước 2, trên 474 câu có tên chưa từng học: luật đúng 21,3%, mô hình đúng 69,6%.
+
+Danh mục chỉ để **sửa tên cho đúng**. Máy không khuyên dùng thuốc nào, không nói thuốc đó dùng được cho rau nào, và không suy ra số ngày cách ly. Danh mục có vài tên bị thiếu do bảng gốc khó tách. Tệp: `src/domain/danh-muc.ts`, `src/domain/nghe.ts`, dạy bằng `npm run day-tu`.
 
 Phần đổi **tiếng nói thành chữ** là của trình duyệt (Chrome, Safari). Chợ không dạy được phần đó.
 
@@ -404,24 +412,26 @@ Phần đổi **tiếng nói thành chữ** là của trình duyệt (Chrome, Sa
 
 **Chấm:** trên ảnh vẽ riêng, dùng **phông chữ chưa từng học**.
 
-Học 690 ảnh (9.305 dòng chữ). Chấm 200 ảnh, vẽ **sau khi** đã sửa xong mô hình, để không vô tình chỉnh theo đáp án.
+Học 1.030 ảnh (13.905 dòng chữ), trong đó 340 ảnh mới dùng **tên thuốc và hoạt chất thật** trong danh mục của Bộ. Chấm trên 130 ảnh mới, cũng có tên thuốc thật.
 
-| Ô | Số ảnh | Cách cũ | Bây giờ |
-| --- | --- | --- | --- |
-| Tên hợp tác xã | 80 | 71% | **96%** |
-| Địa chỉ | 80 | 74% | **91%** |
-| Người đại diện | 40 | 22% | **95%** |
-| Số điện thoại | 33 | 88% | **88%** |
-| Hạn chứng nhận | 40 | 50% | **85%** |
-| Tên thuốc | 60 | 62% | **78%** |
-| Số ngày cách ly | 60 | 68% | **93%** |
-| Loại rau trên gói hạt | 24 | 75% | **75%** |
+| Ô | Số ảnh | Chỉ dùng luật | Trước 27/12 | Bây giờ |
+| --- | --- | --- | --- | --- |
+| Tên hợp tác xã | 26 | 85% | 96% | **96%** |
+| Địa chỉ | 26 | 85% | 100% | **100%** |
+| Người đại diện | 13 | 31% | 100% | **100%** |
+| Số điện thoại | 9 | 89% | 100% | **100%** |
+| Hạn chứng nhận | 13 | 62% | 85% | **100%** |
+| Tên thuốc | 65 | 65% | 86% | **91%** |
+| Số ngày cách ly | 65 | 60% | 97% | **97%** |
+| Loại rau trên gói hạt | 18 | 67% | 61% | **94%** |
 
-Đoán đúng loại giấy 200/200. "Cách cũ" là đọc ảnh nhỏ rồi tìm chữ bằng luật.
+Đoán đúng loại giấy 130/130. Có ô chỉ vài chục ảnh nên con số còn dao động. Đã xem ảnh sai của bộ này để sửa, nên điểm ngoài đời sẽ thấp hơn.
+
+**Đối chiếu danh mục khi đọc nhãn:** đọc sai một hai chữ ("C0NFID0R") thì sửa lại theo danh mục. Tên chỉ gần giống thì phải khớp thêm dạng thuốc hoặc hoạt chất trên cùng nhãn. Không đủ bằng chứng thì giữ nguyên chữ đọc được và nhắc người so với bao bì. Nhãn phân bón lá thì không đổi thành tên thuốc.
 
 **Số ngày cách ly là ô nguy hiểm nhất.** Máy chỉ lấy khi thấy chữ "cách ly" (hoặc "trước khi thu hoạch") cạnh con số và chữ "ngày". Nhiều số thì lấy số lớn. Không thấy thì để trống. Người luôn phải so lại với nhãn.
 
-**Thử với nhãn thật:** 22 ảnh chai, gói thuốc trên trang web một công ty. Ảnh rất nhỏ, chai chỉ rộng hơn 100 điểm ảnh. Cách cũ lấy đúng tên 1 ảnh, bây giờ **6 ảnh**. Con số này thấp và nên nói thẳng trong báo cáo: máy đọc tốt giấy phẳng chữ rõ, còn yếu với nhãn chữ kiểu trên nền màu. Chụp gần, thẳng, đủ sáng thì sẽ khá hơn. Có khóa AI thì phần này AI lo tốt hơn nhiều, nhưng chưa thử.
+**Thử với nhãn thật:** 22 ảnh chai, gói thuốc trên trang web một công ty. Ảnh rất nhỏ, chai chỉ rộng hơn 100 điểm ảnh. Cách cũ lấy đúng tên 1 ảnh, bây giờ **6 ảnh**. Thêm danh mục của Bộ **không** làm tăng con số này, vì chữ đọc ra đã hỏng từ đầu; chỉ chắc là máy không sửa nhầm sang thuốc khác. Con số này thấp và nên nói thẳng trong báo cáo: máy đọc tốt giấy phẳng chữ rõ, còn yếu với nhãn chữ kiểu trên nền màu. Chụp gần, thẳng, đủ sáng thì sẽ khá hơn. Có khóa AI thì phần này AI lo tốt hơn nhiều, nhưng chưa thử.
 
 **Giới hạn:** ảnh dạy và ảnh chấm cùng một cách vẽ nên điểm cao hơn ngoài đời. Chai cong, giấy nhàu, chữ viết tay chưa thử.
 

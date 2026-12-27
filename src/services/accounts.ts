@@ -12,7 +12,10 @@ const DAY = 86400000, SESSION_DAYS = 30, MAX_FAILED = 5, LOCK_MINUTES = 15;
 export const ROLE_LABEL: Record<Role, string> = { farmer: "Nông hộ", manager: "Quản lý HTX", household: "Gia đình", coordinator: "Điều phối" };
 
 // ----- Mật khẩu và vé -----
-const derive = (password: string, salt: Buffer) => new Promise<Buffer>((ok, no) => scrypt(password.normalize("NFC"), salt, 32, { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (e, k) => (e ? no(e) : ok(k))));
+/** Băm mật khẩu cố ý nặng để chống dò. Làm từng cái một, để nhiều người cùng đăng nhập không làm đứng máy của người đang xem. */
+let luotBam: Promise<unknown> = Promise.resolve();
+const derive = (password: string, salt: Buffer) => { const p = luotBam.then(() => bam(password, salt)); luotBam = p.catch(() => undefined); return p; };
+const bam = (password: string, salt: Buffer) => new Promise<Buffer>((ok, no) => scrypt(password.normalize("NFC"), salt, 32, { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (e, k) => (e ? no(e) : ok(k))));
 export async function hashPassword(password: string) { const salt = randomBytes(16); return `s1$${salt.toString("base64url")}$${(await derive(password, salt)).toString("base64url")}`; }
 async function verify(password: string, stored: string) { const [, salt, hash] = stored.split("$"); return timingSafeEqual(await derive(password, Buffer.from(salt, "base64url")), Buffer.from(hash, "base64url")); }
 const DUMMY = `s1$${Buffer.alloc(16).toString("base64url")}$${Buffer.alloc(32).toString("base64url")}`;

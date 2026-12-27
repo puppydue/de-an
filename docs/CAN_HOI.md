@@ -105,6 +105,8 @@ Bạn yêu cầu web chạy như thật, nên tôi thêm các phần dưới đ�
 - **Xin phép:** ô đồng ý trong web mặc định không tích. Khi ghi tay, bạn cũng nên hỏi xin phép.
 - **"Phun phân bón lá"** đang được ghi là phun thuốc cho chắc, vì liên quan ngày cách ly. HTX có muốn tính là bón phân không?
 
+- **Danh mục thuốc của Bộ** đang lấy theo Thông tư 75/2025 và 28/2026. Có tin Bộ đang soạn thông tư mới (dự thảo tháng 10/2026). Khi có bản mới thì nhờ cập nhật tệp `src/config/danh-muc-thuoc.json`.
+
 ## Máy học ngày hái
 
 - **Sổ gieo hái thật:** xin HTX ít nhất 12 lứa cho mỗi loại rau, tốt nhất 40 lứa trải đủ mùa nóng và mùa lạnh. Chỉ cần loại rau, ngày gieo, ngày hái.

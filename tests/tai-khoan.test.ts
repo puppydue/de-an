@@ -99,8 +99,12 @@ describe("lần đầu chạy", () => {
       let db = new EmbeddedDatabase(at); const { token } = await (async () => { const { getSecrets } = await import("@/services/settings"); return Acc.setup(db, { code: (await getSecrets(db)).setupCode, name: "A", phone: "0905123123", password: GOOD, sample: false, device: "" }); })();
       await db.end(); expect(fs.existsSync(`${at}.dang-mo`)).toBe(false); db = new EmbeddedDatabase(at); expect((await Acc.readSession(db, token))!.user.role).toBe("coordinator"); await db.end();
       fs.writeFileSync(`${at}.dang-mo`, String(process.ppid)); await expect(new EmbeddedDatabase(at).system(async () => 1)).rejects.toThrow("chương trình khác"); fs.writeFileSync(`${at}.dang-mo`, "999999999"); db = new EmbeddedDatabase(at); await db.system(async () => 1); await db.end();
+      // Docker: máy khác, số hiệu trùng. Đang chạy (tệp còn được chạm) thì không cho mở; tắt ngang đã lâu thì mở được.
+      const khoa = `${at}.dang-mo`; fs.writeFileSync(khoa, `${process.pid} hop-khac`); const cham = setInterval(() => fs.utimesSync(khoa, new Date(), new Date()), 2000);
+      try { await expect(new EmbeddedDatabase(at).system(async () => 1)).rejects.toThrow("chương trình khác"); } finally { clearInterval(cham); }
+      const cu = new Date(Date.now() - 60000); fs.utimesSync(khoa, cu, cu); db = new EmbeddedDatabase(at); await db.system(async () => 1); await db.end(); expect(fs.existsSync(khoa)).toBe(false);
     } finally { fs.rmSync(dir, { recursive: true }); }
-  });
+  }, 40000);
   it("đọc nhiệt độ từ Open-Meteo, bỏ ngày thiếu số", async () => {
     const db = new EmbeddedDatabase(null); db.now = async () => START; let url = "";
     try {

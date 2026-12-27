@@ -83,8 +83,8 @@ export function docTo(m: HaiMo, ds: DongChu[]): DocMay {
   });
   return { loai: LOAI_GIAY[b], chac: pt[b], o: out };
 }
-/** Ngày xa nhất trên giấy chứng nhận là ngày hết hạn. */
-const ngayXa = (ds: DongChu[]) => { const d = ds.flatMap((x) => [...x.t.matchAll(/(\d{1,2})[/.\-](\d{1,2})[/.\-](20\d{2})/g)].filter((m) => +m[1] <= 31 && +m[2] <= 12).map((m) => `${m[3]}${m[2].padStart(2, "0")}${m[1].padStart(2, "0")}`)); if (d.length < 2) return null; const x = d.sort().at(-1)!; return `${x.slice(6)}/${x.slice(4, 6)}/${x.slice(0, 4)}`; };
+/** Ngày đứng sau "hiệu lực đến" là ngày hết hạn. Không thấy chữ đó thì lấy ngày xa nhất. */
+const ngayXa = (ds: DongChu[]) => { const s = ds.map((x) => boDau(x.t)).join(" \n "), k = /(?:hieu luc|gia tri|co han|thoi han|han)[^\n]{0,60}?d[ea]n\D{0,14}(\d{1,2})[/.\-](\d{1,2})[/.\-](20\d{2})|(?:het han|ngay het)\D{0,16}(\d{1,2})[/.\-](\d{1,2})[/.\-](20\d{2})/.exec(s), v = k?.slice(1).filter(Boolean); if (v && +v[0] <= 31 && +v[1] <= 12) return `${v[0].padStart(2, "0")}/${v[1].padStart(2, "0")}/${v[2]}`; const d = ds.flatMap((x) => [...x.t.matchAll(/(\d{1,2})[/.\-](\d{1,2})[/.\-](20\d{2})/g)].filter((m) => +m[1] <= 31 && +m[2] <= 12).map((m) => `${m[3]}${m[2].padStart(2, "0")}${m[1].padStart(2, "0")}`)); if (d.length < 2) return null; const x = d.sort().at(-1)!; return `${x.slice(6)}/${x.slice(4, 6)}/${x.slice(0, 4)}`; };
 const chuCua = (ds: DongChu[]) => ds.map((d) => d.t).join("\n");
 type Named = { id: string; name: string; aliases: string[] };
 export function giayHtx(m: HaiMo, ds: DongChu[], crops: Named[]): ApplicationDraft {
@@ -99,4 +99,9 @@ export function nhanThuoc(m: HaiMo, ds: DongChu[]): NhanThuoc {
   const so = [luat.quarantineDays, ...ds.flatMap((d, i) => [soCachLy(d.t), i && /^\D{0,14}\d/.test(d.t) && THIEU_SO.test(boDau(ds[i - 1].t)) ? soCachLy(`${ds[i - 1].t} ${d.t}`) : null])].filter((n): n is number => n !== null);
   return { pesticide: ten ? (active && !boDau(ten).includes(boDau(active).split(" ")[0]) ? `${ten} (${active})` : ten) : active, quarantineDays: so.length ? Math.max(...so) : null, active };
 }
-export function goiHat(m: HaiMo, ds: DongChu[], crops: Named[]): SeedDraft { const luat = readSeed(chuCua(ds), crops), { o: x } = docTo(m, ds), c = x.rau ? cropsIn(x.rau.v, crops) : []; return { cropId: c.length === 1 ? c[0].id : luat.cropId, variety: luat.variety ?? (x.giong ? x.giong.v.replace(/^.*:\s*/, "").slice(0, 60) : null) }; }
+/** Tên rau in to trên gói hạt hay bị đọc mất dấu, rời chữ: "RAU MUÔNG", "Rau cải n gọt". So không dấu, không cách; đọc sai một chữ vẫn nhận. Ra hai loại rau thì bỏ. */
+function rauMatDau(ds: DongChu[], crops: Named[]): string | null {
+  const co = new Set<string>(); for (const d of ds.slice(0, 8)) { const q = boDau(d.t).replace(/[^a-z]/g, ""); if (q.length > 18 || q.length < 5) continue; for (const c of crops) for (const a of [c.name, `rau ${c.name}`, ...c.aliases]) { const x = boDau(a).replace(/[^a-z]/g, ""); if (x.length >= 5 && (q === x || (x.length >= 6 && khac(q, x) <= 1))) co.add(c.id); } }
+  return co.size === 1 ? [...co][0] : null;
+}
+export function goiHat(m: HaiMo, ds: DongChu[], crops: Named[]): SeedDraft { const luat = readSeed(chuCua(ds), crops), { o: x } = docTo(m, ds), c = x.rau ? cropsIn(x.rau.v, crops) : []; return { cropId: c.length === 1 ? c[0].id : luat.cropId ?? rauMatDau(ds, crops), variety: luat.variety ?? (x.giong ? x.giong.v.replace(/^.*:\s*/, "").slice(0, 60) : null) }; }

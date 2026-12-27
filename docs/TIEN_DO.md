@@ -89,7 +89,7 @@ Cập nhật: 26/12/2026. Phiên sau đọc file này trước.
 - Ahamove thật, và tài xế thật ở Đà Nẵng.
 - Vị trí xe khi người giao đi ngoài đường: mất sóng, tắt màn hình thì điện thoại có thể ngừng gửi.
 - Kịch bản trình duyệt cho tin mời mua chỉ chạy từ 8 tới 21 giờ, lần này chạy ngoài giờ nên **bỏ qua**.
-- Tệp `.bat` trên máy Windows thật; đóng gói Docker; Vercel, Supabase, máy chủ thuê.
+- Tệp `.bat` trên máy Windows thật; Docker với tên miền thật (đã chạy thử trên máy, xem `docs/DUA_LEN_MANG.md`); Vercel, Supabase, máy chủ thuê.
 - Chuyển khoản thật, SePay thật (mới gửi tin giả lập đúng khuôn).
 - Đọc chữ từ ảnh chụp thật bằng điện thoại (giấy nhăn, bóng đèn, chữ mờ).
 - Mô hình "Nói để ghi" với câu nông dân nói thật, và với giọng nói thật qua micro.
@@ -101,7 +101,7 @@ Cập nhật: 26/12/2026. Phiên sau đọc file này trước.
 - Ảnh riêng cho nhiều món: chưa có, đang dùng ảnh loại rau và có ghi rõ. Tải ảnh lên ở Quản lý → Kho món.
 - Vườn 3D trên điện thoại thật: có mượt không, có nóng máy không.
 - Điện thoại thật: thông báo đẩy, cài lên màn hình chính, micro, quét mã bằng máy ảnh.
-- Nhiều người dùng cùng lúc trong thời gian dài.
+- Nhiều người dùng cùng lúc: đã thử 40 người ảo trong 60 phút (`docs/THU_TAI.md`). Chưa thử nhiều ngày liền và người thật.
 - Người dùng thật: chưa có nông dân hay gia đình nào thử.
 
 ## Làm tiếp

@@ -2,7 +2,8 @@ import { z } from "zod";
 import { thuNgay } from "@/domain/dates";
 import { acceptAiPicks, howMany, suggestByRule, type DishInfo, type Eater, type Suggestion } from "@/domain/dishes";
 import { inviteByRule, messageProblem, type InviteFacts, type Message } from "@/domain/invite";
-import { docTo, giayHtx, goiHat, nhanThuoc, TEN_LOAI, type DongChu, type LoaiGiay } from "@/domain/doc-may";
+import { docTo, giayHtx, goiHat, TEN_LOAI, type DongChu, type LoaiGiay } from "@/domain/doc-may";
+import { nhanDoiChieu, timThuoc } from "@/domain/danh-muc";
 import { suaNghe } from "@/domain/nghe";
 import { moHinhAnh } from "./may-doc";
 import { cropsIn, findPhone, type ApplicationDraft, type LabelDraft, type SeedDraft } from "@/domain/doc-reader";
@@ -10,7 +11,7 @@ import { numbersKnown } from "@/domain/bulletin";
 import type { NamedCrop } from "@/domain/old-book";
 import { parseVoice, sanitizeDraft, type DraftKind, type VoiceDraft } from "@/domain/voice";
 import { anthropicProvider } from "./anthropic";
-import { decideKind, nheThuoc } from "./may-hoc";
+import { decideKind, nheThuoc, thuocCoTen } from "./may-hoc";
 import type { AiProvider } from "./provider";
 
 /** Khóa điền trên web, nhớ chung cho cả máy chủ. Khóa trong .env.local thì được ưu tiên. */
@@ -52,6 +53,8 @@ export async function likedDishes(ai: AiProvider | null, o: { text: string; tags
 
 /** Mô hình tìm đúng chỗ nhưng hay hụt chữ đầu ("tỏi ớt" thay vì "chế phẩm tỏi ớt"). Luật lấy dài hơn một, hai chữ mà không lẫn con số thì theo luật. */
 const chonTen = (may: string | null, luat: string | null) => (may && luat && luat.includes(may.toLowerCase()) && luat.split(" ").length - may.split(" ").length <= 2 && !/^(?:\d|một|hai|mấy|vài)/.test(luat) ? luat : may && luat && may.toLowerCase().endsWith(luat) ? luat : may ?? luat);
+/** "Phun thuốc luống 2": không nói tên thì để trống, đừng lấy chỗ phun làm tên thuốc. */
+const bo = (t: string | null) => (t && !/^(?:luống|cho|ở|cách|đợt|rau|cải|vườn)(?!\p{L})/iu.test(t) ? t : null);
 const Draft = z.object({
   kind: z.enum(["sow", "water", "fertilize", "spray", "harvest", "note"]), crop_id: z.string().nullable(), plot_number: z.number().nullable(), area_m2: z.number().nullable(), kg: z.number().nullable(),
   pesticide: z.string().nullable(), quarantine_days: z.number().nullable(), on: z.string(), note: z.string().nullable(),
@@ -61,7 +64,7 @@ export type VoiceBy = "ai" | "may-hoc" | "luat" | "nguoi";
 export async function draftFromVoice(ai: AiProvider | null, text: string, today: string, crops: NamedCrop[], as?: DraftKind): Promise<{ draft: VoiceDraft; by: VoiceBy; /** Máy chưa chắc loại việc. */ unsure?: boolean; why?: string[] }> {
   const input = suaNghe(text.slice(0, 500)), ids = crops.map((c) => c.id);
   /** Luật lấy số, rau, ngày; tên thuốc thì hỏi mô hình trước. */
-  const nhap = (kind: DraftKind) => { const d = parseVoice(input, today, crops, kind); return sanitizeDraft(kind === "spray" ? { ...d, pesticide: chonTen(nheThuoc(input), d.pesticide) } : d, ids, today); };
+  const nhap = (kind: DraftKind) => { const d = parseVoice(input, today, crops, kind); return sanitizeDraft(kind === "spray" ? { ...d, pesticide: thuocCoTen(input)?.ten ?? bo(chonTen(nheThuoc(input), d.pesticide)) } : d, ids, today); };
   if (as) return { draft: nhap(as), by: "nguoi" };
   if (ai) try {
     const raw = await ai.json({
@@ -111,13 +114,13 @@ export async function readImage(ai: AiProvider | null, kind: ReadKind, image: Im
       const cert = cut(r.certificate, 80);
       return { by: "ai", kind, draft: { name: cut(r.name, 80), area: cut(r.area, 200), contact: cut(r.contact, 80), phone: r.phone ? findPhone(r.phone) : null, certificate: cert && /^\d{1,2}\/\d{1,2}\/20\d{2}$/.test(r.expires_on ?? "") ? `${cert}, hạn tới ${r.expires_on}` : cert, farmers: r.farmers && Number.isInteger(r.farmers) && r.farmers > 0 && r.farmers <= 10000 ? r.farmers : null, crops: cropsIn(r.crops ?? "", crops).map((c) => c.name) } };
     }
-    if (kind === "label") { const r = await ai.json({ schema: DOC.label, image, system: `Bạn đọc nhãn thuốc bảo vệ thực vật. ${RULE}`, user: "Lấy: pesticide tên thương phẩm; quarantine_days số ngày cách ly ghi trên nhãn cho rau. Nhãn ghi nhiều số thì lấy số lớn nhất." }), q = r.quarantine_days; return { by: "ai", kind, draft: { pesticide: cut(r.pesticide, 80), quarantineDays: q !== null && Number.isInteger(q) && q >= 0 && q <= 90 ? q : null } }; }
+    if (kind === "label") { const r = await ai.json({ schema: DOC.label, image, system: `Bạn đọc nhãn thuốc bảo vệ thực vật. ${RULE}`, user: "Lấy: pesticide tên thương phẩm; quarantine_days số ngày cách ly ghi trên nhãn cho rau. Nhãn ghi nhiều số thì lấy số lớn nhất." }), q = r.quarantine_days; const t = r.pesticide ? timThuoc(r.pesticide, "mat") : null, dang = /\d[\d.,]*\s?[A-Za-z]{2,3}$/.exec(r.pesticide ?? "")?.[0]; return { by: "ai", kind, draft: { pesticide: t ? `${t.ten}${dang ? ` ${dang}` : ""} (${t.hoatChat})` : cut(r.pesticide, 80), trongDanhMuc: !!t, quarantineDays: q !== null && Number.isInteger(q) && q >= 0 && q <= 90 ? q : null } }; }
     const r = await ai.json({ schema: DOC.seed, image, system: `Bạn đọc gói hạt giống rau. ${RULE}`, user: `Lấy: crop_id chỉ trong: ${crops.map((c) => `${c.id} (${c.name})`).join(", ")}; variety tên giống.` });
     return { by: "ai", kind, draft: { cropId: crops.some((c) => c.id === r.crop_id) ? r.crop_id : null, variety: cut(r.variety, 60) } };
   } catch (e) { logFailure("Đọc ảnh", e); }
   const doc = await ocr(Buffer.from(image.data, "base64"), kind === "label"), ds: DongChu[] = typeof doc === "string" ? doc.split("\n").filter((t) => t.trim()).map((t) => ({ t, h: 1, p: 90 })) : doc, m = moHinhAnh(), to = docTo(m, ds);
   const hop: Record<ReadKind, LoaiGiay[]> = { application: ["dang-ky", "chung-nhan"], label: ["nhan-thuoc"], seed: ["goi-hat"] }, nham = ds.length >= 4 && to.chac > 0.85 && to.loai !== "khac" && !hop[kind].includes(to.loai) ? { nham: TEN_LOAI[to.loai] } : {};
-  return kind === "application" ? { by: "may", kind, draft: giayHtx(m, ds, crops), ...nham } : kind === "label" ? { by: "may", kind, draft: nhanThuoc(m, ds), ...nham } : { by: "may", kind, draft: goiHat(m, ds, crops), ...nham };
+  return kind === "application" ? { by: "may", kind, draft: giayHtx(m, ds, crops), ...nham } : kind === "label" ? { by: "may", kind, draft: nhanDoiChieu(m, ds), ...nham } : { by: "may", kind, draft: goiHat(m, ds, crops), ...nham };
 }
 
 const Digest = z.object({ lines: z.array(z.string()) });

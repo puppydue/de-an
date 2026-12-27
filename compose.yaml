@@ -1,12 +1,27 @@
+# Hướng dẫn: docs/DUA_LEN_MANG.md, mục B. Khai tên miền trong tệp .env (không đưa lên GitHub).
 services:
   web:
     build: .
     restart: unless-stopped
-    ports: ["3000:3000"]
-    env_file: [{ path: .env.local, required: false }]
+    # Chỉ mở trong nội bộ máy chủ. Docker đi vòng qua tường lửa ufw, nên đừng bỏ phần 127.0.0.1.
+    ports: ["127.0.0.1:3000:3000"]
+    env_file: [{ path: .env, required: false }, { path: .env.local, required: false }]
     environment:
       DATA_MODE: that
       THU_MUC_DU_LIEU: /du-lieu
     volumes: ["du-lieu:/du-lieu"]
+    stop_grace_period: 30s
+    logging: &nhat-ky { driver: json-file, options: { max-size: 10m, max-file: "5" } }
+  # Đứng trước web, tự xin và tự gia hạn chứng chỉ https. Chạy khi .env có COMPOSE_PROFILES=https
+  https:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${TEN_MIEN:-localhost} --to web:3000
+    ports: ["80:80", "443:443"]
+    volumes: ["chung-chi:/data"]
+    depends_on: { web: { condition: service_healthy } }
+    logging: *nhat-ky
 volumes:
   du-lieu:
+  chung-chi:

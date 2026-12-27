@@ -6,6 +6,8 @@ import { chamTu, chiaCau, nheThuoc } from "@/ai/may-hoc";
 import { CROPS } from "@/config/gia-dinh";
 import { boNhan, day, doan, docTo, khac, nhanThuoc, soCachLy, timHoatChat, type DongChu } from "@/domain/doc-may";
 import { suaNghe } from "@/domain/nghe";
+import { giayHtx, goiHat } from "@/domain/doc-may";
+import { CROPS as RAU_THU } from "@/config/gia-dinh";
 const ds = (...l: (string | [string, number])[]): DongChu[] => l.map((x) => (typeof x === "string" ? { t: x, h: 1, p: 92 } : { t: x[0], h: x[1], p: 90 }));
 const NHAN_THUOC = ds("THUỐC TRỪ BỆNH", ["Movin 500 WG", 1.9], "Hoạt chất: Emamectin benzoafe 40% w/w", "Phụ gia và dung môi: vừa đủ 100%", "Công dụng: Trừ rầu nâu, bọ phần, nhện đỏ", "HƯỚNG DẪN SỬ DỤNG", "Dưa hấu: bọ trĩ, liều lượng 1,0 lít/ha", "Phun lại sau 10 ngày nếu cần", "TGCL: 5 ngàu", "NSX: 11/11/2024 HSD: 2 năm kể từ ngàu sản xuất", "Khói lượng tịnh: 450 ml");
 const GIAY = ds("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "Độc lập - Tự do - Hạnh phúc", ["GIẤY CHỨNG NHẬN ĐĂNG KÝ HỢP TÁC XÃ", 1.4], "Mã số: 4000000001", "1. Tên hơp tác xã viết băng tiếng Việt (ghi bằng chữ in hoa): HỢP TÁC XÃ RAU SẠCH HÒA MẪU", "2. Địa chi trụ sở chính: thôn Bắc Mẫu, xã Hòa Tiến, thành phố Đà Nẵng", "Điện thoại: O905 123 456", "Vốn điều lệ: 500.000.000 đồng", "Người đại diện theo pháp luật", "Họ và tên: NGUYỄN VĂN MẪU", "Chức danh: Giám đốc");
@@ -30,4 +32,9 @@ describe("hiểu câu nói", () => {
     for (const t of ["Phun abamectin cho cải ngọt luống 2, cách ly 7 ngày", "gieo xong cải ngọt luống 5 rồi", "Hái được 20 ký cải ngọt"]) expect(c(t)).toEqual([t]);
   });
   it("nhận tên thuốc chưa từng dạy, không bịa khi câu chỉ nói phun thuốc", async () => { expect(nheThuoc("xịt vicid cho cải ngọt luống 2")).toBe("vicid"); expect(nheThuoc("phun thuốc cho cải ngọt")).toBeNull(); expect((await draftFromVoice(null, "hôm qua dùng abamectin trị sâu cho cải ngọt luống 2, cách ly 7 ngày", "2026-03-04", CROPS)).draft).toMatchObject({ kind: "spray", pesticide: expect.stringMatching(/abamectin/i), quarantine_days: 7, plot_number: 2, on: "2026-03-03" }); expect(chamTu.may).toBeGreaterThan(chamTu.luat); });
+});
+describe("bổ sung 27/12/2026", () => {
+  const d = (t: string, h = 1) => ({ t, h, p: 85 });
+  it("tên rau trên gói hạt mất dấu, rời chữ vẫn nhận ra", () => { for (const [t, id] of [["RAU MUÔNG", "rau-muong"], ["Rau cải n gọt", "cai-ngot"], ["MONG TƠI", "mong-toi"]]) expect(goiHat(moHinhAnh(), [d("HẠT GIỐNG"), d(t, 2), d("Độ sạch: 98%")], RAU_THU).cropId, t).toBe(id); });
+  it("ngày hết hạn là ngày sau chữ hiệu lực đến, không phải ngày xa nhất", () => { expect(giayHtx(moHinhAnh(), [d("GIẤY CHỨNG NHẬN VietGAP", 2), d("Cơ sở: Hợp tác xã Rau Thử Nghiệm"), d("Ngày cấp: 15/07/2026"), d("Hiệu lực đến: 05/04/2026")], RAU_THU).certificate).toContain("05/04/2026"); });
 });

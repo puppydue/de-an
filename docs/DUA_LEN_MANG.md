@@ -2,7 +2,7 @@
 
 Trên máy bạn, web đã chạy đủ. Đưa lên mạng để người khác vào được, để SePay báo tiền, và để điện thoại nhận thông báo (điện thoại chỉ cho khi địa chỉ là `https`).
 
-**Các bước ở đây chưa được chạy thật**, vì cần tài khoản của bạn. Tên nút trên các trang có thể khác chút ít.
+Cách B đã chạy thử thật. **Cách A, C và các phần nối dịch vụ chưa chạy thật**, vì cần tài khoản của bạn. Tên nút trên các trang có thể khác chút ít.
 
 Khóa và mật khẩu chỉ để trong `.env.local`, trong trang Cài đặt của web, hoặc phần cài đặt của nơi thuê máy. Không dán vào code, ảnh chụp hay GitHub.
 
@@ -33,37 +33,86 @@ Tắt cửa sổ là địa chỉ mất. Lần sau có địa chỉ khác.
 
 ## B. Thuê máy chủ
 
-Cần: một máy chủ Linux có Docker (1–2 GB bộ nhớ), và một tên miền trỏ về máy đó.
+Cần:
+- Một máy chủ Linux (Ubuntu), **2 GB bộ nhớ**, 1 nhân trở lên, có Docker. Dựng web tốn bộ nhớ, máy 1 GB dễ bị dừng giữa chừng.
+- Một tên miền. Ở nơi mua tên miền, tạo bản ghi **A** trỏ về địa chỉ IP của máy chủ. Trỏ xong rồi mới làm bước 3.
+- Máy chủ mở cổng 80 và 443.
 
-1. Trên máy chủ, tải code về, tạo tệp `.env.local` có một dòng:
+Các lệnh dưới đây gõ trên máy chủ.
+
+1. Tải code về:
+
+   ```bash
+   git clone -b claude/cool-rubin-0fhzyj https://github.com/puppydue/de-an.git rau-ni
+   ```
+
+   ```bash
+   cd rau-ni
+   ```
+
+2. Tạo tệp `.env` có ba dòng, thay tên miền của bạn:
 
    ```
+   COMPOSE_PROFILES=https
+   TEN_MIEN=ten-mien-cua-ban
    DIA_CHI_WEB=https://ten-mien-cua-ban
    ```
 
-2. Chạy:
+3. Dựng và chạy:
 
    ```bash
    docker compose up -d --build
    ```
 
-3. Lấy mã thiết lập:
+   Lệnh này chạy hai chương trình: web, và Caddy đứng trước để tự xin chứng chỉ `https`. Không cần cài Caddy riêng.
+
+4. Lấy mã thiết lập, rồi mở `https://ten-mien-cua-ban` gõ vào:
 
    ```bash
    docker compose logs web
    ```
 
-4. Để có `https`, đặt một chương trình đứng trước cổng 3000. Dễ nhất là Caddy, tự xin chứng chỉ. Tệp `Caddyfile`:
+Cổng 3000 chỉ mở trong nội bộ máy chủ, người ngoài không vào thẳng được. Việc tự động tự chạy, máy chủ khởi động lại thì web tự lên.
 
-   ```
-   ten-mien-cua-ban {
-     reverse_proxy localhost:3000
-   }
-   ```
+### Cập nhật bản mới
 
-5. Chặn cổng 3000 từ ngoài vào (tường lửa), chỉ mở 80 và 443.
+```bash
+git pull
+```
 
-Dữ liệu nằm trong ổ `du-lieu` của Docker, cập nhật code không mất. Việc tự động tự chạy, không cần cài gì thêm.
+```bash
+docker compose up -d --build
+```
+
+Web dừng khoảng 6 giây. Dữ liệu nằm riêng trong ổ `du-lieu`, không mất. **Đừng** gõ `docker compose down -v`: chữ `-v` xóa luôn dữ liệu.
+
+### Sao lưu và nạp lại
+
+Web tự sao lưu mỗi ngày, giữ 14 bản. Các bản này nằm **cùng máy chủ**, nên mỗi tuần hãy lấy một bản về máy bạn: **Quản lý → Việc tự động, sao lưu → tải về**.
+
+Nạp lại, hoặc chuyển sang máy chủ khác (`tep.json.gz` là tệp đã tải về):
+
+```bash
+docker compose stop web
+```
+
+```bash
+docker compose run --rm -T web sh -c 'cat > /du-lieu/nap.json.gz && npm run khoi-phuc -- /du-lieu/nap.json.gz; rm -f /du-lieu/nap.json.gz' < tep.json.gz
+```
+
+```bash
+docker compose up -d
+```
+
+Điều phối quên mật khẩu: cũng tắt web như trên, chạy lệnh này rồi bật lại:
+
+```bash
+docker compose run --rm web npm run cap-mat-khau -- 0905123456
+```
+
+### Đã thử tới đâu
+
+Ngày 27/12/2026 đã chạy thật bằng Docker trên một máy Linux: dựng, mở bằng `https`, cập nhật bản mới, tắt ngang, sao lưu và nạp sang máy trắng. **Chưa thử** với tên miền thật và chứng chỉ thật. Kết quả thử nhiều người cùng lúc ở `docs/THU_TAI.md`.
 
 ## C. Vercel + Supabase
 

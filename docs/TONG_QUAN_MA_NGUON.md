@@ -485,6 +485,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `bulletin.ts` | Nên gieo gì, lời nhắc ra vườn, giá giữa, đọc và chọn tin báo | `cropFit`, `fieldNotes`, `priceLines`, `pricesInText`, `readPriceSheet`, `topicOf`, `plain`, `short`, `parseRss`, `numbersKnown` |
 | `chart.ts` | Màu và cách viết số trên biểu đồ | `MAU`, `vn`, `doc` |
 | `cuon.ts` | Nhận ra một nhịp lăn chuột, tìm cảnh kế tiếp | `NHIP_DAU`, `DI`, `lan`, `mocKe` |
+| `danh-muc.ts` | Tra tên thuốc trong danh mục của Bộ, sửa tên nghe nhầm hoặc đọc nhầm | `am`, `timThuoc`, `thuocTrongCau`, `thuocTrenNhan`, `nguonDanhMuc`, `nhanDoiChieu` |
 | `dates.ts` | Ngày giờ Việt Nam, cộng trừ kg bằng gam, cách viết ngày, kg, tiền | `toUtc`, `addDays`, `diffDays`, `maxDate`, `mondayOf`, `monthOf`, `vnDate`, `vnTime`, `isDate`, `ngay`, `thuNgay`, `hoaDau`, `ThuNgay`, `gioNgay`, `grams`, `kgOf`, `floorKg`, `roundKg`, `soKg`, `tien` |
 | `dishes.ts` | Lọc món dị ứng, gợi ý theo luật, chặn lời chữa bệnh, kiểm kết quả AI, cộng giỏ rau | `containsAvoided`, `allowedDishes`, `howMany`, `suggestByRule`, `isMedicalClaim`, `acceptAiPicks`, `basketFromDishes` |
 | `doc-may.ts` | Mô hình đọc giấy tờ: đoán mỗi dòng là gì, lấy ô, số cách ly, bộ học | `NHAN`, `LOAI_GIAY`, `TEN_LOAI`, `boDau`, `netDong`, `netTo`, `doan`, `day`, `khac`, `timHoatChat`, `boNhan`, `soCachLy`, `docTo`, `giayHtx`, `nhanThuoc`, `goiHat` |
@@ -601,7 +602,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `dong-chu.ts` | Lấy từng dòng chữ, cỡ chữ, độ chắc từ kết quả Tesseract | `layDong` |
 | `index.ts` | Hai việc dùng AI, tự chuyển sang luật khi AI hỏng | `datKhoaAi`, `getAi`, `chooseDishes`, `likedDishes`, `draftFromVoice`, `draftInvite`, `readImage`, `writeDigest` |
 | `may-doc.ts` | Mở mô hình đọc giấy tờ, giữ điểm chấm | `moHinhAnh`, `diemAnh` |
-| `may-hoc.ts` | Nạp mô hình đã dạy, quyết định loại việc của câu nói | `nheThuoc`, `chiaCau`, `decideKind`, `chamTu`, `moHinh` |
+| `may-hoc.ts` | Nạp mô hình đã dạy, quyết định loại việc của câu nói | `thuocCoTen`, `nheThuoc`, `chiaCau`, `decideKind`, `chamTu`, `moHinh` |
 | `provider.ts` | Khuôn chung, để thay nhà cung cấp AI khác | — |
 | `sua-anh.ts` | Sửa ảnh trước khi đọc: xoay, cắt nền, phóng to, tăng tương phản | `suaAnh` |
 | `anh.ts` | Tra ảnh theo mã, từ anh.json | `ANH` |
@@ -710,7 +711,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `ve.cjs` | Vẽ ảnh giấy tờ, nhãn thuốc giả để dạy máy. Cần Playwright | — |
 | `bo-cham.ts` | Tạo bảng chấm AI trong docs/cham | — |
 | `cap-mat-khau.ts` | Cấp mật khẩu tạm khi điều phối quên | — |
-| `cau-day.ts` | Khung câu dạy (giả định) | `KHUNG`, `soanCau` |
+| `cau-day.ts` | Khung câu dạy (giả định) | `KHUNG`, `soanThem`, `soanCau` |
 | `chay-that.mjs` | Cài, đóng gói nếu cần, rồi mở bản thật hoặc xem thử | — |
 | `day-doc-anh.ts` | Dạy và chấm mô hình đọc giấy tờ: `npm run day-doc-anh` | — |
 | `day-may.ts` | Dạy và chấm mô hình: `npm run day-may` | — |
@@ -1033,7 +1034,7 @@ PostgreSQL, **50 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy
 
 ## 11. Kiểm thử
 
-Chạy: `npm test` (406 kiểm thử). Phần nghiệp vụ chạy **hai lượt**: trên bản xem thử và trên PostgreSQL trong ứng dụng, để hai bản luôn cho cùng kết quả. Dữ liệu kiểm thử tách riêng, không đụng `.data/`. Không gọi AI thật, không gửi thông báo thật, không chuyển tiền.
+Chạy: `npm test` (416 kiểm thử). Phần nghiệp vụ chạy **hai lượt**: trên bản xem thử và trên PostgreSQL trong ứng dụng, để hai bản luôn cho cùng kết quả. Dữ liệu kiểm thử tách riêng, không đụng `.data/`. Không gọi AI thật, không gửi thông báo thật, không chuyển tiền.
 
 | Tệp | Kiểm tra |
 |---|---|

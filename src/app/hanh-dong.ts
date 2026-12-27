@@ -94,9 +94,10 @@ async function enter(work: () => Promise<{ token: string; user: User }>, d?: For
 }
 const secret = (d: FormData, k: string) => String(d.get(k) ?? "");
 const same = (d: FormData) => { if (secret(d, "password") !== secret(d, "again")) fail("Hai lần gõ mật khẩu chưa giống nhau."); };
-export const signIn = async (_: Result, d: FormData) => enter(async () => { const c = await caller(); Accounts.throttle(`vao:${c.ip}`, 30, 15); return Accounts.signIn(getDb(), { phone: str(d, "phone"), password: secret(d, "password"), device: c.device }); }, d, true);
+// Cả HTX hay cả lớp dùng chung một wifi là chung một địa chỉ mạng, nên mức chặn theo địa chỉ để rộng. Dò mật khẩu đã bị chặn theo từng tài khoản.
+export const signIn = async (_: Result, d: FormData) => enter(async () => { const c = await caller(); Accounts.throttle(`vao:${c.ip}`, 80, 15); return Accounts.signIn(getDb(), { phone: str(d, "phone"), password: secret(d, "password"), device: c.device }); }, d, true);
 export const signUp = async (_: Result, d: FormData) => enter(async () => {
-  const c = await caller(); Accounts.throttle(`dang-ky:${c.ip}`, 10, 60); same(d);
+  const c = await caller(); Accounts.throttle(`dang-ky:${c.ip}`, 40, 60); same(d);
   const made = await Accounts.registerHousehold(getDb(), { phone: str(d, "phone"), password: secret(d, "password"), name: str(d, "name"), size: num(d, "size"), district: str(d, "district"), address: str(d, "address"), consent: d.get("consent") === "on", messages: d.get("messages") === "on", device: c.device });
   // Ảnh cổng nhà không bắt buộc: ảnh hỏng thì vẫn có tài khoản, khách thêm lại sau ở Nhà mình.
   if (str(d, "gate")) try { await Shop.saveGate(getDb(), made.user, str(d, "gate")); } catch (e) { if (!(e instanceof AppError)) throw e; }

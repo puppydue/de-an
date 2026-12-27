@@ -19,13 +19,14 @@ describe("huấn luyện", () => {
 });
 describe("ghép luật với mô hình", () => {
   const g = (kind: Example["kind"], p: number) => ({ kind, p, why: [] });
-  it("chắc thì theo mô hình, không chắc thì theo luật và nhắc người xem", () => { expect(chooseKind({ kind: "note", firm: false }, g("water", 0.9))).toEqual({ kind: "water", by: "may-hoc", unsure: false }); expect(chooseKind({ kind: "note", firm: false }, g("water", 0.3))).toEqual({ kind: "note", by: "luat", unsure: true }); });
-  it("mô hình không được gạt việc phun thuốc, không biến việc chưa làm thành đã làm", () => { expect(chooseKind({ kind: "spray", firm: false }, g("water", 0.99)).kind).toBe("spray"); expect(chooseKind({ kind: "note", firm: true }, g("harvest", 0.99)).kind).toBe("note"); });
+  it("chắc thì theo mô hình, không chắc thì theo luật và nhắc người xem", () => { expect(chooseKind({ kind: "note", firm: false }, g("water", 0.9))).toEqual({ kind: "water", by: "may-hoc", unsure: false }); expect(chooseKind({ kind: "note", firm: false }, g("water", 0.25))).toEqual({ kind: "note", by: "luat", unsure: true }); });
+  it("việc phun thuốc chỉ đổi khi máy rất chắc và phải nhắc người, việc chưa làm thì không bao giờ thành đã làm", () => { expect(chooseKind({ kind: "spray", firm: false }, g("water", 0.75)).kind).toBe("spray"); expect(chooseKind({ kind: "spray", firm: false }, g("water", 0.99))).toMatchObject({ kind: "water", unsure: true }); expect(chooseKind({ kind: "note", firm: true }, g("harvest", 0.99)).kind).toBe("note"); });
   it("không có mô hình thì vẫn chạy bằng luật", () => expect(chooseKind({ kind: "sow", firm: false }, null).kind).toBe("sow"));
 });
 describe("mô hình đang dùng", () => {
   it("giữ đúng 42 câu cũ", () => { for (const c of [...CAU_NOI, ...CAU_KHO]) expect(decideKind(c.cau).kind, c.cau).toBe(c.dung.kind); });
   it("hiểu câu mà luật cũ hiểu sai", async () => { const d = async (t: string) => (await draftFromVoice(null, t, NGAY_GOC, CROPS)).draft; expect(await d("Tưới phân cá cho cải ngọt luống 2")).toMatchObject({ kind: "fertilize", crop_id: "cai-ngot", plot_number: 2 }); expect(await d("Nhổ được mười ký cải ngọt")).toMatchObject({ kind: "harvest", kg: 10 }); expect((await d("Đánh thuốc rau muống cách ly 7 ngày"))).toMatchObject({ kind: "spray", quarantine_days: 7 }); });
+  it("phun mưa, phun sương là tưới; phun tên thuốc thì luôn là phun", () => { expect(decideKind("bật phun sương cho luống hai").kind).toBe("water"); for (const c of ["phun Radiant cho cải ngọt", "xịt Confidor luống 1", "phun thuốc luống 3"]) expect(decideKind(c).kind, c).toBe("spray"); });
   it("người chọn lại loại việc thì theo người", async () => { const r = await draftFromVoice(null, "tưới luống 1", NGAY_GOC, CROPS, "harvest"); expect(r.by).toBe("nguoi"); expect(r.draft).toMatchObject({ kind: "harvest", plot_number: 1 }); });
   it("ghi lại điểm của cả luật lẫn mô hình", () => { expect(moHinh.cauSoan).toBeGreaterThan(1000); expect(moHinh.cheo.ghep).toBeGreaterThan(moHinh.cheo.luat); });
 });

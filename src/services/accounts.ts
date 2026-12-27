@@ -184,7 +184,11 @@ export async function setup(db: Database, i: { code: string; name: string; phone
   const keep = new Set(["crops", "dishes", "dish_ingredients"]);
   return db.write(async (w) => {
     if ((await w.list("users", { role: "coordinator" })).length) fail("Hệ thống vừa được người khác thiết lập.");
-    for (const t of TABLE_NAMES) if ((i.sample || keep.has(t)) && seed[t].length) await w.insert(t, seed[t]);
+    // Web có thể đã tự tải thời tiết, tin tức trước khi ai đó thiết lập: dòng nào có rồi thì giữ dòng thật, chỉ nạp phần còn thiếu.
+    for (const t of TABLE_NAMES) if ((i.sample || keep.has(t)) && seed[t].length) {
+      const co = new Set((await w.list(t)).map((x) => (x as { id: string }).id)), them = (seed[t] as { id: string }[]).filter((x) => !co.has(x.id));
+      if (them.length) await w.insert(t, them as never);
+    }
     const user = await insertUser(w, now, { name, role: "coordinator" });
     await insertAccount(w, now, user.id, phone, hash, false);
     await audit(w, now, SYSTEM, { entity: "he_thong", entity_id: "thiet-lap", action: "Thiết lập lần đầu", reason: i.sample ? "Có nạp dữ liệu mẫu (giả định)" : "Chỉ nạp loại rau và kho món (số giả định)" });

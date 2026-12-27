@@ -93,6 +93,15 @@ describe("lần đầu chạy", () => {
       } finally { await db.end(); }
     }
   });
+  it("web đã tự tải thời tiết trước khi thiết lập thì vẫn nạp được dữ liệu mẫu, giữ số thật", async () => {
+    const db = new EmbeddedDatabase(null), { getSecrets } = await import("@/services/settings");
+    try {
+      const nay = (await db.now()).toISOString().slice(0, 10); await db.write((w) => w.insert("weather_daily", { id: nay, tmin: 11, tmax: 12, source: "Open-Meteo" }));
+      await Acc.setup(db, { code: (await getSecrets(db)).setupCode, name: "Chị Điều Phối", phone: "0905123123", password: GOOD, sample: true, device: "" });
+      const [tt, nha] = await db.system(async (r) => [await r.list("weather_daily"), await r.list("households")] as const);
+      expect(tt.find((x) => x.id === nay)).toMatchObject({ tmin: 11, source: "Open-Meteo" }); expect(tt.length).toBeGreaterThan(30); expect(nha.length).toBe(25);
+    } finally { await db.end(); }
+  });
   it("dữ liệu còn nguyên sau khi tắt mở, hai chương trình không mở chung", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cl-")), at = path.join(dir, "csdl");
     try {

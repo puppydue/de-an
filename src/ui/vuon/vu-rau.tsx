@@ -1,5 +1,5 @@
 "use client";
-/** Trang chủ: mỗi nhịp lăn chuột là một cảnh, hết sáu cảnh là đi hết một vụ rau. Chữ nằm trong trang như thường, vườn dán phía sau. */
+/** Trang chủ: mỗi nhịp lăn chuột là một cảnh, hết sáu cảnh là đi hết một vụ rau. Chữ từng cảnh nằm yên trong khung dính, đổi tại chỗ, nên không bao giờ trôi đè lên thước ngày. */
 import { ArrowDown } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -26,12 +26,12 @@ export function VuRau({ luong, bien, children }: { luong: Luong[]; bien: BienLuo
   return (
     <section ref={goc} className="vu-rau" data-toi>
       <div className="vu-dan"><SanKhau luong={luong} tai={tai} bien={bien} className="absolute inset-0" /><span className="vu-che" data-dau={o === 0 || undefined} />
-        <div className="thuoc-vu khong-in" data-an={o === 0 || undefined} inert={o === 0}><p className="thuoc-ngay"><span>Ngày</span><b>{ngay}</b></p><div className="thuoc-than"><span className="thuoc-vach"><i ref={thanh} /></span><ol>{CHANG.map((c, i) => <li key={c.ten}><a href={`#chang-${i + 1}`} aria-current={o === i + 1 ? "step" : undefined}>{c.ten}</a></li>)}</ol></div><a href="#cho-sang-nay" className="nut nut-ma max-lg:hidden" style={{ minHeight: 46 }}>Xem rau<ArrowDown className="size-5" aria-hidden="true" /></a></div></div>
+        <ol className="vu-canh">{CHANG.map((c, i) => <li key={c.ten} className="khung" inert={o !== i + 1}><div className="vu-loi" data-dang={o === i + 1 || undefined}><h2>{c.tieuDe}</h2><p className="mt-4 max-w-md text-lg text-white/90 lg:text-xl">{c.chu}</p><dl className="mt-6 flex gap-8">{c.so.map(([k, v]) => <div key={k}><dt className="text-[15px] text-white/75">{k}</dt><dd className="text-lg font-semibold">{v}</dd></div>)}</dl>{i === 3 && <Link href="/rau" className="nut nut-ma mui-ten mt-7">Giữ phần của nhà bạn</Link>}</div>
+          <figure className="vu-may" data-dang={o === i + 1 || undefined}><DienThoai id={c.man} sizes="260px" /><figcaption className="sr-only">{MAN_HINH[c.man]}</figcaption></figure></li>)}</ol>
+        <div className="thuoc-vu khong-in" data-an={o === 0 || undefined} inert={o === 0}><p className="thuoc-ngay"><span>Ngày</span><b>{ngay}</b></p><div className="thuoc-than"><span className="thuoc-vach"><i ref={thanh} /></span><ol>{CHANG.map((c, i) => <li key={c.ten}><a href={`#chang-${i + 1}`} aria-current={o === i + 1 ? "step" : undefined}>{c.ten}</a></li>)}</ol><p className="thuoc-ghi">Vụ mẫu 28 ngày, số ngày là giả định<span className="max-sm:hidden">. Cảnh vườn dựng bằng máy từ ảnh lá rau thật</span></p></div><a href="#cho-sang-nay" className="nut nut-ma max-lg:hidden" style={{ minHeight: 46 }}>Xem rau<ArrowDown className="size-5" aria-hidden="true" /></a></div></div>
       <div className="vu-chu">
         <div data-chang className="vu-mo">{children}</div>
-        <ol>{CHANG.map((c, i) => <li key={c.ten} id={`chang-${i + 1}`} data-chang className="vu-chang"><div className="vu-trong"><div className="khung flex items-end justify-between gap-10 lg:items-center"><div className="vu-loi" data-dang={o === i + 1 || undefined}><h2>{c.tieuDe}</h2><p className="mt-4 max-w-md text-lg text-white/90 lg:text-xl">{c.chu}</p><dl className="mt-6 flex gap-8">{c.so.map(([k, v]) => <div key={k}><dt className="text-[15px] text-white/75">{k}</dt><dd className="text-lg font-semibold">{v}</dd></div>)}</dl>{i === 3 && <Link href="/rau" className="nut nut-ma mui-ten mt-7">Giữ phần của nhà bạn</Link>}</div>
-          <figure className="vu-may" data-dang={o === i + 1 || undefined}><DienThoai id={c.man} sizes="260px" /><figcaption className="sr-only">{MAN_HINH[c.man]}</figcaption></figure></div></div></li>)}</ol>
-        <p className="vu-ghi khung">Vụ mẫu 28 ngày, số ngày là giả định. Cảnh vườn dựng bằng máy từ ảnh lá rau thật.</p>
+        {CHANG.map((c, i) => <div key={c.ten} id={`chang-${i + 1}`} data-chang className="vu-chang" />)}
       </div>
     </section>
   );

@@ -97,7 +97,7 @@ Bấm vào ảnh rau để xem rau gieo ngày nào, vườn nào, đã phun gì 
 - Bước cần canh thì bấm **Bấm giờ**. Sang bước khác đồng hồ vẫn chạy, hết giờ thì kêu.
 - Công thức là gợi ý, chưa nấu thử. Chỉnh theo khẩu vị nhà mình.
 
-**Cách 4, rau giữ mỗi tuần:** vào **Thực đơn → Rau giữ mỗi tuần** → chọn số kg → lưu. Mỗi đợt mới, chợ tự giữ rau cho bạn. Bạn vẫn phải chuyển tiền từng đợt.
+**Cách 4, rau giữ mỗi tuần:** vào **Thực đơn → Giữ mỗi tuần** → chọn số kg → lưu. Mỗi đợt mới, chợ tự giữ rau cho bạn. Bạn vẫn phải chuyển tiền từng đợt.
 
 ### Trả tiền
 
@@ -284,7 +284,7 @@ Khung **Thiết lập** ở Tổng quan ghi sẵn còn thiếu gì. Bấm vào t
 | payOS | Nên có | Tiền tự về HTX, tiền hoàn tự về khách |
 | HTX khai số tài khoản | Nên có | HTX tự khai ở mục **Tiền rau** |
 
-Đủ dòng bắt buộc thì bấm **Mở chợ**. Muốn nghỉ thì bấm **Tạm dừng nhận đợt mới**. Đợt đang chạy vẫn đi tới lúc giao xong.
+Đủ dòng bắt buộc thì bấm **Mở chợ**. Muốn nghỉ thì bấm **Tạm dừng chợ**. Đợt đang chạy vẫn đi tới lúc giao xong.
 
 ### Một đợt tự đi thế nào
 
@@ -316,7 +316,7 @@ Mọi mốc ngày, giờ, số tiền ở trên đổi được trong **Luật c
 
 **Chuẩn bị một lần:**
 
-1. **Luật của chợ → Giao hàng**: phí từng quận, mức miễn phí, khung giờ, điểm gom.
+1. **Luật của chợ → Giao hàng** (chạm vào dòng để mở): phí từng quận, mức miễn phí, khung giờ, điểm gom.
 2. **Giao hàng → Thêm người giao**: tên, số điện thoại, khu hay chạy.
 3. Bấm **Chép đường dẫn**, gửi riêng cho người đó qua Zalo. Họ mở ra là thấy giỏ của mình, không cần tài khoản.
 

@@ -66,3 +66,4 @@ Cột cuối để trống cho sinh viên tự điền sau khi tự kiểm tra.
 | 02/01/2027 | Làm lại mẫu email, thêm hai loại thư tự động, hẹn giờ gửi theo thói quen khách | |
 | 02/01/2027 | Chỉnh giao diện toàn bộ các trang theo hai kỹ năng trên, soát lại mọi trang bằng máy | |
 | 02/01/2027 | Trả giao diện về kiểu cũ vì bản chỉnh bị chê xấu, giữ các chức năng mới | |
+| 02/01/2027 | Làm lại cách bày trên điện thoại và iPad theo ảnh chụp iPhone, viết lệnh tự dò chữ đè, nút chồng | |

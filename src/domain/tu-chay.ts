@@ -61,7 +61,7 @@ export function readySteps(f: ReadyFacts): ReadyStep[] {
   return [
     s("rau", f.crops > 0, true, "Rau và giá", f.crops ? `${f.crops} loại đang bán` : "Thêm ít nhất một loại", "/dieu-phoi/quan-ly/rau"),
     s("htx", f.coops > 0 && f.plots > 0, true, "Hợp tác xã", f.coops ? `${f.coops} HTX, ${f.plots} luống` : "Mời HTX đầu tiên", "/dieu-phoi/quan-ly/htx"),
-    s("gom", f.hub, true, "Điểm gom và phí giao", f.hub ? "Đã khai" : "Ghi địa chỉ nơi gom rau", "/dieu-phoi/quan-ly/cai-dat"),
+    s("gom", f.hub, true, "Điểm gom và phí giao", f.hub ? "Đã khai" : "Ghi địa chỉ nơi gom rau", "/dieu-phoi/quan-ly/cai-dat#giao"),
     s("bank", f.bank, true, "Tài khoản nhận tiền", f.bank ? "Khách quét mã là đúng số tiền" : "Khách đang thấy mã thử", "/dieu-phoi/quan-ly/ket-noi#ngan-hang"),
     s("giao", f.couriers > 0 || f.ahamove, true, "Người giao", f.couriers ? `${f.couriers} người, máy tự chia` : f.ahamove ? "Ahamove" : "HTX thêm người, hoặc nối Ahamove", "/dieu-phoi/giao"),
     s("sepay", f.bankAuto, false, "Tự nhận ra tiền vào", f.bankAuto ? "SePay đang báo" : "Chưa nối thì phải bấm tay từng đơn", "/dieu-phoi/quan-ly/ket-noi#sepay"),

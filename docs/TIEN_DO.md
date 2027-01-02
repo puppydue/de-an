@@ -21,6 +21,15 @@ Cập nhật: 02/01/2027. Phiên sau đọc file này trước.
 | 15. Làm lại trang làm việc của bốn vai, sổ tay bằng hình, trang Hợp tác xã | Theo góp ý ngày 26/12/2026 | Xong trên máy |
 | 16. Tên Rau Ni, logo, giao hàng, máy đọc ảnh, trang Kết nối, gọn mục lục | Theo yêu cầu ngày 26/12/2026 | Xong trên máy. **Chưa có khóa Ahamove, SePay, AI thật để thử** |
 | 17. Chợ tự chạy, điều phối chỉ thiết lập (giao diện giữ kiểu cũ) | Theo yêu cầu ngày 02/01/2027 | Xong trên máy. **Chưa chuyển tiền thật qua payOS** |
+| 18. Làm lại bản điện thoại, iPad | Theo ảnh chụp iPhone ngày 02/01/2027 | Xong trên máy giả lập. **Cần xem lại trên Safari thật** |
+
+## Giai đoạn 18 có gì
+
+- [x] Hết chữ đè, nút chồng ở mọi trang; có lệnh tự dò ở năm cỡ máy
+- [x] Bấm ở đâu thấy đổi ở đó: tem, chọn món, chọn rau
+- [x] Danh sách dài vuốt ngang hoặc gập lại; Luật của chợ gọn trong một màn
+- [x] iPad dọc chia hai cột
+- [ ] Xem lại một vòng trên iPhone, iPad thật
 
 ## Giai đoạn 17 có gì
 

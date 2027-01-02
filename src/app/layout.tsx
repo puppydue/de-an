@@ -9,6 +9,7 @@ import "./theo-bo.css";
 import "./trang-chu.css";
 import "./cam-ung.css";
 import "./giao.css";
+import "./dien-thoai.css";
 
 export const metadata: Metadata = { title: { default: "Rau Ni, đặt rau từ khi còn trên luống", template: "%s, Rau Ni" }, description: "Đặt rau từ khi còn trên luống" };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };

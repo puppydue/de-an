@@ -6,8 +6,8 @@ import { ACT_LABEL, amountFor, clock, isRawStep, type Recipe } from "@/domain/re
 import { Photo } from "./photo";
 
 export function SoNguoi({ value, onChange }: { value: number; onChange: (n: number) => void }) {
-  const b = "nhun grid size-11 place-items-center rounded-full disabled:opacity-35";
-  return <div role="group" aria-label="Số người ăn" className="inline-flex items-center gap-1 rounded-full bg-white p-1 ring-1 ring-vien"><button type="button" aria-label="Bớt một người" className={`${b} bg-non`} disabled={value <= 1} onClick={() => onChange(value - 1)}><Minus className="size-5" aria-hidden="true" /></button><output className="min-w-22 text-center font-semibold tabular-nums">{value} người</output><button type="button" aria-label="Thêm một người" className={`${b} bg-la text-white`} disabled={value >= 12} onClick={() => onChange(value + 1)}><Plus className="size-5" aria-hidden="true" /></button></div>;
+  const b = "nhun grid size-11 shrink-0 place-items-center rounded-full disabled:opacity-35";
+  return <div role="group" aria-label="Số người ăn" className="inline-flex items-center gap-1 rounded-full bg-white p-1 ring-1 ring-vien"><button type="button" aria-label="Bớt một người" className={`${b} bg-non`} disabled={value <= 1} onClick={() => onChange(value - 1)}><Minus className="size-5" aria-hidden="true" /></button><output className="min-w-18 text-center sm:min-w-22 font-semibold tabular-nums">{value} người</output><button type="button" aria-label="Thêm một người" className={`${b} bg-la text-white`} disabled={value >= 12} onClick={() => onChange(value + 1)}><Plus className="size-5" aria-hidden="true" /></button></div>;
 }
 export interface GuideDish { id: string; photo: string | null; cropPhoto: string | null; name: string; crop: string; cropName: string; grams: number; selfPrep: string[] }
 export function HuongDanNau({ dish, recipe, people }: { dish: GuideDish; recipe: Recipe; people: number }) {

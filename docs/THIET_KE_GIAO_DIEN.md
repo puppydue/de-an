@@ -105,18 +105,46 @@ Tham khảo thêm: [nhãn thùng nông sản xưa](https://creativepro.com/scann
 
 ## Điện thoại và máy tính bảng
 
-| Chỗ | Làm thế nào |
-| --- | --- |
-| Thanh dưới | Nổi trên trang, ô vàng trượt theo mục đang mở. Nút tròn ở giữa là việc hay làm nhất: gia đình mở **Giỏ**, nông hộ **Nói để ghi** |
-| Website | Cũng có thanh dưới. Đọc xuống thì tự ẩn, kéo lên thì hiện lại |
-| Giỏ hàng, mục Thêm | Trượt từ dưới lên, nắm tay nắm kéo xuống là đóng |
-| Sạp rau ở trang chủ | Vuốt ngang, ảnh trôi nhẹ theo tay |
-| Nói để ghi | Nút tròn lớn, có sóng lan khi máy đang nghe |
-| iPad dọc | Bốn con số một hàng, bốn loại rau một hàng, các bước của đơn nằm ngang |
-| Điện thoại xoay ngang | Thanh dưới thu nhỏ, cảnh vườn bớt chữ |
-| Máy có tai thỏ | Nội dung tự tránh |
+Làm lại ngày 02/01/2027, sau khi xem trên iPhone thật và thấy chữ chồng nhau, nút đè nhau, trang quá dài.
 
-Tệp: `src/app/cam-ung.css`, `BottomNav` trong `src/ui/nav.tsx`, `src/ui/keo-dong.tsx`. Đã xem trên trình duyệt giả lập iPhone, iPad, Android nhỏ. **Chưa** cầm máy thật.
+### Năm quy tắc
+
+1. **Bấm ở đâu, thấy đổi ở đó.** Chạm một dòng trên tem thì lời giải thích mở ngay dưới dòng đó. Chọn món thì hàng món nằm sát tên món.
+2. **Không để hai nút giống nhau cùng lúc.** Thanh mua ở đáy chỉ hiện khi nút **Thêm vào giỏ** chính không còn trên màn hình.
+3. **Nút cùng hàng thì bằng nhau**, chữ gọn trong một dòng.
+4. **Danh sách dài thì vuốt ngang hoặc gập lại.** Thẻ kế tiếp luôn ló ra để biết là vuốt được.
+5. **Không khối nào nằm đè lên khối nào.** Chữ từng cảnh vườn nằm yên một chỗ, không trôi qua thước ngày. Thanh dưới nền đặc, chữ phía sau không lọt qua.
+
+### Từng cỡ máy
+
+| Máy | Cách bày |
+| --- | --- |
+| Điện thoại | Thanh dưới liền đáy. Đọc xuống thì tự ẩn, kéo lên thì hiện lại. Biểu đồ vuốt ngang. Số liệu chia đều một hàng |
+| iPad dọc | Hai cột: ảnh một bên, chỗ mua một bên. Biểu đồ đứng cặp. Đường đi của đơn nằm ngang |
+| iPad ngang, máy tính | Mục lục bên trái cho trang làm việc, hàng ngang trên cùng cho trang mua |
+| Điện thoại xoay ngang | Thanh dưới thu nhỏ, cảnh vườn bớt chữ |
+
+Còn giữ từ bản trước: giỏ hàng và mục **Thêm** trượt từ dưới lên, nắm kéo xuống là đóng; nút **Nói để ghi** tròn lớn, có sóng khi máy đang nghe; nội dung tự tránh tai thỏ.
+
+### Trang ngắn lại bao nhiêu
+
+Đo trên khung iPhone rộng 393, cao 659 điểm, dữ liệu mẫu. Một "màn" là một lần đầy màn hình.
+
+| Trang | Trước | Sau |
+| --- | --- | --- |
+| Hợp tác xã | 19,8 màn | 9,4 màn |
+| Từng loại rau | 10,2 màn | 7,7 màn |
+| Luật của chợ | 8,6 màn | 1,4 màn |
+| Việc tự động | 9,6 màn | 4,3 màn |
+| Người dùng | 6,8 màn | 3,6 màn |
+| Tổng quan điều phối | 7 màn | 5,2 màn |
+| Phiếu hái | 3,4 màn | 1,5 màn |
+
+### Tự dò lỗi
+
+`tests/trinh-duyet/do-giao-dien.cjs` mở từng trang ở năm cỡ máy, báo chữ đè nhau, nút chồng nhau, nút xuống dòng, chữ bị cắt. Thêm `BAM=1` thì bấm thử từng nút và báo nút nào làm đổi chỗ nằm ngoài màn hình. Sửa giao diện xong nên chạy lại.
+
+Nguồn tham khảo: [Baymard, mua hàng trên điện thoại](https://baymard.com/blog/mobile-ux-ecommerce).
 
 ## Khối tự hiện khi lướt tới
 
@@ -144,7 +172,7 @@ Ba hiệu ứng lấy từ [React Bits](https://reactbits.dev): số đếm khi 
 
 ## Chưa chắc
 
-- Chưa chạy trên điện thoại thật. Độ mượt mới xem trên máy không có card đồ họa.
+- Bản điện thoại mới dò trên máy giả lập iPhone, iPad. Cần xem lại một vòng trên Safari thật.
 - Chưa hỏi người dùng thật có thích hay thấy rối không. Nên cho 5 người xem trang chủ rồi hỏi: "Chợ này bán gì, đặt thế nào?"
 
 ## Muốn sửa thì mở tệp nào
@@ -159,6 +187,7 @@ Ba hiệu ứng lấy từ [React Bits](https://reactbits.dev): số đếm khi 
 | Trang Cách hoạt động | `src/ui/theo-bo-rau.tsx`, `src/app/theo-bo.css`, `src/domain/soi-lat.ts` |
 | Bảng món theo rau | `src/ui/ban-an.tsx` |
 | Trang làm việc của bốn vai | `src/app/viec.css`, `src/ui/shell.tsx` |
+| Cách bày trên điện thoại, iPad | `src/app/dien-thoai.css`, `src/app/cam-ung.css` |
 | Tên mục, ảnh đầu trang | `src/ui/muc.ts` |
 | Chữ ở từng cảnh | `src/ui/vuon/vu-rau.tsx` |
 | Màu, khoảng cách của website | `src/app/vuon.css` |

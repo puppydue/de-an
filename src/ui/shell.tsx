@@ -30,7 +30,7 @@ export async function Shell({ user, children }: { user: User; children: ReactNod
           {shop && <TopNav items={items} />}
           <Chuong unread={unread} />
           {shop && <GioNut hang={hang} canOrder />}
-          <Link href="/tai-khoan" className="flex min-h-11 items-center gap-2 text-[15px] font-medium whitespace-nowrap lien-ten"><CircleUser className="size-5.5 shrink-0 text-mo" aria-hidden="true" /><span className="truncate max-sm:sr-only">{user.name}</span></Link><Leave />
+          <Link href="/tai-khoan" className="flex min-h-11 min-w-11 items-center justify-center gap-2 text-[15px] font-medium whitespace-nowrap lien-ten"><CircleUser className="size-5.5 shrink-0 text-mo" aria-hidden="true" /><span className="truncate max-sm:sr-only">{user.name}</span></Link><Leave />
         </div>
       </header>
       {shop ? <main className="lam-chinh khung">{children}</main> : (
@@ -41,13 +41,13 @@ export async function Shell({ user, children }: { user: User; children: ReactNod
           <main className="lam-chinh">{children}</main>
         </div>
       )}
-      <HienDan /><BottomNav role={user.role} items={items} more={more} gio={shop} />
+      <HienDan /><BottomNav role={user.role} items={items} more={more} gio={shop} an />
     </div>
   );
 }
 /** Đầu trang: ảnh thật của mục, tên trang chữ lớn, mép dưới lượn như mặt luống. `action`: nút chính; `so`: vài con số cần thấy ngay. */
 export const Title = ({ children, note, action, so, duoi }: { children: ReactNode; note?: ReactNode; action?: ReactNode; /** Khối rộng nằm dưới tên trang. */ duoi?: ReactNode; so?: [string, ReactNode][] }) => (
-  <div className="dau-lam"><AnhDau /><div className="dau-trong"><DuongVe /><div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5"><div className="max-w-2xl"><h1>{children}</h1>{note && <p className="mt-2.5">{note}</p>}</div>{action && <div className="flex flex-wrap gap-2.5">{action}</div>}</div>{so && <SoDau so={so} />}{duoi && <div className="mt-8">{duoi}</div>}<TheTrang /></div></div>
+  <div className="dau-lam"><AnhDau /><div className="dau-trong"><DuongVe /><div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5"><div className="max-w-2xl"><h1>{children}</h1>{note && <p className="mt-2.5">{note}</p>}</div>{action && <div className="hai-nut dau-nut flex flex-wrap gap-2.5">{action}</div>}</div>{so && <SoDau so={so} />}{duoi && <div className="mt-8">{duoi}</div>}<TheTrang /></div></div>
 );
 export const SoDau = ({ so }: { so: [string, ReactNode][] }) => <dl className="so-dau">{so.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
 export const Empty = ({ children, anh = "cay-con", action }: { children: ReactNode; anh?: string; action?: ReactNode }) => <div className="trong-tron"><Photo id={anh} decorative className="trong-anh" sizes="220px" /><div><p>{children}</p>{action && <div className="mt-4">{action}</div>}</div></div>;

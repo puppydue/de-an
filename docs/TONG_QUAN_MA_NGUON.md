@@ -192,6 +192,7 @@ de-an/
 │   │   ├── hanh-dong.ts          ★ mọi nút bấm trên web đều đi qua đây
 │   │   ├── globals.css           màu, chữ, khung chung
 │   │   ├── viec.css              kiểu dáng trang làm việc của bốn vai: cột mục lục, đầu trang, sổ tay, phiếu
+│   │   ├── dien-thoai.css        cách bày riêng cho điện thoại, iPad: vuốt ngang, thanh dưới, hai cột
 │   │   ├── vuon.css              kiểu dáng riêng của website: vườn, luống, dải món, chuyển trang
 │   │   ├── layout.tsx            khung HTML, tên web, nạp sw.js
 │   │   ├── error.tsx, not-found.tsx, manifest.ts, icon.svg, apple-icon.png
@@ -1058,7 +1059,7 @@ PostgreSQL, **52 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy
 
 ## 11. Kiểm thử
 
-Chạy: `npm test` (448 kiểm thử). Phần nghiệp vụ chạy **hai lượt**: trên bản xem thử và trên PostgreSQL trong ứng dụng, để hai bản luôn cho cùng kết quả. Dữ liệu kiểm thử tách riêng, không đụng `.data/`. Không gọi AI thật, không gửi thông báo thật, không chuyển tiền.
+Chạy: `npm test` (449 kiểm thử). Phần nghiệp vụ chạy **hai lượt**: trên bản xem thử và trên PostgreSQL trong ứng dụng, để hai bản luôn cho cùng kết quả. Dữ liệu kiểm thử tách riêng, không đụng `.data/`. Không gọi AI thật, không gửi thông báo thật, không chuyển tiền.
 
 | Tệp | Kiểm tra |
 |---|---|
@@ -1079,6 +1080,7 @@ Chạy: `npm test` (448 kiểm thử). Phần nghiệp vụ chạy **hai lượt
 | `tests/ket-noi.test.ts` | Khóa AI điền trên web, chuyển tin có chữ ký |
 | `tests/soi-lat.test.ts` | Sợi lạt và lịch lứa mẫu ở trang Cách hoạt động |
 | `tests/mua-sam.test.ts` | Giỏ, địa chỉ, ảnh cổng, hỏi đáp, máy làm thay, bản tin, bảng tổng hợp, quyền xem |
+| `tests/trinh-duyet/do-giao-dien.cjs` | Dò chữ đè, nút chồng, nút xuống dòng ở năm cỡ máy. `BAM=1` thì bấm thử từng nút |
 | `tests/trinh-duyet/chup-man-hinh.cjs`, `chup-huong-dan.cjs` | Chụp lại ảnh trong khung điện thoại và ảnh sách hướng dẫn |
 | `tests/chung.ts`, `tests/trong.ts` | Đồ dùng chung cho kiểm thử |
 | `tests/trinh-duyet/chay.sh` | Mở trình duyệt thật, bấm trọn từ web trống tới xóa tài khoản và nạp lại sao lưu |

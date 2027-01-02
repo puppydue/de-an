@@ -57,6 +57,8 @@ export async function tick(db: Database, dir: string): Promise<string[]> {
   const auto = await JOBS["lam-thay"](db).catch((e) => { console.error("[VIỆC TỰ ĐỘNG] lam-thay:", e); return { did: [] }; });
   if (auto.did.length) did.push("lam-thay");
   await step("giao-hang", () => JOBS["giao-hang"](db), null);
+  await step("khieu-nai", () => JOBS["khieu-nai"](db), null);
+  await step("chuyen-tien", () => JOBS["chuyen-tien"](db), null);
   await step("gui-thong-bao", () => JOBS["gui-thong-bao"](db), null);
   await step("gui-email", () => JOBS["gui-email"](db), null);
   return did;

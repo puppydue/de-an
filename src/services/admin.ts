@@ -2,7 +2,7 @@
 import type { Database, Writer } from "@/data/db";
 import type { Crop, User } from "@/data/types";
 import { isDate, ngay, vnDate } from "@/domain/dates";
-import { NO_AUTO } from "@/domain/auto";
+import { FULL_AUTO } from "@/domain/auto";
 import { isMedicalClaim } from "@/domain/dishes";
 import { insertUser } from "./accounts";
 import { audit, fail, must, newId, notify, requireRole } from "./core";
@@ -25,7 +25,7 @@ export async function saveCoop(db: Database, user: User, i: { id: string; name: 
     if (!id) {
       requireRole(user, "coordinator");
       const made = newId("HTX");
-      await w.insert("cooperatives", { id: made, ...row, active: true, photo_id: null, auto: { ...NO_AUTO }, logo_id: null, cert: null });
+      await w.insert("cooperatives", { id: made, ...row, active: true, photo_id: null, auto: { ...FULL_AUTO }, logo_id: null, cert: null });
       await audit(w, now, user, { entity: "cooperative", entity_id: made, cooperative_id: made, action: "Thêm HTX", reason: row.name });
       return made;
     }

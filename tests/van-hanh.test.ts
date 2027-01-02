@@ -146,11 +146,13 @@ describe.each(BENCHES)("tiền, góp ý, quản lý trên bản %s", (_n, make) 
   it("cài đặt: kiểm số, tự mở đợt đúng thứ và không mở trùng", async () => {
     await expect(saveBank(b.db, u("u-HTX-TL"), { bin: "970436", account: "123456", name: "A" })).rejects.toThrow("quyền"); await expect(saveBank(b.db, boss(), { bin: "970436", account: "12", name: "A" })).rejects.toThrow("Số tài khoản");
     await saveBank(b.db, boss(), { bin: "970436", account: "0123 456", name: "cho luong" }); expect((await b.db.system(getSettings)).bank).toEqual({ bin: "970436", account: "0123456", name: "CHO LUONG" });
-    const { JOBS } = await import("@/services/jobs"); expect(await JOBS["mo-dot"](b.db)).toEqual({ opened: null });
+    const { JOBS } = await import("@/services/jobs"); expect(await JOBS["mo-dot"](b.db)).toEqual({ opened: [] });
     // 04/03/2026 là thứ tư; đợt 5 hái thứ bảy, đợt 6 hái thứ bảy tuần sau; chọn thứ hai 09/03.
     await saveAutoRound(b.db, boss(), { on: true, harvestWeekday: 1, deliverAfterDays: 1, openDaysBefore: 6, lockHour: 18 });
-    const r = await JOBS["mo-dot"](b.db); expect(await b.db.system((x) => x.get("sale_rounds", r.opened!))).toMatchObject({ harvest_on: addDays(today, 5), deliver_on: addDays(today, 6), status: "open" });
-    expect(await JOBS["mo-dot"](b.db)).toEqual({ opened: null });
+    const r = await JOBS["mo-dot"](b.db); expect(await b.db.system((x) => x.get("sale_rounds", r.opened[0]))).toMatchObject({ harvest_on: addDays(today, 5), deliver_on: addDays(today, 6), status: "open" });
+    expect(await JOBS["mo-dot"](b.db)).toEqual({ opened: [] });
+    // Hai ngày hái một tuần thì mở đủ cả hai.
+    await saveAutoRound(b.db, boss(), { on: true, harvestWeekday: 1, harvestWeekdays: [1, 2], deliverAfterDays: 0, openDaysBefore: 6, lockHour: 18 }); expect((await JOBS["mo-dot"](b.db)).opened).toHaveLength(1);
   });
   it("giới hạn số lần gọi AI mỗi ngày", async () => { let n = 0; while (await spendAi(b.db, u("u-GD-01"))) n++; expect(n).toBe(30); b.setDays(1); expect(await spendAi(b.db, u("u-GD-01"))).toBe(true); });
 });

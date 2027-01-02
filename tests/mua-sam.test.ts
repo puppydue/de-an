@@ -86,7 +86,7 @@ describe.each(BENCHES)("mua sắm và máy làm thay trên bản %s", (_n, make)
 
   it("máy không làm gì khi chưa bật", async () => { await lock(); b.setDays(H); for (const m of ["u-HTX-TL", "u-HTX-LH"]) await saveAuto(b.db, u(m), { start: false, finish: false, keep: false }); expect((await runAuto(b.db)).did).toEqual([]); expect((await tickets()).every((t) => t.status === "new")).toBe(true); });
 
-  it("máy tự mở, tự chốt khi đủ, tự giao; hụt thì để người", async () => {
+  it("máy tự mở, tự chốt khi đủ, tự giao phần đã đủ; hụt thì chờ HTX một giờ", async () => {
     await lock(); b.setDays(H);
     for (const m of ["u-HTX-TL", "u-HTX-LH"]) await saveAuto(b.db, u(m), { start: true, finish: true, keep: false });
     await saveAutoDeliver(b.db, boss(), true); await runAuto(b.db);
@@ -94,7 +94,9 @@ describe.each(BENCHES)("mua sắm và máy làm thay trên bản %s", (_n, make)
     const say = async (coop: string, minus = 0) => { for (const [id, kg] of Object.entries(await need(coop))) await reportHarvest(b.db, u(`u-${(await batch(id)).farmer_id}`), { roundId: "DOT-05", batchId: id, kg: Math.round((kg - minus) * 1000) / 1000 }); };
     await say("HTX-TL"); await say("HTX-LH", 0.1); await runAuto(b.db);
     const by = Object.fromEntries((await tickets()).map((t) => [t.cooperative_id, t.status])); expect(by).toEqual({ "HTX-TL": "gathered", "HTX-LH": "harvesting" });
-    expect(await b.db.system((r) => r.list("preorders", { round_id: "DOT-05", status: "delivering" }))).toHaveLength(0);
+    // Đơn chỉ có rau của HTX đã xong thì đi trước, đơn có rau HTX kia thì ở lại.
+    const gone = await b.db.system((r) => r.list("preorders", { round_id: "DOT-05", status: "delivering" })), lines = await b.db.system((r) => r.list("allocations", { preorder_id: gone.map((o) => o.id), status: "active" }));
+    expect(gone.length).toBeGreaterThan(0); expect(lines.every((a) => a.cooperative_id === "HTX-TL")).toBe(true);
     await say("HTX-LH"); await runAuto(b.db); b.setDays(H + 1); await runAuto(b.db);
     expect((await b.db.system((r) => r.list("preorders", { round_id: "DOT-05", status: "delivering" }))).length).toBeGreaterThan(0);
     expect((await b.db.system((r) => r.list("audit_logs", { entity: "harvest_ticket" }))).some((a) => a.actor_id !== "u-HTX-TL" && a.cooperative_id === "HTX-TL" && /Hệ thống/.test(a.actor_name))).toBe(true);

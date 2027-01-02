@@ -47,7 +47,12 @@ export interface Commitment { id: string; cooperative_id: string; crop_id: strin
 export interface Household { id: string; name: string; size: number; tastes: string[]; avoid: string[]; meals_per_week: number; district: string; accepts_messages: boolean; phone: string | null; address: string | null; delivery_note: string | null; refund_account: string | null; consent_at: TimeStr | null; created_at: TimeStr;
   /** Chỉ gửi email khi đã bấm xác nhận. Email quảng cáo cần thêm một lần đồng ý riêng. */
   email: string | null; email_verified_at: TimeStr | null; email_marketing: boolean; email_consent_at: TimeStr | null;
-  /** Loại rau đã thả tim. */ favorites: string[]; addresses: SavedAddress[]; /** Ảnh cổng nhà cho người giao dễ tìm. */ gate_photo: string | null; menu: SavedMenu | null; /** Vị trí nhà, chỉ có khi khách tự ghim. */ lat: number | null; lng: number | null }
+  /** Loại rau đã thả tim. */ favorites: string[]; addresses: SavedAddress[]; /** Ảnh cổng nhà cho người giao dễ tìm. */ gate_photo: string | null; menu: SavedMenu | null; /** Vị trí nhà, chỉ có khi khách tự ghim. */ lat: number | null; lng: number | null; /** Nơi nhận tiền hoàn. */ refund_bank: BankTo | null }
+export interface BankTo { bin: string; account: string; name: string }
+/** Tài khoản nhận tiền rau của HTX, chỉ HTX đó và chợ xem được. id = mã HTX. */
+export interface CoopBank extends BankTo { id: string; changed_at: TimeStr }
+/** Một lệnh chuyển tiền đi: trả HTX hoặc hoàn khách. ref không trùng nên không thể chuyển hai lần cho một việc. */
+export interface Transfer { id: string; kind: "coop" | "refund"; ref: string; cooperative_id: string | null; household_id: string | null; round_id: string | null; preorder_id: string | null; amount: number; fee: number; deducted: number; to_bin: string | null; to_account: string | null; to_name: string | null; status: "waiting" | "sending" | "done" | "failed"; attempts: number; provider_id: string | null; error: string | null; created_at: TimeStr; sent_at: TimeStr | null; done_at: TimeStr | null }
 /** Câu trả lời về mâm cơm và thực đơn đã lưu. meals: ngày, mã món, mã rau. */
 export interface SavedMenu { wish: MenuWish; meals: { date: DateStr; dishes: { dishId: string; cropId: string }[] }[]; savedAt: TimeStr }
 export interface Dish { id: string; name: string; intro: string; tags: string[]; allergens: string[]; self_prep: string[]; approved: boolean; photo_id: string | null }
@@ -83,9 +88,9 @@ export interface Account { id: string; phone: string; password_hash: string; mus
 /** Phiên đăng nhập. id = mã băm của vé trong cookie, nên lộ bảng này cũng không đăng nhập được. */
 export interface Session { id: string; user_id: string; device: string; created_at: TimeStr; expires_at: TimeStr; seen_at: TimeStr }
 export interface Setting { id: string; value: unknown }
-export interface Payment { id: string; preorder_id: string | null; amount: number; method: "bank" | "manual"; bank_ref: string | null; memo: string; status: "matched" | "unmatched" | "ignored"; note: string | null; created_by: string; created_at: TimeStr }
+export interface Payment { id: string; preorder_id: string | null; amount: number; method: "bank" | "manual" | "credit"; bank_ref: string | null; memo: string; status: "matched" | "unmatched" | "ignored"; note: string | null; created_by: string; created_at: TimeStr }
 export interface Payout { id: string; round_id: string; cooperative_id: string; amount: number; fee: number; note: string | null; created_by: string; created_at: TimeStr }
-export interface Complaint { id: string; preorder_id: string; household_id: string; kind: "damaged" | "missing" | "wrong" | "late" | "other"; message: string; photo_id: string | null; status: "open" | "closed"; answer: string | null; refund: number; created_at: TimeStr; closed_at: TimeStr | null }
+export interface Complaint { id: string; preorder_id: string; household_id: string; kind: "damaged" | "missing" | "wrong" | "late" | "other"; message: string; photo_id: string | null; status: "open" | "closed"; answer: string | null; refund: number; created_at: TimeStr; closed_at: TimeStr | null; item_id: string | null; /** Số tiền khách xin hoàn. */ asked: number; /** Ai đang phải trả lời. */ stage: "coop" | "market"; cooperative_id: string | null; reply_by: TimeStr | null; /** HTX chịu khoản hoàn này; trống là chợ chịu. */ charged_to: string | null; decided_by: string | null; appealed: boolean }
 export interface Photo { id: string; kind: "crop" | "dish" | "log" | "complaint" | "apply" | "coop" | "gate" | "review" | "logo" | "cert" | "proof"; ref: string; mime: string; data: string; created_by: string; created_at: TimeStr }
 export interface PushSubscription { id: string; user_id: string; endpoint: string; p256dh: string; auth: string; created_at: TimeStr }
 export interface JobRun { id: string; job: string; ran_on: DateStr; ok: boolean; detail: string; created_at: TimeStr }
@@ -116,8 +121,8 @@ export interface HarvestReport { id: string; round_id: string; cooperative_id: s
 
 // ----- Giao hàng -----
 /** Người giao của chợ. token nằm trong đường dẫn riêng, nên chỉ điều phối thấy. Vị trí chỉ giữ điểm cuối cùng. */
-export interface Courier { id: string; name: string; phone: string; token: string; active: boolean; /** Khu hay chạy. Trống là khu nào cũng được. */ districts: string[]; lat: number | null; lng: number | null; seen_at: TimeStr | null; created_at: TimeStr }
-export interface Shipment { id: string; preorder_id: string; round_id: string; household_id: string; carrier: "own" | "ahamove" | "pickup"; courier_id: string | null; status: ShipStatus; stop: number; tries: number; carrier_ref: string | null; carrier_name: string | null; carrier_phone: string | null; carrier_fee: number | null; carrier_error: string | null; tracking_url: string | null; proof_photo: string | null; fail_reason: string | null; created_at: TimeStr; updated_at: TimeStr; delivered_at: TimeStr | null }
+export interface Courier { id: string; name: string; phone: string; token: string; active: boolean; /** Khu hay chạy. Trống là khu nào cũng được. */ districts: string[]; lat: number | null; lng: number | null; seen_at: TimeStr | null; created_at: TimeStr; /** Người của HTX nào. Trống là người của chợ. */ cooperative_id: string | null; /** Tự đăng ký, chờ HTX nhận. */ pending: boolean }
+export interface Shipment { id: string; preorder_id: string; round_id: string; household_id: string; carrier: "own" | "ahamove" | "pickup"; courier_id: string | null; status: ShipStatus; stop: number; tries: number; carrier_ref: string | null; carrier_name: string | null; carrier_phone: string | null; carrier_fee: number | null; carrier_error: string | null; tracking_url: string | null; proof_photo: string | null; fail_reason: string | null; created_at: TimeStr; updated_at: TimeStr; delivered_at: TimeStr | null; assigned_at: TimeStr | null; /** Giờ máy tự hẹn giao lại. */ next_at: TimeStr | null; /** Người đã để quá giờ không tới lấy. */ passed: string[] }
 export interface ShipmentEvent { id: string; shipment_id: string; household_id: string; status: string; note: string; by_name: string; created_at: TimeStr }
 
 /** Số liệu chụp lại lúc khóa đợt, để so sánh hai cách bán trên cùng bộ đơn. */
@@ -136,7 +141,7 @@ export interface Tables {
   complaints: Complaint; photos: Photo; push_subscriptions: PushSubscription; job_runs: JobRun; ai_usage: AiUsage;
   campaigns: Campaign; emails: Email; coop_crops: CoopCrop; old_harvests: OldHarvest; coop_applications: CoopApplication; ai_calls: AiCall;
   price_reports: PriceReport; news_items: NewsItem; questions: Question; harvest_reports: HarvestReport; voice_samples: VoiceSample;
-  couriers: Courier; shipments: Shipment; shipment_events: ShipmentEvent;
+  couriers: Courier; shipments: Shipment; shipment_events: ShipmentEvent; coop_banks: CoopBank; transfers: Transfer;
 }
 export type TableName = keyof Tables;
 export const TABLE_NAMES: TableName[] = [
@@ -146,9 +151,9 @@ export const TABLE_NAMES: TableName[] = [
   "accounts", "sessions", "settings", "payments", "payouts", "complaints", "photos", "push_subscriptions", "job_runs", "ai_usage",
   "campaigns", "emails", "coop_crops", "old_harvests", "coop_applications", "ai_calls",
   "price_reports", "news_items", "questions", "harvest_reports", "voice_samples",
-  "couriers", "shipments", "shipment_events",
+  "couriers", "shipments", "shipment_events", "coop_banks", "transfers",
 ];
 /** Bảng chỉ máy chủ được đọc, không vai nào xem qua lớp phân quyền. */
 export const SERVER_ONLY = new Set<TableName>(["accounts", "sessions", "settings", "photos", "push_subscriptions", "job_runs", "ai_usage", "voice_samples"]);
 /** Cột kiểu jsonb, cần đóng gói khi ghi vào PostgreSQL. */
-export const JSON_COLUMNS = new Set(["coop_crops.learned", "weekly_plans.items", "sale_rounds.match_input", "settings.value", "emails.content", "cooperatives.auto", "households.addresses", "households.menu", "cooperatives.cert", "sowing_plans.parts", "coop_applications.photos", "couriers.districts"]);
+export const JSON_COLUMNS = new Set(["coop_crops.learned", "weekly_plans.items", "sale_rounds.match_input", "settings.value", "emails.content", "cooperatives.auto", "households.addresses", "households.menu", "cooperatives.cert", "sowing_plans.parts", "coop_applications.photos", "couriers.districts", "households.refund_bank", "shipments.passed"]);

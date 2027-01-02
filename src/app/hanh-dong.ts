@@ -30,7 +30,9 @@ import * as Auto from "@/services/auto";
 import * as Bulletin from "@/services/bulletin";
 import { readPhoto as readPhotoService } from "@/services/reading";
 import * as Shop from "@/services/shop";
-import { answerComplaint as answerC, openComplaint as openC } from "@/services/complaints";
+import { answerComplaint as answerC, appeal as appealC, coopAnswer as coopC, openComplaint as openC } from "@/services/complaints";
+import { openMarket as openM } from "@/services/launch";
+import * as Transfers from "@/services/transfers";
 import * as Shelf from "@/services/coop-crops";
 import * as Mail from "@/services/email";
 import * as Mkt from "@/services/marketing";
@@ -209,7 +211,7 @@ export async function checkout(_: Result, d: FormData): Promise<Result & { done?
     const by = new Map<string, { cropId: string; kg: number }[]>();
     for (const k of d.keys()) { const [tag, round, crop] = k.split("|"); if (tag === "kg" && round && crop) by.set(round, [...(by.get(round) ?? []), { cropId: crop, kg: num(d, k) }]); }
     const db = getDb(), label = str(d, "ship"), note = str(d, "note"), ship = await Shop.chosenAddress(db, u, label, note);
-    ids = await Market.placeOrders(db, u, [...by].map(([roundId, items], i) => ({ roundId, items, ship, way: str(d, "way") === "pickup" ? "pickup" as const : "home" as const, slot: str(d, "slot"), shipNote: note.slice(0, 200) || null, ...(i === 0 ? { dishIds: d.getAll("dish").map(String), suggestedDishIds: d.getAll("suggested").map(String) } : {}) })));
+    ids = await Market.placeOrders(db, u, [...by].map(([roundId, items], i) => ({ roundId, items, ship, way: str(d, "way") === "pickup" ? "pickup" as const : "home" as const, slot: str(d, "slot"), useCredit: d.get("credit") === "on", shipNote: note.slice(0, 200) || null, ...(i === 0 ? { dishIds: d.getAll("dish").map(String), suggestedDishIds: d.getAll("suggested").map(String) } : {}) })));
     return "Đã giữ chỗ.";
   });
   return r.ok ? { ...r, done: ids.length === 1 ? `/cho/don/${ids[0]}?moi=1` : "/cho/don?moi=1" } : r;
@@ -301,8 +303,19 @@ export async function stopMail(_: Result, d: FormData): Promise<Result> {
 export const assignPayment = async (_: Result, d: FormData) => run(async (u) => { await Pay.assignPayment(getDb(), u, str(d, "id"), str(d, "order")); return "Đã gắn vào đơn."; });
 export const ignorePayment = async (_: Result, d: FormData) => run(async (u) => { await Pay.ignorePayment(getDb(), u, str(d, "id"), str(d, "reason")); return "Đã gác khoản này."; });
 export const recordPayout = async (_: Result, d: FormData) => run(async (u) => { await Pay.recordPayout(getDb(), u, { roundId: str(d, "round"), coopId: str(d, "coop"), note: str(d, "note") }); return "Đã ghi trả tiền cho HTX."; });
-export const saveRefundAccount = async (_: Result, d: FormData) => run(async (u) => { await Pay.saveRefundAccount(getDb(), u, str(d, "account")); return "Đã lưu nơi nhận tiền hoàn."; });
-export const openComplaint = async (_: Result, d: FormData) => run(async (u) => { await openC(getDb(), u, { orderId: str(d, "id"), kind: str(d, "kind"), message: str(d, "message"), photo: str(d, "photo") }); return "Đã gửi. Chợ sẽ trả lời ngay trong trang này."; });
+export const saveRefundAccount = async (_: Result, d: FormData) => run(async (u) => { await Transfers.saveRefundBank(getDb(), u, { bin: str(d, "bin"), account: str(d, "account"), name: str(d, "name") }); return "Đã lưu nơi nhận tiền hoàn."; });
+export const openComplaint = async (_: Result, d: FormData) => run(async (u) => { await openC(getDb(), u, { orderId: str(d, "id"), kind: str(d, "kind"), message: str(d, "message"), photo: str(d, "photo"), itemId: str(d, "item") || undefined, share: opt(d, "share") }); return "Đã gửi. Kết quả hiện ngay trong trang này."; });
+export const coopAnswer = async (_: Result, d: FormData) => run(async (u) => { const agree = str(d, "agree") === "1"; await coopC(getDb(), u, { id: str(d, "id"), agree, answer: str(d, "answer") }); return agree ? "Đã đồng ý hoàn tiền cho khách." : "Đã gửi câu trả lời cho khách."; });
+export const appealComplaint = async (_: Result, d: FormData) => run(async (u) => { await appealC(getDb(), u, str(d, "id")); return "Đã nhờ chợ xem lại."; });
+export const claimPayment = async (_: Result, d: FormData) => run(async (u) => ((await Pay.claimPayment(getDb(), u, str(d, "id"), str(d, "memo"))) ? "Đã nhận ra tiền của bạn." : fail("Chưa thấy khoản này. Ngân hàng có khi báo chậm vài phút; hãy chép đúng nội dung chuyển khoản rồi thử lại.")));
+export const saveCoopBank = async (_: Result, d: FormData) => run(async (u) => { await Transfers.saveCoopBank(getDb(), u, { bin: str(d, "bin"), account: str(d, "account"), name: str(d, "name") }); return "Đã lưu tài khoản nhận tiền."; });
+export const markSent = async (_: Result, d: FormData) => run(async (u) => `Đã ghi ${await Transfers.markSent(getDb(), u, d.getAll("id").map(String))} khoản đã chuyển.`);
+export const retryTransfer = async (_: Result, d: FormData) => run(async (u) => { await Transfers.retryTransfer(getDb(), u, str(d, "id")); return "Máy sẽ chuyển lại trong một phút."; });
+export const savePayos = async (_: Result, d: FormData) => run(async (u) => { if (d.get("bo") === "1") { await Transfers.dropPayos(getDb(), u); return "Đã bỏ khóa payOS."; } await Transfers.savePayos(getDb(), u, { clientId: str(d, "client"), apiKey: str(d, "key"), checksum: str(d, "checksum") }); return "Đã lưu khóa payOS."; });
+export const testPayos = async () => run(async (u) => Transfers.testPayos(getDb(), u));
+export const openMarket = async (_: Result, d: FormData) => run(async (u) => openM(getDb(), u, str(d, "on") === "1"));
+export const savePayRule = async (_: Result, d: FormData) => run(async (u) => { await Settings.savePayRule(getDb(), u, { auto: d.get("auto") === "on", holdDays: num(d, "hold"), maxEach: num(d, "each"), maxDay: num(d, "day"), autoMax: num(d, "max"), autoTimes: num(d, "times"), replyHours: num(d, "hours"), bearer: str(d, "bearer") }); return "Đã lưu luật tiền."; });
+export const joinCourier = async (_: Result, d: FormData): Promise<Result> => { try { const c = await caller(); Accounts.throttle(`giao:${c.ip}`, 10, 60); await Ship.joinCourier(getDb(), { name: str(d, "name"), phone: str(d, "phone"), districts: d.getAll("district").map(String), coopId: str(d, "coop"), ok: d.get("ok") === "on" }); return { ok: "Đã gửi. HTX sẽ gọi bạn rồi gửi đường dẫn nhận giỏ." }; } catch (e) { if (e instanceof AppError) return { error: e.message }; console.error(e); return { error: "Có lỗi, bạn thử lại giúp nhé." }; } };
 export const answerComplaint = async (_: Result, d: FormData) => run(async (u) => { await answerC(getDb(), u, { id: str(d, "id"), answer: str(d, "answer"), refund: opt(d, "refund") ?? 0 }); return "Đã trả lời khách."; });
 
 // ----- Quản lý danh mục, người dùng, cài đặt -----
@@ -332,7 +345,7 @@ export const issuePassword = async (_: Result, d: FormData) => run(async (u) => 
 export const setUserActive = async (_: Result, d: FormData) => run(async (u) => { await Accounts.setUserActive(getDb(), u, str(d, "id"), str(d, "active") === "1"); return "Đã lưu."; });
 export const saveBank = async (_: Result, d: FormData) => run(async (u) => { await Settings.saveBank(getDb(), u, { bin: str(d, "bin"), account: str(d, "account"), name: str(d, "name") }); return "Đã lưu tài khoản nhận tiền."; });
 export const saveShop = async (_: Result, d: FormData) => run(async (u) => { await Settings.saveShop(getDb(), u, { hotline: str(d, "hotline"), maxUnpaidKg: num(d, "max"), feePercent: num(d, "fee") }); return "Đã lưu cài đặt."; });
-export const saveAutoRound = async (_: Result, d: FormData) => run(async (u) => { await Settings.saveAutoRound(getDb(), u, { on: d.get("on") === "on", harvestWeekday: num(d, "weekday"), deliverAfterDays: num(d, "deliver"), openDaysBefore: num(d, "before"), lockHour: num(d, "hour") }); return "Đã lưu lịch mở đợt."; });
+export const saveAutoRound = async (_: Result, d: FormData) => run(async (u) => { await Settings.saveAutoRound(getDb(), u, { on: d.get("on") === "on", harvestWeekday: Number(d.getAll("weekday")[0] ?? 6), harvestWeekdays: d.getAll("weekday").map(Number), deliverAfterDays: num(d, "deliver"), openDaysBefore: num(d, "before"), lockHour: num(d, "hour") }); return "Đã lưu lịch mở đợt."; });
 
 // ----- Giao hàng -----
 /** Người giao bấm trên trang riêng, không có tài khoản, nên kiểm bằng vé trong đường dẫn. */

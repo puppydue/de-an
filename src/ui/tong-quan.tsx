@@ -1,8 +1,10 @@
 /** Mảnh ghép của các trang tổng quan: ô số, danh sách việc, lịch lứa rau. */
-import { ArrowRight, CheckCheck, CircleAlert, Cog, type LucideIcon } from "lucide-react";
+import { ArrowRight, CheckCheck, Circle, CircleAlert, CircleCheck, Cog, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { addDays, diffDays, gioNgay, ngay, soKg } from "@/domain/dates";
+import type { ReadyStep } from "@/domain/tu-chay";
+import type { FlowStep } from "@/services/dashboard";
 import { URGENCY, type Task } from "@/domain/tasks";
 import { CropPhoto } from "./photo";
 
@@ -14,13 +16,20 @@ export const OSo = ({ label, value, note, href, Icon, tone }: { label: string; v
 /** Bốn con số nằm chung một tấm, gối lên mép dưới của đầu trang. */
 export const HangSo = ({ children }: { children: ReactNode }) => <div className="dai-so">{children}</div>;
 /** Việc cần làm, gấp xếp trước. Việc gấp nhất đứng riêng, chữ lớn. Hết việc thì nói rõ là hết. */
-export function ViecCanLam({ tasks, max = 6, empty = "Không có việc nào đang chờ bạn." }: { tasks: Task[]; max?: number; empty?: string }) {
+export function ViecCanLam({ tasks, title = "Việc cần làm", max = 6, empty = "Không có việc nào đang chờ bạn" }: { title?: string; tasks: Task[]; max?: number; empty?: string }) {
   const gap = tasks[0] && tasks[0].urgency < 2 ? tasks[0] : null, con = gap ? tasks.slice(1) : tasks;
   const row = (t: Task) => <li key={t.key}><Link href={t.href} className="viec viec-hang" data-gap={t.urgency}><i aria-hidden="true" /><span><span className="flex flex-wrap items-baseline gap-x-2.5"><b className="leading-snug font-semibold">{t.title}</b><span className="phu text-sm">{URGENCY[t.urgency]}</span></span><span className="phu block text-[15px] leading-snug">{t.body}</span></span><span className="mui-ten flex items-center gap-1.5 font-semibold text-la"><span className="max-sm:sr-only">{t.action}</span><ArrowRight className="size-5" aria-hidden="true" /></span></Link></li>;
-  return <section className="the-so" aria-labelledby="viec"><h2 id="viec" className="mb-4">Việc cần làm{tasks.length > 0 && <span className="ml-2 font-sans text-base font-semibold text-mo">{tasks.length}</span>}</h2>
+  return <section className="the-so" aria-labelledby="viec"><h2 id="viec" className="mb-4">{title}{tasks.length > 0 && <span className="ml-2 font-sans text-base font-semibold text-mo">{tasks.length}</span>}</h2>
     {gap && <Link href={gap.href} className="viec-dau"><span><span className="flex items-center gap-2 text-[15px] text-white/85"><CircleAlert className="size-4.5 text-ma" aria-hidden="true" />{URGENCY[gap.urgency]}</span><b className="mt-1.5 block">{gap.title}</b><span className="mt-1 block text-white/85">{gap.body}</span></span><span className="nut nut-ma mui-ten">{gap.action}</span></Link>}
     {con.length > 0 && <ul className="-mx-2 divide-y divide-vien">{con.slice(0, max).map(row)}</ul>}{con.length > max && <details><summary className="lien-nho">Xem thêm {con.length - max} việc</summary><ul className="-mx-2 divide-y divide-vien">{con.slice(max).map(row)}</ul></details>}
     {!tasks.length && <p className="flex items-center gap-3 rounded-xl bg-non px-4 py-4 font-medium text-la-dam"><CheckCheck className="size-6 shrink-0" aria-hidden="true" />{empty}</p>}</section>;
+}
+/** Đường rau: sợi lạt buộc sáu chặng của một đơn lại với nhau. Chặng nào máy tự chạy thì sợi lạt liền, chặng nào làm tay thì đứt. */
+export const DuongRau = ({ steps }: { steps: FlowStep[] }) => <ol className="duong-rau" aria-label="Đơn đang ở chặng nào">{steps.map((s) => <li key={s.key} data-tay={!s.auto || undefined}><Link href={s.href}><span className="duong-ten">{s.name}</span><b>{s.big}</b><small>{s.small}</small>{!s.auto && <small className="text-ot">Đang làm tay</small>}</Link></li>)}</ol>;
+/** Danh sách chuẩn bị trước khi mở chợ. Đủ hết thì thu lại thành một dòng. */
+export function CacBuocMo({ steps, on }: { steps: ReadyStep[]; on: boolean }) {
+  const miss = steps.filter((s) => !s.ok), must = miss.some((s) => s.must), row = (s: ReadyStep) => <li key={s.key}><Link href={s.href} className="buoc-mo" data-ok={s.ok || undefined}>{s.ok ? <CircleCheck className="size-5 text-la" aria-label="Xong" /> : <Circle className={`size-5 ${s.must ? "text-ot" : "text-mo"}`} aria-label={s.must ? "Bắt buộc, chưa xong" : "Nên có, chưa xong"} />}<span><b>{s.title}</b><small>{s.body}</small></span></Link></li>;
+  return <section className="the-so"><h2>Thiết lập</h2><p className="phu mt-1">{miss.length ? must ? "Còn thiếu mới mở chợ được" : on ? "Làm thêm để đỡ bấm tay" : "Đủ để mở chợ" : "Đã đủ, không còn gì phải khai"}</p>{miss.length > 0 && <ul className="mt-3">{miss.map(row)}</ul>}<details className="mt-2"><summary className="lien-nho">{steps.length - miss.length} mục đã xong</summary><ul>{steps.filter((s) => s.ok).map(row)}</ul></details></section>;
 }
 /** Đường đi của một đợt: mở đơn, khóa, hái, giao. Biết đang ở đoạn nào. */
 export function DuongDot({ r, today, now }: { r: { open_at: string; lock_at: string; harvest_on: string; deliver_on: string; status: string }; today: string; now: string }) {

@@ -33,6 +33,22 @@ export const GIA_DINH = {
   platformFeePercent: 0,
   /** Khách được báo vấn đề trong bấy nhiêu ngày sau khi nhận rau. */
   complaintDays: 3,
+
+  // ----- Sàn tự chạy. Điều phối đổi được trong Cài đặt -----
+  /** HTX không đồng ý hoàn thì khách có bấy nhiêu ngày để nhờ chợ xem lại. */
+  appealDays: 1,
+  /** Khiếu nại từ mức này trở xuống, có ảnh, thì máy hoàn ngay; một nhà tối đa bấy nhiêu lần trong 90 ngày; HTX có bấy nhiêu giờ để trả lời. */
+  claim: { autoMax: 50000, autoTimes: 2, replyHours: 24 },
+  /** Tiền đi: giữ 3 ngày sau khi khách nhận rau; một lệnh và một ngày máy được tự chuyển tối đa bấy nhiêu; đổi số tài khoản thì chờ 24 giờ. */
+  pay: { holdDays: 3, maxEach: 5000000, maxDay: 20000000, bankWaitHours: 24 },
+  /** Hộ báo hái hụt thì chờ HTX xem bấy nhiêu phút rồi máy tự chốt. */
+  shortWaitMinutes: 60,
+  /** Tới giờ này của ngày giao mà HTX chưa gom xong thì máy hoàn tiền phần rau đó cho khách. */
+  lateHour: 18,
+  /** Người giao để quá bấy nhiêu phút không tới lấy thì đổi người khác, nếu còn người. */
+  courierWaitMinutes: 60,
+  /** Giao hỏng tối đa bấy nhiêu lần, sau đó trả về, hoàn tiền rau, không hoàn phí giao. */
+  shipTries: 2,
   /** Mỗi người được gọi AI tối đa bấy nhiêu lần một ngày; quá thì dùng luật. */
   aiCallsPerDay: 30,
   /** Chỗ lấy nhiệt độ mỗi ngày: trung tâm Đà Nẵng. */

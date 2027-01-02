@@ -6,6 +6,7 @@ import * as Market from "@/services/market";
 import { getComparisons, getMetrics } from "@/services/metrics";
 import * as Plan from "@/services/planning";
 import * as Rescue from "@/services/rescue";
+import { getSettings, saveMarketing } from "@/services/settings";
 import * as Rounds from "@/services/rounds";
 import { JOBS } from "@/services/jobs";
 import { getSuggestions } from "@/services/suggest";
@@ -182,6 +183,7 @@ describe.each(BENCHES)("nghiệp vụ trên bản %s", (_n, make) => {
   });
 
   it("cứu rau: chỉ soạn tin cho nhà đồng ý nhận, bấm gửi mới gửi", async () => {
+    const s = await b.db.system(getSettings); await saveMarketing(b.db, u("u-dieu-phoi"), { ...s.marketing, flows: { ...s.marketing.flows, rescue: "draft" } });
     const r = await Rescue.draftNow(b.db, u("u-dieu-phoi"));
     expect(r.drafts).toBeGreaterThan(0);
     expect((await Rescue.draftNow(b.db, u("u-dieu-phoi"))).drafts).toBe(0); // không soạn trùng

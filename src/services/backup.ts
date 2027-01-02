@@ -27,7 +27,10 @@ export function readBackup(file: string): State {
   const s = Object.fromEntries(TABLE_NAMES.map((t) => [t, x.tables[t] ?? []])) as unknown as State;
   // Bản sao lưu từ trước khi có các cột này.
   s.cooperatives = s.cooperatives.map((c) => ({ ...c, photo_id: c.photo_id ?? null, auto: c.auto ?? { ...NO_AUTO } }));
-  s.households = s.households.map((h) => ({ ...h, favorites: h.favorites ?? [], addresses: h.addresses ?? [], gate_photo: h.gate_photo ?? null }));
+  s.households = s.households.map((h) => ({ ...h, favorites: h.favorites ?? [], addresses: h.addresses ?? [], gate_photo: h.gate_photo ?? null, refund_bank: h.refund_bank ?? null }));
+  s.complaints = s.complaints.map((c) => ({ ...c, item_id: c.item_id ?? null, asked: c.asked ?? 0, stage: c.stage ?? "market", cooperative_id: c.cooperative_id ?? null, reply_by: c.reply_by ?? null, charged_to: c.charged_to ?? null, decided_by: c.decided_by ?? null, appealed: c.appealed ?? false }));
+  s.couriers = s.couriers.map((c) => ({ ...c, cooperative_id: c.cooperative_id ?? null, pending: c.pending ?? false }));
+  s.shipments = s.shipments.map((x) => ({ ...x, assigned_at: x.assigned_at ?? null, next_at: x.next_at ?? null, passed: x.passed ?? [] }));
   s.coop_applications = s.coop_applications.map((a) => ({ ...a, photos: a.photos ?? [] }));
   s.reviews = s.reviews.map((r) => ({ ...r, photo_id: r.photo_id ?? null }));
   return s;

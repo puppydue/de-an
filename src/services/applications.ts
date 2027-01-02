@@ -6,7 +6,7 @@ import { insertUser, issuePassword } from "./accounts";
 import { audit, fail, must, newId, notify, requireRole } from "./core";
 import { cleanPhone } from "./people";
 import { savePhoto } from "./photos";
-import { checkApplication, NO_AUTO } from "@/domain/auto";
+import { checkApplication, FULL_AUTO } from "@/domain/auto";
 
 const text = (s: string, max: number, what: string) => s.trim().slice(0, max) || fail(`Hãy ghi ${what}.`);
 export interface NewApplication { name: string; area: string; certificate: string; contact: string; phone: string; farmers: number; crops: string; note: string; consent: boolean; photos?: { label: string; data: string }[] }
@@ -41,7 +41,7 @@ export async function decideCoop(db: Database, user: User, i: { id: string; ok: 
     }
     if ((await w.list("accounts", { phone: a.phone })).length) fail("Số điện thoại này đã có tài khoản. Hãy tạo HTX trong mục HTX rồi cấp tài khoản bằng số khác.");
     const coop = newId("HTX");
-    await w.insert("cooperatives", { id: coop, name: a.name, address: a.area, gather_point: "Chưa khai", reserve_rate: GIA_DINH.reserveRate, loss_rate: GIA_DINH.lossRate, phone: a.phone, active: true, certificate: a.certificate, photo_id: null, auto: { ...NO_AUTO }, logo_id: null, cert: null });
+    await w.insert("cooperatives", { id: coop, name: a.name, address: a.area, gather_point: "Chưa khai", reserve_rate: GIA_DINH.reserveRate, loss_rate: GIA_DINH.lossRate, phone: a.phone, active: true, certificate: a.certificate, photo_id: null, auto: { ...FULL_AUTO }, logo_id: null, cert: null });
     const u = await insertUser(w, now, { name: a.contact, role: "manager", cooperative_id: coop });
     await w.update("coop_applications", a.id, { status: "approved", answer: i.answer.trim().slice(0, 300) || null, cooperative_id: coop, decided_at: now.toISOString() });
     await audit(w, now, user, { entity: "cooperative", entity_id: coop, cooperative_id: coop, action: "Nhận HTX mới", reason: `${a.name}, từ đơn ${a.id}` });

@@ -147,7 +147,7 @@ describe.each(BENCHES)("trên %s", (_, open) => {
     const ads = await b.db.system((r) => r.list("notices", { kind: ["welcome", "winback", "plan"] })), ok = new Set((await b.db.system((r) => r.list("households", { accepts_messages: true }))).map((h) => h.id));
     expect(ads.every((n) => ok.has(n.household_id!) && n.marketing && !!n.why)).toBe(true);
     const s = await b.db.system(getSettings); await expect(saveMarketing(b.db, COORD(b), { ...s.marketing, perDay: 9 })).rejects.toThrow(); await saveMarketing(b.db, COORD(b), { ...s.marketing, flows: { ...s.marketing.flows, winback: "off" } });
-    expect((await b.db.system(getSettings)).marketing.flows).toMatchObject({ winback: "off", rescue: "draft" }); expect(Array.isArray(await b.db.system(draftGroups))).toBe(true);
+    expect((await b.db.system(getSettings)).marketing.flows).toMatchObject({ winback: "off", rescue: "auto" }); expect(Array.isArray(await b.db.system(draftGroups))).toBe(true);
   });
   it("tóm tắt tuần: mỗi HTX một tin, chỉ có số của mình, chạy lại không trùng", async () => {
     const a = await weeklySummary(b.db), list = await b.db.system((r) => r.list("notices", { kind: "week" })), coops = (await b.db.system((r) => r.list("cooperatives", { active: true }))).length;

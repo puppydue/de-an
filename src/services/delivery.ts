@@ -3,7 +3,8 @@ import { randomBytes } from "node:crypto";
 import { GIA_DINH } from "@/config/gia-dinh";
 import type { Database, Reader, Writer } from "@/data/db";
 import type { Courier, Preorder, Shipment, User } from "@/data/types";
-import { soKg, tien } from "@/domain/dates";
+import { gioNgay, soKg, tien } from "@/domain/dates";
+import { nextTry } from "@/domain/tu-chay";
 import { assignStops, canShip, FAIL_REASONS, kmChimBay, laDiem, phutToi, SHIP_LABEL, type AhaNews, type Diem, type ShipStatus } from "@/domain/giao-hang";
 import { ahaCancel, ahaCreate, AhaError, ahaEstimate, getAha, type AhaPoint } from "./ahamove";
 import { AppError, audit, fail, must, nameMaps, newId, newToken, notify, requireRole, SYSTEM, type Actor } from "./core";
@@ -22,11 +23,11 @@ async function event(w: Writer, now: Date, s: Pick<Shipment, "id" | "household_i
 async function step(w: Writer, now: Date, actor: Actor, s: Shipment, to: ShipStatus, note: string, more: Partial<Shipment> = {}, force = false) {
   if (!force && !canShip(s.status, to)) fail(`Giỏ này đang ở bước "${SHIP_LABEL[s.status]}", không chuyển sang "${SHIP_LABEL[to]}" được.`);
   const t = now.toISOString(), link = `/cho/don/${s.preorder_id}`;
-  await w.update("shipments", s.id, { status: to, updated_at: t, ...(to === "delivered" ? { delivered_at: t, fail_reason: null } : {}), ...more });
+  await w.update("shipments", s.id, { status: to, updated_at: t, ...(to === "delivered" ? { delivered_at: t, fail_reason: null } : {}), ...(to === "failed" ? { next_at: nextTry(now) } : to === "moving" || to === "picked" ? { next_at: null } : {}), ...more });
   await event(w, now, s, actor, to, note);
   await audit(w, now, actor, { entity: "shipment", entity_id: s.id, action: `Giao hàng: ${SHIP_LABEL[to]}`, reason: `Đơn ${s.preorder_id}. ${note}` });
   if (to === "moving") await notify(w, now, { household_id: s.household_id, kind: "ship_moving", ref: `${s.id}:${s.tries}`, link, title: "Người giao đang tới nhà bạn", body: "Mở đơn để xem đang ở đâu." });
-  if (to === "failed") { await notify(w, now, { household_id: s.household_id, kind: "ship_failed", ref: `${s.id}:${s.tries}`, link, title: "Chưa giao được rau", body: `${note}. Chợ sẽ gọi bạn để hẹn lại.` }); await notify(w, now, { for_role: "coordinator", kind: "ship_failed", ref: `${s.id}:${s.tries}`, link: "/dieu-phoi/giao", title: "Có giỏ chưa giao được", body: `Đơn ${s.preorder_id}: ${note}` }); }
+  if (to === "failed") { await notify(w, now, { household_id: s.household_id, kind: "ship_failed", ref: `${s.id}:${s.tries}`, link, title: "Chưa giao được rau", body: s.tries < GIA_DINH.shipTries ? `${note}. Máy hẹn giao lại lúc ${gioNgay(nextTry(now))}. Đổi giờ thì gọi người giao.` : `${note}. Đã thử ${s.tries} lần nên đơn sẽ trả về.` }); }
   if (to === "delivered") {
     const o = (await w.get("preorders", s.preorder_id))!;
     if (o.status === "delivering") { await move(w, now, actor, o, "delivered", note, { delivered_at: t }); await notify(w, now, { household_id: s.household_id, kind: "ship_done", ref: s.id, link, title: "Rau đã giao tới", body: "Chưa nhận được hoặc rau có vấn đề thì báo chợ ngay trong đơn." }); await finishRound(w, now, o.round_id); }
@@ -38,21 +39,26 @@ export async function makeShipments(w: Writer, now: Date, actor: Actor): Promise
   const { ship } = await getSettings(w), have = new Set((await w.list("shipments")).map((s) => s.preorder_id)), t = now.toISOString();
   const orders = (await w.list("preorders", { status: "delivering" })).filter((o) => !have.has(o.id)).sort((a, b) => (a.ship_district ?? "").localeCompare(b.ship_district ?? "", "vi") || (a.ship_address ?? "").localeCompare(b.ship_address ?? "", "vi", { numeric: true }));
   for (const [i, o] of orders.entries()) {
-    const s: Shipment = { id: newId("GH"), preorder_id: o.id, round_id: o.round_id, household_id: o.household_id, carrier: o.ship_way === "pickup" ? "pickup" : ship.carrier, courier_id: null, status: "waiting", stop: i + 1, tries: 1, carrier_ref: null, carrier_name: null, carrier_phone: null, carrier_fee: null, carrier_error: null, tracking_url: null, proof_photo: null, fail_reason: null, created_at: t, updated_at: t, delivered_at: null };
+    const s: Shipment = { id: newId("GH"), preorder_id: o.id, round_id: o.round_id, household_id: o.household_id, carrier: o.ship_way === "pickup" ? "pickup" : ship.carrier, courier_id: null, status: "waiting", stop: i + 1, tries: 1, carrier_ref: null, carrier_name: null, carrier_phone: null, carrier_fee: null, carrier_error: null, tracking_url: null, proof_photo: null, fail_reason: null, created_at: t, updated_at: t, delivered_at: null, assigned_at: null, next_at: null, passed: [] };
     await w.insert("shipments", s);
     await event(w, now, s, actor, "waiting", s.carrier === "pickup" ? `Rau đã có ở ${ship.hub.name}, bạn tới lấy` : `Rau đã gom về ${ship.hub.name}`);
   }
   if (orders.length && ship.autoAssign) await share(w, now, SYSTEM);
   return orders.length;
 }
+/** Chia giỏ: người của HTX chỉ nhận giỏ có rau của HTX mình và được ưu tiên; người của chợ nhận giỏ nào cũng được. Ai đã để quá giờ thì không chia lại. */
 async function share(w: Writer, now: Date, actor: Actor): Promise<number> {
-  const couriers = await w.list("couriers", { active: true }), live = await w.list("shipments", { status: LIVE, carrier: "own" }), todo = live.filter((s) => !s.courier_id && s.status === "waiting"), orders = new Map((await w.list("preorders", { id: todo.map((s) => s.preorder_id) })).map((o) => [o.id, o]));
-  const plan = assignStops(todo.map((s) => ({ id: s.id, district: orders.get(s.preorder_id)?.ship_district ?? "" })), couriers.map((c) => ({ id: c.id, districts: c.districts, load: live.filter((s) => s.courier_id === c.id).length })));
-  for (const s of todo) if (plan[s.id]) await give(w, now, actor, s, couriers.find((c) => c.id === plan[s.id])!);
-  return Object.keys(plan).length;
+  const couriers = await w.list("couriers", { active: true }), live = await w.list("shipments", { status: LIVE, carrier: "own" }), todo = live.filter((s) => !s.courier_id && s.status === "waiting"), orders = new Map((await w.list("preorders", { id: todo.map((s) => s.preorder_id) })).map((o) => [o.id, o])), coops = new Map<string, Set<string>>();
+  for (const a of await w.list("allocations", { preorder_id: [...orders.keys()], status: "active" })) coops.set(a.preorder_id, (coops.get(a.preorder_id) ?? new Set()).add(a.cooperative_id));
+  const load = new Map(couriers.map((c) => [c.id, live.filter((s) => s.courier_id === c.id).length])), group = Map.groupBy(todo, (s) => { const free = couriers.filter((c) => !s.passed.includes(c.id)), own = free.filter((c) => c.cooperative_id && coops.get(s.preorder_id)?.has(c.cooperative_id)); return (own.length ? own : free.filter((c) => !c.cooperative_id)).map((c) => c.id).sort().join(","); }); let n = 0;
+  for (const [ids, list] of group) {
+    const can = couriers.filter((c) => ids.split(",").includes(c.id)), plan = assignStops(list.map((s) => ({ id: s.id, district: orders.get(s.preorder_id)?.ship_district ?? "" })), can.map((c) => ({ id: c.id, districts: c.districts, load: load.get(c.id) ?? 0 })));
+    for (const s of list) if (plan[s.id]) { load.set(plan[s.id], (load.get(plan[s.id]) ?? 0) + 1); n++; await give(w, now, actor, s, couriers.find((c) => c.id === plan[s.id])!); }
+  }
+  return n;
 }
 async function give(w: Writer, now: Date, actor: Actor, s: Shipment, c: Courier) {
-  await w.update("shipments", s.id, { courier_id: c.id, carrier: "own", updated_at: now.toISOString() });
+  await w.update("shipments", s.id, { courier_id: c.id, carrier: "own", updated_at: now.toISOString(), assigned_at: now.toISOString() });
   await event(w, now, s, actor, "assigned", `Giao cho ${c.name}`);
   await audit(w, now, actor, { entity: "shipment", entity_id: s.id, action: "Chia người giao", reason: `Đơn ${s.preorder_id} cho ${c.name}` });
 }
@@ -65,48 +71,61 @@ export async function closeShipment(w: Writer, now: Date, actor: Actor, orderId:
 // ----- Điều phối -----
 export async function shareAll(db: Database, user: User) { requireRole(user, "coordinator"); const now = await db.now(); return db.write(async (w) => { await makeShipments(w, now, user); return share(w, now, user); }); }
 export async function saveCourier(db: Database, user: User, i: { id?: string; name: string; phone: string; districts: string[]; active: boolean }) {
-  requireRole(user, "coordinator");
-  const now = await db.now(), name = i.name.trim().slice(0, 60) || fail("Hãy ghi tên người giao."), phone = cleanPhone(i.phone), districts = i.districts.filter((d) => DISTRICTS.includes(d));
+  requireRole(user, "coordinator", "manager");
+  const now = await db.now(), coop = user.role === "manager" ? user.cooperative_id : null, name = i.name.trim().slice(0, 60) || fail("Hãy ghi tên người giao."), phone = cleanPhone(i.phone), districts = i.districts.filter((d) => DISTRICTS.includes(d));
   return db.write(async (w) => {
     if (i.id) {
-      const c = await must(w.get("couriers", i.id), "người giao");
+      const c = await must(w.get("couriers", i.id), "người giao"); if (coop && c.cooperative_id !== coop) fail("Bạn không có quyền với dữ liệu này.");
       if (!i.active) for (const s of await w.list("shipments", { courier_id: c.id, status: "waiting" })) await w.update("shipments", s.id, { courier_id: null });
-      await w.update("couriers", c.id, { name, phone, districts, active: i.active, ...(i.active ? {} : { token: newToken(), lat: null, lng: null }) });
-      await audit(w, now, user, { entity: "courier", entity_id: c.id, action: i.active ? "Sửa người giao" : "Cho người giao nghỉ", reason: i.active ? `Khu: ${districts.join(", ") || "mọi khu"}` : "Đường dẫn cũ hết dùng được" });
+      await w.update("couriers", c.id, { name, phone, districts, active: i.active, pending: false, ...(i.active ? {} : { token: newToken(), lat: null, lng: null }) });
+      await audit(w, now, user, { entity: "courier", entity_id: c.id, cooperative_id: c.cooperative_id, action: c.pending ? "Nhận người giao" : i.active ? "Sửa người giao" : "Cho người giao nghỉ", reason: i.active ? `Khu: ${districts.join(", ") || "mọi khu"}` : "Đường dẫn cũ hết dùng được" });
       return c.id;
     }
-    const id = newId("NG"); await w.insert("couriers", { id, name, phone, districts, active: true, token: newToken(), lat: null, lng: null, seen_at: null, created_at: now.toISOString() });
-    await audit(w, now, user, { entity: "courier", entity_id: id, action: "Thêm người giao", reason: `Khu: ${districts.join(", ") || "mọi khu"}` });
+    const id = newId("NG"); await w.insert("couriers", { id, name, phone, districts, active: true, token: newToken(), lat: null, lng: null, seen_at: null, created_at: now.toISOString(), cooperative_id: coop, pending: false });
+    await audit(w, now, user, { entity: "courier", entity_id: id, cooperative_id: coop, action: "Thêm người giao", reason: `Khu: ${districts.join(", ") || "mọi khu"}` });
     return id;
+  });
+}
+/** Người muốn giao rau tự đăng ký, chọn HTX quen biết mình. HTX nhận thì mới được chia giỏ, vì người giao thấy địa chỉ khách. */
+export async function joinCourier(db: Database, i: { name: string; phone: string; districts: string[]; coopId: string; ok: boolean }) {
+  const now = await db.now(), name = i.name.trim().slice(0, 60) || fail("Hãy ghi tên của bạn."), phone = cleanPhone(i.phone), districts = i.districts.filter((d) => DISTRICTS.includes(d));
+  if (!districts.length) fail("Hãy chọn ít nhất một khu bạn chạy được."); if (!i.ok) fail("Bạn cần đồng ý giữ kín địa chỉ của khách.");
+  await db.write(async (w) => {
+    const c = await must(w.get("cooperatives", i.coopId), "hợp tác xã"); if (!c.active) fail("HTX này đang nghỉ."); if ((await w.list("couriers", { phone })).some((x) => x.active || x.pending)) fail("Số này đã đăng ký rồi.");
+    const id = newId("NG"); await w.insert("couriers", { id, name, phone, districts, active: false, token: newToken(), lat: null, lng: null, seen_at: null, created_at: now.toISOString(), cooperative_id: c.id, pending: true });
+    await audit(w, now, { id, name }, { entity: "courier", entity_id: id, cooperative_id: c.id, action: "Xin làm người giao", reason: `Khu: ${districts.join(", ")}` });
+    await notify(w, now, { cooperative_id: c.id, kind: "courier_join", ref: id, title: `${name} xin giao rau cho HTX`, body: "Gọi hỏi rồi bấm Nhận.", link: "/htx/giao" });
   });
 }
 /** to: mã người giao, hoặc "ahamove". */
 export async function assignShipment(db: Database, user: User, id: string, to: string) {
-  requireRole(user, "coordinator");
+  requireRole(user, "coordinator", "manager");
   const now = await db.now();
   if (to === "ahamove" && !(await getAha(db))) fail("Chưa điền khóa Ahamove trong mục Kết nối.");
   return db.write(async (w) => {
     const s = await must(w.get("shipments", id), "chuyến giao");
+    if (user.role === "manager" && !(await w.list("allocations", { preorder_id: s.preorder_id, cooperative_id: user.cooperative_id!, status: "active" })).length) fail("Bạn không có quyền với dữ liệu này.");
     if (!["waiting", "failed"].includes(s.status)) fail("Giỏ đã lên đường, không đổi người giao được.");
     if (s.carrier_ref) fail("Giỏ đang có tài xế Ahamove. Hãy hủy chuyến đó trước.");
     if (s.status === "failed") await step(w, now, user, s, "waiting", "Giao lại lần nữa", { tries: s.tries + 1, fail_reason: null });
     if (to === "ahamove") { await w.update("shipments", s.id, { carrier: "ahamove", courier_id: null, carrier_error: null, updated_at: now.toISOString() }); await event(w, now, s, user, "assigned", "Gọi tài xế Ahamove"); await audit(w, now, user, { entity: "shipment", entity_id: s.id, action: "Chuyển cho Ahamove", reason: `Đơn ${s.preorder_id}` }); return; }
-    const c = await must(w.get("couriers", to), "người giao"); if (!c.active) fail("Người này đang nghỉ.");
+    const c = await must(w.get("couriers", to), "người giao"); if (!c.active) fail("Người này đang nghỉ."); if (user.role === "manager" && c.cooperative_id !== user.cooperative_id) fail("Hãy chọn người của HTX mình.");
     await give(w, now, user, s, c);
   });
 }
-/** Không giao được nữa: trả giỏ về chợ, hủy đơn. Hoàn tiền hay không do điều phối chọn. */
+/** Không giao được nữa: trả giỏ về chợ, hủy đơn. Hoàn tiền rau hay không: điều phối chọn; máy làm thì hoàn tiền rau, giữ phí giao. */
 export async function returnShipment(db: Database, user: User, id: string, refund: boolean) {
   requireRole(user, "coordinator");
   const now = await db.now();
-  return db.write(async (w) => {
-    const s = await must(w.get("shipments", id), "chuyến giao"), o = (await w.get("preorders", s.preorder_id))!, why = s.fail_reason ?? "Không giao được";
-    await step(w, now, user, s, "returned", refund ? `${why}. Chợ hoàn tiền` : `${why}. Không hoàn tiền`);
-    if (refund) await addRefund(w, o.id, Math.max(0, orderDue(o, await w.list("preorder_items", { preorder_id: o.id })) - o.refund_due - o.refunded));
-    await move(w, now, user, o, "cancelled", why, { cancel_reason: `Không giao được: ${why.toLowerCase()}` });
-    await notify(w, now, { household_id: s.household_id, kind: "ship_returned", ref: s.id, link: `/cho/don/${o.id}`, title: "Đơn không giao được", body: refund ? "Chợ sẽ hoàn tiền cho bạn." : "Bạn cần hỏi thêm thì gọi số của chợ." });
-    await finishRound(w, now, o.round_id);
-  });
+  return db.write(async (w) => giveBack(w, now, user, await must(w.get("shipments", id), "chuyến giao"), refund ? "all" : "none"));
+}
+async function giveBack(w: Writer, now: Date, actor: Actor, s: Shipment, refund: "all" | "goods" | "none") {
+  const o = (await w.get("preorders", s.preorder_id))!, why = s.fail_reason ?? "Không giao được";
+  await step(w, now, actor, s, "returned", refund === "none" ? `${why}. Không hoàn tiền` : refund === "all" ? `${why}. Chợ hoàn tiền` : `${why}. Hoàn tiền rau, không hoàn phí giao`);
+  if (refund !== "none") await addRefund(w, o.id, Math.max(0, orderDue(refund === "all" ? o : { ship_fee: 0 }, await w.list("preorder_items", { preorder_id: o.id })) - o.refund_due - o.refunded));
+  await move(w, now, actor, o, "cancelled", why, { cancel_reason: `Không giao được: ${why.toLowerCase()}` });
+  await notify(w, now, { household_id: s.household_id, kind: "ship_returned", ref: s.id, link: `/cho/don/${o.id}`, title: "Đơn không giao được", body: refund === "none" ? "Bạn cần hỏi thêm thì gọi số của chợ." : "Chợ sẽ hoàn tiền cho bạn." });
+  await finishRound(w, now, o.round_id);
 }
 export async function cancelAhamove(db: Database, user: User, id: string) {
   requireRole(user, "coordinator");
@@ -204,7 +223,29 @@ export async function callAhamove(db: Database): Promise<{ called: number; faile
   }
   return out;
 }
-export async function shipJob(db: Database) { const now = await db.now(), made = await db.write((w) => makeShipments(w, now, SYSTEM)); return { made, ...(await callAhamove(db)) }; }
+/** Mỗi phút: đổi người giao để quá giờ, giao lại giỏ tới hẹn, trả về giỏ đã thử đủ lần, báo HTX khi không có ai giao. */
+async function tendShipments(w: Writer, now: Date, aha: boolean) {
+  const t = now.toISOString(), settings = await getSettings(w), couriers = await w.list("couriers", { active: true }), out = { swapped: 0, again: 0, returned: 0 }; if (!settings.ship.autoAssign) return out;
+  for (const s of await w.list("shipments", { carrier: "own", status: ["waiting", "failed"] })) {
+    if (s.status === "failed") {
+      if (!s.next_at || s.next_at > t) continue;
+      if (s.tries >= GIA_DINH.shipTries) { await giveBack(w, now, SYSTEM, s, "goods"); out.returned++; continue; }
+      await step(w, now, SYSTEM, s, "waiting", "Tới giờ hẹn, giao lại", { tries: s.tries + 1, fail_reason: null, next_at: null, ...(s.courier_id && couriers.some((c) => c.id === s.courier_id) ? { assigned_at: t } : { courier_id: null }) }); out.again++; continue;
+    }
+    // Chỉ đổi khi còn người khác nhận được; nếu không thì để nguyên, đổi cũng vô ích.
+    const late = s.courier_id && s.assigned_at && now.getTime() - Date.parse(s.assigned_at) > GIA_DINH.courierWaitMinutes * 60000, left = couriers.filter((c) => c.id !== s.courier_id && !s.passed.includes(c.id) && !c.cooperative_id);
+    if (late && left.length) { await w.update("shipments", s.id, { courier_id: null, passed: [...s.passed, s.courier_id!], assigned_at: null }); await event(w, now, s, SYSTEM, "assigned", "Đổi người giao vì chưa ai tới lấy"); await audit(w, now, SYSTEM, { entity: "shipment", entity_id: s.id, action: "Đổi người giao", reason: `Quá ${GIA_DINH.courierWaitMinutes} phút chưa tới lấy` }); out.swapped++; }
+  }
+  await share(w, now, SYSTEM);
+  for (const s of (await w.list("shipments", { carrier: "own", status: "waiting" })).filter((x) => !x.courier_id)) {
+    if (aha && !s.carrier_error) { await w.update("shipments", s.id, { carrier: "ahamove", updated_at: t }); await event(w, now, s, SYSTEM, "assigned", "Chuyển cho tài xế Ahamove"); continue; }
+    for (const c of new Set((await w.list("allocations", { preorder_id: s.preorder_id, status: "active" })).map((a) => a.cooperative_id))) await notify(w, now, { cooperative_id: c, kind: "no_courier", ref: s.id, title: "Có giỏ chưa ai giao", body: `Đơn ${s.preorder_id}. Thêm người giao của HTX là máy tự chia.`, link: "/htx/giao" });
+  }
+  // Ahamove từ chối rõ ràng thì giao bằng người quen; không chắc đã tạo chuyến hay chưa thì để người xem.
+  for (const s of (await w.list("shipments", { carrier: "ahamove", status: "waiting" })).filter((x) => x.carrier_error && !x.carrier_ref && !/Không chắc|chưa biết kết quả/.test(x.carrier_error))) if (couriers.length) await w.update("shipments", s.id, { carrier: "own", updated_at: t });
+  return out;
+}
+export async function shipJob(db: Database) { const now = await db.now(), aha = !!(await getAha(db)), made = await db.write((w) => makeShipments(w, now, SYSTEM)), tend = await db.write((w) => tendShipments(w, now, aha)); return { made, ...tend, ...(await callAhamove(db)) }; }
 export async function saveAha(db: Database, user: User, i: { apiKey: string; mobile: string; env: string }) {
   requireRole(user, "coordinator"); const now = await db.now(), key = i.apiKey.trim(), old = (await getSecrets(db)).aha;
   if (!key && !old?.apiKey) fail("Hãy dán khóa API của Ahamove.");

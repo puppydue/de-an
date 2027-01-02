@@ -1,8 +1,10 @@
 import type { CoopAuto } from "@/data/types";
 export const NO_AUTO: CoopAuto = { start: false, finish: false, keep: false };
+/** HTX mới vào thì máy làm thay hết; muốn tự làm thì tắt từng việc. */
+export const FULL_AUTO: CoopAuto = { start: true, finish: true, keep: true };
 export const AUTO_LABEL: Record<keyof CoopAuto, [string, string]> = {
   start: ["Tự mở phiếu hái", "Từ 5 giờ sáng ngày hái, phiếu chuyển sang “Đang hái”. Lứa còn cách ly thuốc thì máy không mở."],
-  finish: ["Tự chốt phiếu khi mọi hộ báo đủ", "Nông hộ bấm báo số kg trên điện thoại. Hộ nào cũng báo đủ đúng số trong phiếu thì máy chốt. Hụt dù 0,1 kg là để bạn xem."],
+  finish: ["Tự chốt phiếu khi mọi hộ đã báo", "Nông hộ bấm báo số kg trên điện thoại. Báo đủ thì máy chốt ngay. Có hộ báo hụt thì chờ bạn 1 giờ, rồi chốt theo số đã báo và hoàn phần hụt cho khách."],
   keep: ["Rau dư thì để lại trên luống", "Hết ngày hái mà bạn chưa quyết, máy ghi là để lại trên luống."],
 };
 /** Phiếu tự chốt được không: đủ báo cáo của mọi lứa và không lứa nào hụt. */

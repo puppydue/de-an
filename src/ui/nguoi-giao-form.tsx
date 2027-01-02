@@ -1,0 +1,7 @@
+import { saveCourier } from "@/app/hanh-dong";
+import type { Courier } from "@/data/types";
+import { DISTRICTS } from "@/config/khu-vuc";
+import { ActionForm, Submit } from "./form";
+import { Field } from "./shell";
+export const ChonKhu = ({ chon = [], note = "Hay chạy khu nào? Bỏ trống là khu nào cũng nhận." }: { chon?: string[]; note?: string }) => <fieldset className="sm:col-span-2"><legend className="nhan">{note}</legend><div className="flex flex-wrap gap-2">{DISTRICTS.map((d) => <label key={d} className="kieu flex cursor-pointer items-center has-checked:bg-la has-checked:text-white has-focus-visible:outline-3"><input type="checkbox" className="sr-only" name="district" value={d} defaultChecked={chon.includes(d)} />{d}</label>)}</div></fieldset>;
+export const CourierForm = ({ c }: { c?: Courier }) => <ActionForm action={saveCourier} hidden={c ? { id: c.id } : undefined} reset={!c} className="grid gap-4 sm:grid-cols-2"><Field label="Tên"><input className="o" name="name" defaultValue={c?.name} required maxLength={60} /></Field><Field label="Số điện thoại"><input className="o" name="phone" type="tel" defaultValue={c?.phone} required /></Field><ChonKhu chon={c?.districts} />{c && !c.pending && <label className="chon sm:col-span-2"><input type="checkbox" name="off" defaultChecked={!c.active} />Cho nghỉ, đường dẫn cũ hết dùng được</label>}<div className="sm:col-span-2"><Submit className="nut w-full sm:w-auto">{c?.pending ? "Nhận làm người giao" : c ? "Lưu" : "Thêm người giao"}</Submit></div></ActionForm>;

@@ -157,7 +157,7 @@ async function settle(w: Writer, now: Date, actor: Actor, x: OrderIssue, order: 
   return { changed: true };
 }
 /** Khách chưa trả lời mà đã tới lúc giao thì hoàn tiền phần thiếu. */
-export async function refundUnanswered(w: Writer, now: Date, roundId: string) {
-  for (const x of await w.list("order_issues", { round_id: roundId, status: "pending" })) await settle(w, now, SYSTEM, x, (await w.get("preorders", x.preorder_id))!, "refund");
+export async function refundUnanswered(w: Writer, now: Date, roundId: string, only?: Set<string>) {
+  for (const x of (await w.list("order_issues", { round_id: roundId, status: "pending" })).filter((y) => !only || only.has(y.preorder_id))) await settle(w, now, SYSTEM, x, (await w.get("preorders", x.preorder_id))!, "refund");
 }
 export const todayOf = async (db: Database) => vnDate(await db.now());

@@ -3,6 +3,8 @@ import type { Database, Reader, Writer } from "@/data/db";
 import type { User } from "@/data/types";
 import { findOrder, payoutOf } from "@/domain/bank";
 import { tien, vnDate } from "@/domain/dates";
+import { guessOrder, sameMemo } from "@/domain/tu-chay";
+import { orderDue } from "./market";
 import { audit, fail, must, newId, notify, requireRole, SYSTEM } from "./core";
 import { receiveMoney } from "./rounds";
 import { getSettings } from "./settings";
@@ -22,14 +24,26 @@ export async function receiveBank(db: Database, e: BankEvent): Promise<"duplicat
   const now = await db.now(), t = now.toISOString();
   return db.write(async (w) => {
     if ((await w.list("payments", { bank_ref: e.ref })).length) return "duplicate" as const;
-    const order = findOrder(e.memo, await w.list("preorders")), id = newId("TT");
-    await w.insert("payments", { id, preorder_id: order?.id ?? null, amount: e.amount, method: "bank", bank_ref: e.ref, memo: e.memo, status: order ? "matched" : "unmatched", note: null, created_by: SYSTEM.id, created_at: t });
+    const all = await w.list("preorders"), id = newId("TT"); let order = findOrder(e.memo, all), guessed = false;
+    if (!order) { const wait = all.filter((o) => o.status === "placed"), homes = new Map((await w.list("households", { id: wait.map((o) => o.household_id) })).map((h) => [h.id, h.phone])), due = []; for (const o of wait) due.push({ id: o.id, phone: homes.get(o.household_id) ?? null, due: orderDue(o, await w.list("preorder_items", { preorder_id: o.id })) - o.paid_amount }); const g = guessOrder(e.memo, e.amount, due); if (g) { order = all.find((o) => o.id === g)!; guessed = true; } }
+    await w.insert("payments", { id, preorder_id: order?.id ?? null, amount: e.amount, method: "bank", bank_ref: e.ref, memo: e.memo, status: order ? "matched" : "unmatched", note: guessed ? "Nhận ra qua số điện thoại và số tiền" : null, created_by: SYSTEM.id, created_at: t });
     if (!order) {
-      await notify(w, now, { for_role: "coordinator", kind: "unmatched", ref: id, title: `${tien(e.amount)} chưa rõ của đơn nào`, body: `Nội dung: ${e.memo || "(trống)"}. Mở mục Tiền để gắn vào đúng đơn.`, link: "/dieu-phoi/tien" });
+      await notify(w, now, { for_role: "coordinator", kind: "unmatched", ref: id, title: `${tien(e.amount)} chưa rõ của đơn nào`, body: `Nội dung: ${e.memo || "(trống)"}. Khách tự nhận được trong đơn; không ai nhận thì gắn tay.`, link: "/dieu-phoi/tien" });
       return "unmatched" as const;
     }
-    await receiveMoney(w, now, SYSTEM, order, e.amount, "Ngân hàng báo tiền vào");
+    await receiveMoney(w, now, SYSTEM, order, e.amount, guessed ? "Ngân hàng báo tiền vào, nhận ra qua số điện thoại" : "Ngân hàng báo tiền vào");
     return "matched" as const;
+  });
+}
+/** Khách chuyển mà quên ghi mã đơn: dán nội dung chuyển khoản là tự nhận được, không phải chờ chợ. Phải đúng số tiền còn thiếu và trùng nội dung. */
+export async function claimPayment(db: Database, user: User, orderId: string, memo: string): Promise<boolean> {
+  requireRole(user, "household"); const now = await db.now(), from = new Date(now.getTime() - 3 * 86400000).toISOString();
+  return db.write(async (w) => {
+    const o = await must(w.get("preorders", orderId), "đơn"); if (o.household_id !== user.household_id) fail("Đây không phải đơn của bạn."); if (o.status !== "placed") return true;
+    const due = orderDue(o, await w.list("preorder_items", { preorder_id: o.id })) - o.paid_amount, hit = (await w.list("payments", { status: "unmatched" })).filter((p) => p.created_at >= from && p.amount === due && sameMemo(p.memo, memo));
+    if (hit.length !== 1) return false;
+    await w.update("payments", hit[0].id, { preorder_id: o.id, status: "matched", note: "Khách tự nhận bằng nội dung chuyển khoản" });
+    await receiveMoney(w, now, user, o, due, "Khách nhận đúng khoản mình đã chuyển"); return true;
   });
 }
 export async function assignPayment(db: Database, user: User, paymentId: string, orderId: string) {
@@ -73,14 +87,9 @@ export async function recordPayout(db: Database, user: User, i: { roundId: strin
   return db.write(async (w: Writer) => {
     const x = (await payoutTable(w, i.coopId)).find((p) => p.round.id === i.roundId) ?? fail("Chưa có gì phải trả cho đợt này.");
     if (x.paid) fail("Đã ghi trả tiền đợt này rồi.");
+    const sent = (await w.list("transfers", { ref: `${i.roundId}:${i.coopId}` }))[0]; if (sent?.status === "sending") fail("Khoản này đang do payOS chuyển. Hãy chờ kết quả."); if (sent) await w.update("transfers", sent.id, { status: "done", done_at: now.toISOString(), error: null });
     await w.insert("payouts", { id: newId("TR"), round_id: i.roundId, cooperative_id: i.coopId, amount: x.net, fee: x.fee, note: i.note.trim().slice(0, 200) || null, created_by: user.id, created_at: now.toISOString() });
     await audit(w, now, user, { entity: "payout", entity_id: i.roundId, cooperative_id: i.coopId, action: `Trả HTX ${tien(x.net)}`, reason: `${x.round.name}, ngày ${vnDate(now)}` });
     await notify(w, now, { cooperative_id: i.coopId, kind: "payout", ref: i.roundId, title: `Chợ đã trả ${tien(x.net)}`, body: `Tiền rau ${x.round.name}.`, link: "/htx/tien" });
   });
-}
-export async function saveRefundAccount(db: Database, user: User, text: string) {
-  requireRole(user, "household");
-  const clean = text.trim().slice(0, 160);
-  if (clean.length < 10) fail("Hãy ghi đủ: ngân hàng, số tài khoản, tên chủ tài khoản.");
-  return db.write((w) => w.update("households", user.household_id!, { refund_account: clean }));
 }

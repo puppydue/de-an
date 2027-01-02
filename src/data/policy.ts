@@ -20,12 +20,16 @@ export function canSee<T extends TableName>(user: User, table: T, row: Tables[T]
     case "questions": return role === "manager" ? r.status !== "hidden" : role === "household" && r.household_id === user.household_id;
     case "contacts": case "commitments": case "forecasts": case "coop_crops": case "old_harvests":
       return (role === "manager" || role === "farmer") && r.cooperative_id === user.cooperative_id;
+    case "coop_banks": return role === "manager" && r.id === user.cooperative_id;
+    case "transfers": return (role === "manager" && r.kind === "coop" && r.cooperative_id === user.cooperative_id) || (role === "household" && r.kind === "refund" && r.household_id === user.household_id);
+    case "couriers": return role === "manager" && r.cooperative_id === user.cooperative_id && r.cooperative_id !== null;
+    case "complaints": return (role === "household" && r.household_id === user.household_id) || (role === "manager" && r.cooperative_id === user.cooperative_id && r.cooperative_id !== null);
     case "harvest_tickets": case "audit_logs": case "payouts":
       return role === "manager" && r.cooperative_id === user.cooperative_id;
     case "notices":
       return r.status === "sent" && ((role === "manager" && r.cooperative_id === user.cooperative_id && r.cooperative_id !== null) || (role === "farmer" && r.farmer_id === user.farmer_id && r.farmer_id !== null) || (role === "household" && r.household_id === user.household_id && r.household_id !== null));
     case "households": return role === "household" && r.id === user.household_id;
-    case "preorders": case "weekly_plans": case "reviews": case "complaints": case "emails": case "shipments": case "shipment_events":
+    case "preorders": case "weekly_plans": case "reviews": case "emails": case "shipments": case "shipment_events":
       return role === "household" && r.household_id === user.household_id;
     case "preorder_items": case "order_issues":
       return role === "household" && orderOwner(r.preorder_id as string) === user.household_id;

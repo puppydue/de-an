@@ -6,7 +6,7 @@ export const NAV: Record<Role, Muc[]> = {
   farmer: [["/nong-ho", "Hôm nay"], ["/nong-ho/mua-vu", "Mùa vụ"], ["/nong-ho/ban-tin", "Bản tin"], ["/nong-ho/ban-hang", "Bán hàng"]],
   manager: [["/htx", "Tổng quan"], ["/htx/phieu", "Phiếu hái"], ["/htx/lua", "Lứa rau"], ["/htx/gieo", "Kế hoạch gieo"]],
   household: [["/cho", "Chợ"], ["/cho/thuc-don", "Thực đơn"], ["/cho/don", "Đơn"], ["/cho/nha-minh", "Nhà mình"]],
-  coordinator: [["/dieu-phoi", "Tổng quan"], ["/dieu-phoi/dot", "Đợt đặt"], ["/dieu-phoi/giao", "Giao hàng"], ["/dieu-phoi/tien", "Tiền"]],
+  coordinator: [["/dieu-phoi", "Tổng quan"], ["/dieu-phoi/dot", "Đợt và đơn"], ["/dieu-phoi/giao", "Giao hàng"], ["/dieu-phoi/tien", "Tiền"]],
 };
 /** Các trang gần nhau đứng chung một mục, chuyển qua lại bằng thẻ ở đầu trang. Trang đầu là trang mở ra từ mục lục. */
 export const NHOM: Muc[][] = [
@@ -19,9 +19,9 @@ export const theCua = (path: string) => NHOM.find((g) => g.some(([h]) => h === p
 /** Mục lục ngoài bốn mục chính. Mỗi nhóm trang chỉ hiện một dòng. */
 export const MORE: Record<Role, [string, Muc[]][]> = {
   farmer: [["Ghi sổ", [["/nong-ho/noi", "Nói để ghi"], ["/nong-ho/gieo", "Gieo lứa mới"], ["/nong-ho/nhat-ky", "Nhật ký"]]], ["Của tôi", [["/nong-ho/luong", "Luống của tôi"], ["/nong-ho/thu-chi", "Thu chi"], ["/nong-ho/danh-ba", "Danh bạ"]]]],
-  manager: [["Bán rau", [["/htx/cuu-rau", "Rau dư, khách sỉ"], ["/htx/hoi-dap", "Khách hỏi"], ["/htx/tien", "Tiền chợ trả"]]], ["Hợp tác xã", [["/htx/nong-ho", "Nông hộ và rau"], ["/htx/ban-tin", "Bản tin, giá rau"], ["/htx/gioi-thieu", "Trang HTX, giấy tờ"], ["/htx/tu-dong", "Máy làm thay"], ["/htx/so-lieu", "Số liệu"]]]],
+  manager: [["Bán rau", [["/htx/cuu-rau", "Rau dư, khách sỉ"], ["/htx/hoi-dap", "Khách hỏi"], ["/htx/gop-y", "Góp ý"], ["/htx/giao", "Giao hàng"], ["/htx/tien", "Tiền rau"]]], ["Hợp tác xã", [["/htx/nong-ho", "Nông hộ và rau"], ["/htx/ban-tin", "Bản tin, giá rau"], ["/htx/gioi-thieu", "Trang HTX, giấy tờ"], ["/htx/tu-dong", "Máy làm thay"], ["/htx/so-lieu", "Số liệu"]]]],
   household: [],
-  coordinator: [["Khách", [["/dieu-phoi/tiep-thi", "Mời mua"], ["/dieu-phoi/gop-y", "Góp ý, câu hỏi"]]], ["Hàng", [["/dieu-phoi/quan-ly/htx", "Hợp tác xã"], ["/dieu-phoi/quan-ly/rau", "Rau, giá và món"]]], ["Hệ thống", [["/dieu-phoi/so-lieu", "Số liệu"], ["/dieu-phoi/quan-ly/ket-noi", "Kết nối và máy"], ["/dieu-phoi/quan-ly/nguoi-dung", "Người dùng"], ["/dieu-phoi/quan-ly/cai-dat", "Cài đặt"]]]],
+  coordinator: [["Thiết lập", [["/dieu-phoi/quan-ly/rau", "Rau, giá và món"], ["/dieu-phoi/quan-ly/htx", "Hợp tác xã"], ["/dieu-phoi/quan-ly/cai-dat", "Luật của chợ"], ["/dieu-phoi/quan-ly/ket-noi", "Kết nối và máy"], ["/dieu-phoi/quan-ly/nguoi-dung", "Người dùng"]]], ["Theo dõi", [["/dieu-phoi/gop-y", "Góp ý, câu hỏi"], ["/dieu-phoi/tiep-thi", "Mời mua"], ["/dieu-phoi/so-lieu", "Số liệu"]]]],
 };
 /** Mọi trang của một vai, kể cả trang nằm trong thẻ. Dùng cho ô tìm mục. */
 export const moiTrang = (role: Role): Muc[] => { const a = [...NAV[role], ...MORE[role].flatMap(([, x]) => x)]; return a.flatMap((m) => { const g = NHOM.find((x) => x[0][0] === m[0]); return g ? g.map(([h, l], i): Muc => [h, i ? l : l === "Đang bán" ? m[1] : l]) : [m]; }); };

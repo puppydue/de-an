@@ -81,7 +81,7 @@ export class PostgresDatabase extends SqlDatabase {
   }
 }
 
-const BY_ID = new Set<TableName>(["weather_daily", "cooperatives", "crops", "dishes", "farmers", "plots", "households", "users", "dish_ingredients", "preorder_items", "contacts", "settings", "ai_usage", "coop_crops"]);
+const BY_ID = new Set<TableName>(["weather_daily", "cooperatives", "crops", "dishes", "farmers", "plots", "households", "users", "dish_ingredients", "preorder_items", "contacts", "settings", "ai_usage", "coop_crops", "coop_banks"]);
 function reader(c: Conn, restricted: boolean): Reader {
   return {
     async list(table, where, newest) {

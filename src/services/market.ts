@@ -5,9 +5,10 @@ import { grams, kgOf, roundKg, soKg, tien } from "@/domain/dates";
 import { canCustomerCancel, canMove, ORDER_LABEL } from "@/domain/order-status";
 import { shipFee, type ShipWay } from "@/domain/giao-hang";
 import { addRefund } from "./issues";
-import { audit, fail, must, nameMaps, newId, newToken, notify, requireRole, type Actor } from "./core";
+import { audit, fail, must, nameMaps, newId, newToken, notify, requireRole, SYSTEM, type Actor } from "./core";
 import { cleanPhone, DISTRICTS } from "./people";
 import { savePhoto } from "./photos";
+import { receiveMoney } from "./rounds";
 import { getSettings } from "./settings";
 import { loadSupply } from "./supply";
 
@@ -34,7 +35,7 @@ export async function getMarket(db: Database): Promise<{ rounds: MarketRound[]; 
 }
 
 export interface ShipTo { name: string; phone: string; address: string; district: string; note?: string }
-export interface OrderInput { way?: ShipWay; slot?: string | null;  /** Giao nơi khác cho riêng đơn này. */ ship?: ShipTo | null; roundId: string; items: { cropId: string; kg: number }[]; dishIds?: string[]; suggestedDishIds?: string[]; shipNote?: string | null }
+export interface OrderInput { /** Trừ tiền chợ đang phải hoàn cho nhà này vào đơn mới. */ useCredit?: boolean; way?: ShipWay; slot?: string | null;  /** Giao nơi khác cho riêng đơn này. */ ship?: ShipTo | null; roundId: string; items: { cropId: string; kg: number }[]; dishIds?: string[]; suggestedDishIds?: string[]; shipNote?: string | null }
 const cleanItems = (items: { cropId: string; kg: number }[]) => {
   const m = new Map<string, number>();
   for (const i of items) {
@@ -72,7 +73,21 @@ export async function insertOrder(w: Writer, now: Date, actor: Actor, householdI
     await w.insert("preorder_items", { id: newId("DR"), preorder_id: id, crop_id: x.cropId, ordered_kg: x.kg, kg: x.kg, price_per_kg: crop.price_per_kg, substituted_for: null });
     await audit(w, now, actor, { entity: "preorder", entity_id: id, action: "Đặt trước", reason: `Giữ chỗ ${soKg(x.kg)} ${crop.name.toLowerCase()} trong ${round.name}${weeklyPlanId ? " (gói tuần)" : ""}`, kg_before: left, kg_after: roundKg(left - x.kg) });
   }
+  if (i.useCredit) await spendCredit(w, now, householdId, id);
   return id;
+}
+/** Tiền chợ đang nợ nhà này (chưa có lệnh chuyển) được dùng trả cho đơn mới. */
+export const creditOf = async (r: Pick<Reader, "list">, householdId: string) => { const busy = new Set((await r.list("transfers", { household_id: householdId, status: ["sending"] })).map((t) => t.preorder_id)); return (await r.list("preorders", { household_id: householdId })).filter((o) => o.refund_due > 0 && !busy.has(o.id)); };
+async function spendCredit(w: Writer, now: Date, householdId: string, orderId: string) {
+  const o = (await w.get("preorders", orderId))!, need = orderDue(o, await w.list("preorder_items", { preorder_id: orderId })); let left = need;
+  for (const src of (await creditOf(w, householdId)).filter((x) => x.id !== orderId)) {
+    const use = Math.min(left, src.refund_due); if (use <= 0) break; left -= use;
+    for (const t of await w.list("transfers", { preorder_id: src.id, status: ["waiting", "failed"] })) await w.remove("transfers", t.id);
+    await w.update("preorders", src.id, { refund_due: src.refund_due - use, refunded: src.refunded + use });
+    await audit(w, now, SYSTEM, { entity: "preorder", entity_id: src.id, action: "Trừ tiền hoàn vào đơn mới", reason: `${tien(use)} sang đơn ${orderId}` });
+    await w.insert("payments", { id: newId("TT"), preorder_id: orderId, amount: use, method: "credit", bank_ref: null, memo: `Tiền hoàn của đơn ${src.id}`, status: "matched", note: null, created_by: SYSTEM.id, created_at: now.toISOString() });
+  }
+  if (left < need) await receiveMoney(w, now, SYSTEM, o, need - left, "Trừ từ tiền chợ đang phải hoàn");
 }
 export async function placeOrder(db: Database, user: User, i: OrderInput): Promise<string> {
   requireRole(user, "household");

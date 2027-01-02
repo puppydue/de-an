@@ -4,6 +4,7 @@ import type { OrderStatus, Preorder, User } from "@/data/types";
 import { addDays, grams, isDate, kgOf, ngay, soKg, thuNgay, tien, vnDate, vnTime } from "@/domain/dates";
 import { canHarvest } from "@/domain/forecast";
 import { matchOrders } from "@/domain/matching";
+import { readyOrders } from "@/domain/tu-chay";
 import { canMove, ORDER_LABEL } from "@/domain/order-status";
 import { audit, fail, must, nameMaps, newId, notify, requireOwn, requireRole, SYSTEM, type Actor } from "./core";
 import { addRefund, closeIfEmpty, ensureTicket, openIssue, refundUnanswered } from "./issues";
@@ -78,6 +79,7 @@ export async function confirmRefund(db: Database, user: User, orderId: string) {
   return db.write(async (w) => {
     const o = await must(w.get("preorders", orderId), "đơn"), amount = o.refund_due;
     if (amount <= 0) fail("Đơn này không còn khoản phải hoàn.");
+    for (const t of await w.list("transfers", { preorder_id: o.id })) { if (t.status === "sending") fail("Khoản này đang do payOS chuyển. Hãy chờ kết quả."); if (t.status !== "done") await w.update("transfers", t.id, { status: "done", done_at: now.toISOString(), error: null }); }
     await w.update("preorders", o.id, { refund_due: 0, refunded: o.refunded + amount });
     await audit(w, now, user, { entity: "preorder", entity_id: o.id, action: "Đã hoàn tiền", reason: `Chuyển trả ${tien(amount)}` });
     await notify(w, now, { household_id: o.household_id, kind: "refunded", ref: `${o.id}:${o.refunded + amount}`, link: `/cho/don/${o.id}`, title: `Đã hoàn ${tien(amount)}`, body: `Tiền hoàn của đơn ${o.id} đã được chuyển.` });
@@ -163,15 +165,15 @@ export async function finishHarvest(db: Database, user: User, ticketId: string, 
   const now = await db.now();
   return db.write(async (w) => { requireOwn(user, await must(w.get("harvest_tickets", ticketId), "phiếu hái")); await finishTicket(w, now, user, ticketId, actual); });
 }
-export async function finishTicket(w: Writer, now: Date, user: Actor, ticketId: string, actual: Record<string, number>) {
+export async function finishTicket(w: Writer, now: Date, user: Actor, ticketId: string, actual: Record<string, number>, late = false) {
     const today = vnDate(now), t = await must(w.get("harvest_tickets", ticketId), "phiếu hái"), names = await nameMaps(w);
-    if (t.status !== "harvesting") fail("Hãy bấm bắt đầu hái trước.");
+    if (t.status !== "harvesting" && !late) fail("Hãy bấm bắt đầu hái trước.");
     const allocs = await w.list("allocations", { round_id: t.round_id, cooperative_id: t.cooperative_id, status: "active" }), orders = new Map((await w.list("preorders", { id: allocs.map((a) => a.preorder_id) })).map((o) => [o.id, o]));
     for (const batchId of new Set(allocs.map((a) => a.batch_id))) {
       const list = allocs.filter((a) => a.batch_id === batchId).sort((a, b) => orders.get(a.preorder_id)!.created_at.localeCompare(orders.get(b.preorder_id)!.created_at) || a.id.localeCompare(b.id));
-      const planned = list.reduce((s, a) => s + grams(a.kg), 0), kg = actual[batchId], b = (await w.get("crop_batches", batchId))!;
+      const planned = list.reduce((s, a) => s + grams(a.kg), 0), kg = actual[batchId] ?? (late ? 0 : NaN), b = (await w.get("crop_batches", batchId))!;
       if (!Number.isFinite(kg) || kg < 0 || grams(kg) > planned) fail(`Số kg hái của lứa ${batchId} phải từ 0 tới ${soKg(kgOf(planned))} (chỉ hái số đã đặt).`);
-      if (!canHarvest(today, b.quarantine_until)) fail(`Lứa ${b.id} còn cách ly thuốc tới ${ngay(b.quarantine_until!)}, chưa được hái.`);
+      if (kg > 0 && !canHarvest(today, b.quarantine_until)) fail(`Lứa ${b.id} còn cách ly thuốc tới ${ngay(b.quarantine_until!)}, chưa được hái.`);
       let left = grams(kg);
       for (const a of list) {
         const got = Math.min(left, grams(a.kg)); left -= got;
@@ -206,11 +208,17 @@ export async function deliverRound(w: Writer, now: Date, user: Actor, roundId: s
     if (round.status !== "matched") fail("Đợt này chưa khớp hoặc đã xong.");
     if (tickets.some((t) => t.status !== "gathered")) fail("Còn HTX chưa gom xong rau.");
     await refundUnanswered(w, now, roundId);
+    return deliverReady(w, now, user, roundId);
+}
+/** Cho đi những đơn đã đủ rau. Đơn nào còn chờ một HTX thì ở lại, không giữ chân đơn khác. */
+export async function deliverReady(w: Writer, now: Date, user: Actor, roundId: string) {
+    const gathered = new Set((await w.list("harvest_tickets", { round_id: roundId, status: "gathered" })).map((t) => t.cooperative_id)), lines = (await w.list("allocations", { round_id: roundId, status: "active" })).map((a) => ({ orderId: a.preorder_id, coopId: a.cooperative_id })), ready = readyOrders(lines, gathered);
+    await refundUnanswered(w, now, roundId, ready);
     let n = 0;
-    for (let o of await w.list("preorders", { round_id: roundId, status: ["matched", "harvesting"] })) {
+    for (let o of (await w.list("preorders", { round_id: roundId, status: ["matched", "harvesting"] })).filter((x) => ready.has(x.id))) {
       // Đơn vừa đổi rau sau khi HTX đã bắt đầu hái vẫn còn ở bước "Đã khớp HTX".
       if (o.status === "matched") { await move(w, now, user, o, "harvesting", "Rau thay đã hái xong"); o = { ...o, status: "harvesting" }; }
-      await move(w, now, user, o, "delivering", "Rau đã gom về một điểm, bắt đầu giao"); n++;
+      await move(w, now, user, o, "delivering", "Rau của đơn đã gom đủ, bắt đầu giao"); n++;
       await notify(w, now, { household_id: o.household_id, kind: "delivering", ref: o.id, link: `/cho/don/${o.id}`, title: "Rau đang trên đường", body: "Nhận rau xong, bạn quét mã QR trên giỏ để xác nhận và xem nguồn gốc." });
     }
     await makeShipments(w, now, user);

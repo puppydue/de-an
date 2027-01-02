@@ -13,7 +13,9 @@ import { proposeSowing } from "./planning";
 import { pushPending } from "./notices";
 import { prepareRescue } from "./rescue";
 import { insertRound, lockAndMatch } from "./rounds";
-import { getSettings } from "./settings";
+import { getSettings, harvestDays } from "./settings";
+import { claimJob } from "./complaints";
+import { moneyJob } from "./transfers";
 import { ruleSuggestions } from "./suggest";
 import { loadSupply } from "./supply";
 import { weeklySummary } from "./summary";
@@ -72,15 +74,15 @@ export const JOBS = {
     const now = await db.now(), today = vnDate(now);
     return db.write(async (w) => {
       const a = (await getSettings(w)).autoRound;
-      if (!a.on) return { opened: null };
-      const day = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay(), rounds = await w.list("sale_rounds");
+      if (!a.on) return { opened: [] as string[] };
+      const day = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay(), rounds = await w.list("sale_rounds"), opened: string[] = [], days = harvestDays(a);
       for (let n = 2; n <= a.openDaysBefore; n++) {
         const harvestOn = addDays(today, n);
-        if (day(harvestOn) !== a.harvestWeekday || rounds.some((r) => r.harvest_on === harvestOn)) continue;
+        if (!days.includes(day(harvestOn)) || rounds.some((r) => r.harvest_on === harvestOn)) continue;
         const r = await insertRound(w, now, SYSTEM, { harvestOn, deliverOn: addDays(harvestOn, a.deliverAfterDays), lockOn: addDays(harvestOn, -1), lockHour: a.lockHour });
-        return { opened: r.id, planOrders: r.planOrders };
+        opened.push(r.id);
       }
-      return { opened: null };
+      return { opened };
     });
   },
   /** Đẩy thông báo mới ra điện thoại của người đã bật. */
@@ -97,6 +99,10 @@ export const JOBS = {
   "tong-ket-tuan": async (db: Database) => weeklySummary(db),
   /** Lập chuyến cho đơn đang giao, chia người giao, gọi tài xế Ahamove nếu đã nối. */
   "giao-hang": async (db: Database) => shipJob(db),
+  /** Lập lệnh trả HTX và hoàn khách, gửi qua payOS, hỏi lại kết quả. */
+  "chuyen-tien": async (db: Database) => moneyJob(db),
+  /** Khiếu nại HTX không trả lời kịp thì hoàn cho khách. */
+  "khieu-nai": async (db: Database) => ({ closed: await claimJob(db) }),
   /** Dọn phiên hết hạn, bản nháp cũ, thư và nhật ký AI để quá 90 ngày. */
   "don-dep": async (db: Database) => {
     const now = await db.now(), t = now.toISOString(), old90 = new Date(now.getTime() - 90 * 86400000).toISOString();
@@ -112,7 +118,7 @@ export const JOBS = {
 };
 /** Bản xem thử không có n8n: mỗi lần tua một ngày thì chạy luôn các việc của ngày đó. */
 export async function runDaily(db: Database) {
-  for (const job of ["khoa-don", "lam-thay", "giao-hang", "du-bao", "nhac-khach", "cham-soc", "don-dep", "gui-email"] as const) await JOBS[job](db, null);
+  for (const job of ["khoa-don", "lam-thay", "giao-hang", "khieu-nai", "chuyen-tien", "du-bao", "nhac-khach", "cham-soc", "don-dep", "gui-email"] as const) await JOBS[job](db, null);
   const day = new Date(`${vnDate(await db.now())}T00:00:00Z`).getUTCDay();
   if (day === 0) await JOBS["ke-hoach-gieo"](db);
   if (day === 1) await JOBS["tong-ket-tuan"](db);

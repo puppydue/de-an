@@ -21,7 +21,7 @@ export async function eraseMine(db: Database, user: User, password: string) {
     const orders = await w.list("preorders", { household_id: id });
     if (orders.some((o) => !["delivered", "cancelled"].includes(o.status))) fail("Bạn còn đơn chưa xong. Hãy hủy hoặc nhận rau trước.");
     if (orders.some((o) => o.refund_due > 0)) fail("Chợ còn nợ bạn tiền hoàn. Hãy nhận tiền trước khi xóa.");
-    await w.update("households", id, { name: "Khách đã xóa", tastes: [], avoid: [], accepts_messages: false, phone: null, address: null, delivery_note: null, refund_account: null, email: null, email_verified_at: null, email_marketing: false, email_consent_at: null, favorites: [], addresses: [], gate_photo: null, menu: null });
+    await w.update("households", id, { name: "Khách đã xóa", tastes: [], avoid: [], accepts_messages: false, phone: null, address: null, delivery_note: null, refund_account: null, refund_bank: null, email: null, email_verified_at: null, email_marketing: false, email_consent_at: null, favorites: [], addresses: [], gate_photo: null, menu: null });
     for (const e of await w.list("emails", { household_id: id })) await w.remove("emails", e.id);
     for (const o of orders) {
       await w.update("preorders", o.id, { ship_name: null, ship_phone: null, ship_address: null, ship_note: null });

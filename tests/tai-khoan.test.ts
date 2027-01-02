@@ -63,7 +63,7 @@ describe.each(REAL)("tài khoản và máy chủ trên %s", (_n, make) => {
   it("người gác giờ: làm đúng giờ, một lần, làm bù, thử lại khi hỏng", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cl-")); vi.stubGlobal("fetch", async () => { throw new Error("mất mạng"); }); vi.spyOn(console, "error").mockImplementation(() => undefined);
     try {
-      expect(await tick(b.db, dir)).toEqual(["sao-luu", "don-dep", "du-bao", "mo-dot", "nhac-khach", "cham-soc", "tin-tuc", "giao-hang", "gui-thong-bao", "gui-email"]); expect(await tick(b.db, dir)).toEqual(["giao-hang", "gui-thong-bao", "gui-email"]);
+      expect(await tick(b.db, dir)).toEqual(["sao-luu", "don-dep", "du-bao", "mo-dot", "nhac-khach", "cham-soc", "tin-tuc", "giao-hang", "khieu-nai", "chuyen-tien", "gui-thong-bao", "gui-email"]); expect(await tick(b.db, dir)).toEqual(["giao-hang", "khieu-nai", "chuyen-tien", "gui-thong-bao", "gui-email"]);
       const runs = await b.db.system((r) => r.list("job_runs")); expect(runs.every((r) => r.ok)).toBe(true); expect(runs.find((r) => r.job === "du-bao")!.detail).toContain("mất mạng"); expect(fs.readdirSync(path.join(dir, "sao-luu"))).toHaveLength(1);
       b.setDays(4); expect(await tick(b.db, dir)).toContain("khoa-don"); expect((await b.db.system((r) => r.get("sale_rounds", "DOT-05")))!.status).not.toBe("open"); // chủ nhật: có thêm kế hoạch gieo
       expect((await b.db.system((r) => r.get("job_runs", `ke-hoach-gieo:${addDays(today, 4)}`)))!.ok).toBe(true);

@@ -6,7 +6,8 @@ import { addDays, grams, kgOf, ngay, soKg, vnDate } from "@/domain/dates";
 import { canHarvest } from "@/domain/forecast";
 import { AppError, audit, fail, must, nameMaps, notify, requireOwn, requireRole, SYSTEM } from "./core";
 import { rescueList } from "./rescue";
-import { deliverRound, finishTicket, startTicket } from "./rounds";
+import { deliverReady, finishTicket, startTicket } from "./rounds";
+import { GIA_DINH } from "@/config/gia-dinh";
 import { getSettings } from "./settings";
 
 /** Số kg cần hái và số hộ đã báo của một phiếu. */
@@ -58,9 +59,11 @@ export async function runAuto(db: Database) {
       if (t.status === "new" && c.auto.start) await each(`mo:${t.id}`, (w) => startTicket(w, now, SYSTEM, t.id));
       if (c.auto.finish) await each(`chot:${t.id}`, async (w) => {
         const s = await ticketState(w, round.id, c.id);
-        if ((await w.get("harvest_tickets", t.id))!.status !== "harvesting" || s.verdict !== "du") fail("chưa đủ");
+        if ((await w.get("harvest_tickets", t.id))!.status !== "harvesting" || s.verdict === "cho") fail("chưa đủ");
+        // Có hộ báo hụt: để HTX xem một lúc rồi mới chốt theo số đã báo.
+        if (s.verdict === "hut" && now.getTime() - Math.max(...(await w.list("harvest_reports", { round_id: round.id, cooperative_id: c.id })).map((x) => Date.parse(x.created_at))) < GIA_DINH.shortWaitMinutes * 60000) fail("chờ HTX xem");
         await finishTicket(w, now, SYSTEM, t.id, s.got);
-        await notify(w, now, { cooperative_id: c.id, kind: "ticket_auto", ref: t.id, title: `Máy đã chốt phiếu ${round.name}`, body: "Mọi hộ báo đủ kg. Xem lại trong Phiếu hái.", link: "/htx/phieu" });
+        await notify(w, now, { cooperative_id: c.id, kind: "ticket_auto", ref: t.id, title: `Máy đã chốt phiếu ${round.name}`, body: s.verdict === "du" ? "Mọi hộ báo đủ kg. Xem lại trong Phiếu hái." : "Có hộ báo hụt, phần hụt đã hoàn cho khách.", link: "/htx/phieu" });
       });
     }
     if (c.auto.keep && hour >= 20) {
@@ -72,9 +75,12 @@ export async function runAuto(db: Database) {
       });
     }
   }
-  if (x.auto) for (const r of x.rounds.filter((y) => y.deliver_on <= today && hour >= 6)) {
-    const ts = await db.system((q) => q.list("harvest_tickets", { round_id: r.id }));
-    if (ts.length && ts.every((t) => t.status === "gathered") && (await db.system((q) => q.list("preorders", { round_id: r.id, status: ["matched", "harvesting"] }))).length) await each(`giao:${r.id}`, (w) => deliverRound(w, now, SYSTEM, r.id));
+  if (x.auto) for (const r of x.rounds.filter((y) => y.deliver_on <= today && hour >= 6)) await each(`giao:${r.id}`, async (w) => { if (!(await deliverReady(w, now, SYSTEM, r.id))) fail("chưa có đơn nào đủ rau"); });
+  // Hết giờ của ngày giao mà HTX chưa gom xong: hoàn phần rau đó cho khách, để đơn không treo.
+  for (const t of x.tickets) {
+    const r = x.rounds.find((y) => y.id === t.round_id); if (!r || r.deliver_on > today) continue;
+    if (r.deliver_on === today && hour < GIA_DINH.lateHour) { if (hour >= GIA_DINH.lateHour - 4) await db.write((w) => notify(w, now, { cooperative_id: t.cooperative_id, kind: "ticket_late", ref: t.id, title: `${r.name}: sắp hết giờ gom rau`, body: `Chưa chốt phiếu trước ${GIA_DINH.lateHour} giờ thì máy hoàn tiền cho khách phần chưa báo.`, link: "/htx/phieu" })); continue; }
+    await each(`tre:${t.id}`, async (w) => { const s = await ticketState(w, r.id, t.cooperative_id); await finishTicket(w, now, SYSTEM, t.id, s.got, true); await notify(w, now, { cooperative_id: t.cooperative_id, kind: "ticket_expired", ref: t.id, title: `${r.name}: quá giờ gom rau`, body: "Phần chưa báo đã được hoàn cho khách. HTX không được trả tiền phần này.", link: "/htx/phieu" }); });
   }
   return { did };
 }

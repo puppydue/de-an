@@ -15,7 +15,7 @@ export default async function Page() {
   return (
     <Site noi>
       <VuonDung luong={vuon.luong} bien={bien} canh={0}><div className="khung flex flex-col pt-24 pb-8 lg:pt-28"><h1 className="text-[clamp(3rem,1.2rem+7vw,7.4rem)] leading-[1.08] tracking-[-.035em]">Rau tuần này</h1>
-        {r ? <><dl className="mt-6 flex flex-wrap gap-x-9 gap-y-3">{([["Ngày hái", ThuNgay(r.harvest_on)], ["Ngày giao", ThuNgay(r.deliver_on)], ["Nhận đơn tới", gioNgay(r.lock_at)]] as const).map(([k, v]) => <div key={k}><dt className="text-[15px] text-white/80">{k}</dt><dd className="font-dau text-xl font-bold">{v}</dd></div>)}</dl><div className="mt-6 w-full max-w-85"><DemGio until={r.lock_at} now={s.now} /></div></> : <p className="mt-5 text-lg">Chưa có đợt đặt nào đang mở.</p>}</div></VuonDung>
+        {r ? <><dl className="mt-6 flex flex-wrap gap-x-9 gap-y-3">{([["Ngày hái", ThuNgay(r.harvest_on)], ["Ngày giao", ThuNgay(r.deliver_on)], ["Nhận đơn tới", gioNgay(r.lock_at)]] as const).map(([k, v]) => <div key={k}><dt className="text-[15px] text-white/80">{k}</dt><dd className="font-dau text-xl font-semibold">{v}</dd></div>)}</dl><div className="mt-6 w-full max-w-85"><DemGio until={r.lock_at} now={s.now} /></div></> : <p className="mt-5 text-lg">Chưa có đợt đặt nào đang mở.</p>}</div></VuonDung>
       <div className="gan-la mep-dat"><div className="khung py-10 lg:py-14"><Quay list={x.list} hang={x.hang} guest={u?.role !== "household"} /></div></div>
       <section className="khung py-16 lg:py-24"><h2 className="tieu-de">Tháng nào gieo rau gì?</h2><p className="mt-2 mb-6 max-w-prose text-lg text-mo">Rau đúng mùa thì dễ trồng, ít phải phun. Lịch này là giả định cho vùng Đà Nẵng.</p><MuaVu crops={s.crops} month={month} /></section>
     </Site>

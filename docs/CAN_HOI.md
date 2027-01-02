@@ -43,20 +43,39 @@ Bạn yêu cầu web chạy như thật, nên tôi thêm các phần dưới đ�
 | 17 | Giữ rau khi chưa trả tiền | Tối đa 30 kg một nhà | Cài đặt |
 | 18 | Phí sàn khi trả tiền HTX | 0% | Cài đặt |
 | 19 | Hạn báo vấn đề sau khi nhận | 3 ngày | `gia-dinh.ts` |
-| 20 | Hoàn tiền do góp ý, ai chịu? | Chợ chịu, không tự trừ vào tiền của HTX | Cần bạn và HTX thỏa thuận |
+| 20 | Hoàn tiền do rau dập, thiếu, nhầm: ai chịu? | HTX có rau đó chịu, trừ vào tiền rau. Giao trễ thì chợ chịu | Luật của chợ. **Cần thỏa thuận với HTX** |
 | 21 | Lượt gọi AI | 30 lượt một người một ngày | `gia-dinh.ts` |
 | 22 | Số bản sao lưu | 14 bản gần nhất | `gia-dinh.ts` |
-| 23 | Tự mở đợt hằng tuần | Có sẵn, đang tắt | Cài đặt |
+| 23 | Tự mở đợt hằng tuần | Tắt cho tới khi bấm **Mở chợ** | Tổng quan |
 | 24 | Báo tiền vào | Chỉ nối SePay | |
 | 25 | Khách xóa tài khoản | Xóa tên, số điện thoại, địa chỉ. Giữ số kg, số tiền để sổ của HTX khớp | |
 | 26 | Gõ tin quên mật khẩu | Điều phối gọi lại đúng số đã đăng ký rồi mới cấp mật khẩu tạm | |
 
 | 27 | Giới hạn tin mời mua | 1 tin một ngày, 3 tin một tuần, 8 tới 21 giờ | Trang Mời mua |
-| 28 | Tin cứu rau, tin lâu chưa gặp | Máy soạn nháp, người bấm gửi. Bốn loại tin còn lại tự gửi | Trang Mời mua |
+| 28 | Tin cứu rau, tin lâu chưa gặp | Máy tự gửi, vẫn theo giới hạn ở dòng 27 | Trang Mời mua |
 | 29 | Điểm chọn nhà để mời | Tôi tự đặt, chưa có số liệu | `gia-dinh.ts` |
 | 30 | Email mời mua | Khách phải đánh dấu riêng và bấm xác nhận trong thư | |
 | 31 | Số ngày để thêm trên luống, số giờ phải giao | Giả định, chờ HTX khai | `/htx/rau` |
 | 32 | Phần khách đặt mà thiếu rau | Cộng vào nhu cầu khi tính lượng gieo | |
+
+### Chợ tự chạy (03/01/2027)
+
+| # | Phần | Đã chọn (giả định) | Đổi ở đâu |
+| --- | --- | --- | --- |
+| 33 | Giữ tiền bao lâu rồi mới trả HTX | 3 ngày sau khi khách nhận rau | Luật của chợ |
+| 34 | Mức máy được tự chuyển | 5 triệu một lệnh, 20 triệu một ngày | Luật của chợ |
+| 35 | Khoản máy hoàn ngay khi có ảnh | Tới 50.000đ, 2 lần trong 90 ngày một nhà | Luật của chợ |
+| 36 | HTX im lặng với góp ý | Quá 24 giờ thì hoàn cho khách | Luật của chợ |
+| 37 | HTX đổi số tài khoản | Tiền chờ 24 giờ mới chuyển vào số mới | `gia-dinh.ts` |
+| 38 | Hộ báo hụt mà HTX không xem | 60 phút sau máy chốt theo số đã báo | `gia-dinh.ts` |
+| 39 | Giao hai lần không được | Giỏ về chợ, hoàn tiền rau, không hoàn phí giao | `gia-dinh.ts` |
+| 40 | HTX mới xin vào chợ | Vẫn do người duyệt, vì liên quan an toàn rau | |
+
+**Hỏi người am hiểu luật trước khi nhận tiền thật:**
+
+1. Chợ thu tiền của khách rồi trả HTX sau vài ngày. Việc giữ tiền hộ này có cần giấy phép hay hợp đồng ủy quyền nào không?
+2. Chợ có phải đăng ký là sàn giao dịch thương mại điện tử không?
+3. Trừ tiền hoàn vào tiền của HTX thì cần HTX ký đồng ý điều gì trước?
 
 **Python, Supabase, n8n:** bản chốt đề tài ghi ba công cụ này, web làm cách khác. Xem lý do ở `docs/DOI_CHIEU_DE_TAI.md` mục 11 và **hỏi thầy trước khi viết báo cáo**.
 

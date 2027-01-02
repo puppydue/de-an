@@ -95,16 +95,16 @@ Mọi thứ nằm trong **một chương trình**: web, API, cơ sở dữ liệ
 
 **Luồng một giỏ rau:**
 1. Nông hộ ghi lứa mới → `farm.ts::insertBatch`. Máy tính ngày hái (`forecast.ts`) và lưu vào `forecasts`.
-2. Điều phối mở đợt (hoặc máy tự mở) → `rounds.ts::insertRound`. Gói tuần tự thành đơn.
+2. Máy tự mở đợt theo lịch, sau khi điều phối bấm **Mở chợ** (`launch.ts`) → `rounds.ts::insertRound`. Gói tuần tự thành đơn.
 3. Khách mở `/cho` → `market.ts::getMarket` → `supply.ts::loadSupply` cộng số kg còn bán của mọi lứa hợp ngày.
 4. Khách bấm Đặt trước → `hanh-dong.ts::checkout` → `market.ts::insertOrder`. Số kg tính lại **trong cùng một lần ghi có khóa**, nên hai người bấm cùng lúc cũng không bán quá.
 5. Khách quét mã VietQR (`vietqr.ts`). SePay gọi `/api/ngan-hang/sepay` → `payments.ts::receiveBank` → `rounds.ts::receiveMoney`. Đủ tiền thì đơn thành `paid`.
 6. Tới giờ khóa, `scheduler.ts::tick` gọi `rounds.ts::lockAndMatch` → `matching.ts::matchOrders`. Sinh `allocations`, `harvest_tickets`; thiếu thì sinh `order_issues`.
 7. Khách chọn cách xử lý phần thiếu → `issues.ts::resolveIssue`.
 8. Đúng ngày, HTX bấm Bắt đầu hái, rồi Đã gom xong (ghi số kg thật) → `startHarvest`, `finishHarvest`. Hụt thì tự ghi tiền hoàn.
-9. Điều phối bấm Bắt đầu giao → `startDelivery`. Danh sách giao ở `/dieu-phoi/dot/<mã>/giao`.
+9. Đơn nào đủ rau thì máy cho đi giao → `deliverReady`, rồi `delivery.ts` lập chuyến, chia người giao.
 10. Khách quét mã trên giỏ, bấm Tôi đã nhận rau → `receiveOrder`. Đánh giá, hoặc báo vấn đề (`complaints.ts`).
-11. Điều phối trả tiền HTX → `payments.ts::payoutTable`, `recordPayout`.
+11. Khách nhận rau 3 ngày thì `transfers.ts::moneyJob` lập lệnh và chuyển tiền cho HTX qua payOS.
 12. Đơn cũ trở thành nhu cầu của vụ sau → `planning.ts::proposeSowing`. HTX duyệt thì có lứa mới, quay lại bước 1.
 
 **Ba lớp chặn quyền:** trang (`requireUser`) → hàm nghiệp vụ (`requireRole`, `requireOwn`) → cơ sở dữ liệu (RLS trong `supabase/migrations`, bản xem thử dùng `policy.ts` cùng luật).
@@ -283,18 +283,20 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 ### 5.10 Tiền vào
 - **Làm gì:** SePay báo có tiền vào, máy tìm mã đơn trong nội dung chuyển khoản rồi tự xác nhận.
 - **Quy tắc:** đủ tiền → `paid`. Thiếu → ghi số đã nhận, chờ tiếp. Dư, hoặc đơn đã hủy → ghi vào tiền phải hoàn. Không rõ đơn → hiện ở mục Tiền để điều phối gắn tay hoặc gác. Cùng một mã giao dịch chỉ tính một lần.
-- Không dùng SePay thì bấm **Đã nhận tiền** ở từng đơn.
+- Khách ghi sai nội dung thì tự tìm lại khoản tiền ở trang đơn (`claimPayment`). Không dùng SePay thì bấm **Đã nhận tiền** ở từng đơn.
 - **Tệp:** `src/services/payments.ts`, `src/domain/bank.ts`, `rounds.ts::receiveMoney`, `confirmPaid`, `src/domain/vietqr.ts`, `src/app/api/ngan-hang/sepay/route.ts`.
 - **Hành động:** `confirmPaid`, `assignPayment`, `ignorePayment`. **CSDL:** `payments`. **Test:** `van-hanh.test.ts` "ngân hàng báo tiền…".
 
 ### 5.11 Hoàn tiền khách
-- **Quy tắc:** `refund_due` là số còn nợ khách. Phần mềm **không tự chuyển tiền**: điều phối chuyển bằng ngân hàng rồi bấm Đã chuyển trả.
-- **Tệp:** `issues.ts::addRefund`, `rounds.ts::confirmRefund`, `payments.ts::saveRefundAccount`. **Trang:** `/dieu-phoi/tien`.
+- **Quy tắc:** `refund_due` là số còn nợ khách. Khách đã khai tài khoản thì máy lập lệnh chuyển. Chưa khai thì số này trừ được vào đơn sau.
+- **Tệp:** `issues.ts::addRefund`, `rounds.ts::confirmRefund`, `transfers.ts::saveRefundBank`. **Trang:** `/dieu-phoi/tien`.
 
 ### 5.12 Trả tiền HTX
 - **Quy tắc:** chỉ tính đợt đã giao xong. `số kg thật × giá lúc đặt − phí sàn`. Mỗi HTX, mỗi đợt ghi trả một lần. HTX chỉ thấy phần mình.
-- Tiền hoàn do góp ý **không** tự trừ vào tiền trả HTX.
-- **Tệp:** `payments.ts::payoutTable`, `recordPayout`; `bank.ts::payoutOf`. **Trang:** `/dieu-phoi/tien`, `/htx/tien`. **CSDL:** `payouts`.
+- Tiền hoàn do rau hỏng, thiếu, nhầm thì trừ vào tiền của HTX có rau đó (đổi được trong Luật của chợ).
+- Chưa nối payOS thì điều phối tải bảng ở `/api/xuat/chuyen-tien`, chuyển theo lô rồi bấm ghi (`markSent`).
+- **Chống chuyển hai lần:** cột `ref` của bảng `transfers` là duy nhất, payOS cũng nhận cùng một mã.
+- **Tệp:** `payments.ts::payoutTable`, `recordPayout`; `bank.ts::payoutOf`; `transfers.ts`, `payos.ts`, `tu-chay.ts::pickOut`. **Trang:** `/dieu-phoi/tien`, `/htx/tien`. **CSDL:** `payouts`.
 
 ### 5.13 Khóa đợt và khớp đơn
 - **Quy tắc** (`src/domain/matching.ts`), xét từng giỏ theo thứ tự đặt:
@@ -315,11 +317,11 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 - **Trang:** `/htx/phieu`, `/dieu-phoi/dot/[id]/giao`, `/dieu-phoi/dot/[id]/tem`, `/nhan/[token]`.
 
 ### 5.16 Góp ý sau khi nhận
-- **Quy tắc:** trong 3 ngày sau khi nhận, mỗi lúc một góp ý, có thể kèm ảnh. Tiền hoàn không vượt giá trị đơn.
-- **Tệp:** `src/services/complaints.ts`, `photos.ts`. **Trang:** `/cho/don/[id]`, `/dieu-phoi/gop-y`. **CSDL:** `complaints`, `photos`.
+- **Quy tắc:** trong 3 ngày sau khi nhận, mỗi lúc một góp ý. Khoản tới 50.000đ có ảnh thì máy hoàn ngay, tối đa 2 lần trong 90 ngày. Còn lại HTX trả lời trong 24 giờ, quá giờ thì hoàn. Khách nhờ chợ xem lại được một lần. Các số này là giả định.
+- **Tệp:** `src/services/complaints.ts`, `photos.ts`. **Trang:** `/cho/don/[id]`, `/htx/gop-y`, `/dieu-phoi/gop-y`. **Hàm:** `tu-chay.ts::claimVerdict`. **CSDL:** `complaints`, `photos`.
 
 ### 5.17 Cứu rau
-- **Quy tắc** (`src/domain/rescue.ts`): còn 7 ngày thì đẩy món lên đầu; 3 ngày thì soạn tin; 1 ngày thì nhắc gọi quán ăn. Tin mặc định là nháp, điều phối bấm gửi mới gửi (đổi sang tự gửi ở trang Mời mua). Chỉ gửi nhà đã đồng ý và hay ăn loại đó.
+- **Quy tắc** (`src/domain/rescue.ts`): còn 7 ngày thì đẩy món lên đầu; 3 ngày thì soạn tin; 1 ngày thì nhắc gọi quán ăn. Tin tự gửi trong giới hạn mỗi nhà (đổi sang nháp ở trang Mời mua). Chỉ gửi nhà đã đồng ý và hay ăn loại đó.
 - **Tệp:** `src/services/rescue.ts`. **Hành động:** `draftRescue`, `sendRescue`, `decideLeftover`.
 
 ### 5.18 Kế hoạch gieo
@@ -478,7 +480,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 
 | Tệp | Việc | Hàm, hằng chính |
 |---|---|---|
-| `auto.ts` | Khi nào phiếu tự chốt được; soát hồ sơ HTX | `NO_AUTO`, `AUTO_LABEL`, `ticketVerdict`, `checkApplication` |
+| `auto.ts` | Khi nào phiếu tự chốt được; soát hồ sơ HTX | `NO_AUTO`, `FULL_AUTO`, `AUTO_LABEL`, `ticketVerdict`, `checkApplication` |
 | `backtest.ts` | Đoán nhu cầu thử lại trên các tuần cũ | `backtest` |
 | `bank.ts` | Danh sách ngân hàng, tìm mã đơn trong nội dung chuyển khoản, tính tiền trả HTX | `BANKS`, `bankName`, `memoOf`, `findOrder`, `payoutOf` |
 | `basket.ts` | Phép tính của giỏ hàng | `r1`, `maxOf`, `khoa`, `dongGio`, `conLai` |
@@ -513,6 +515,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `sowing.ts` | Lượng cần gieo, diện tích, chọn luống, chia tuần | `needToSowKg`, `areaFor`, `plotProblem`, `inSeason`, `harvestWeekOf`, `planSowing` |
 | `tasks.ts` | Xếp việc cần làm, việc gấp lên đầu | `URGENCY`, `farmerTasks`, `managerTasks`, `marketTasks` |
 | `tinh-thu.ts` | Phép tính thử phần rau ế ở trang Hợp tác xã | `tinhThu` |
+| `tu-chay.ts` | Luật của chợ tự chạy: góp ý, đơn nào đi giao được, khoản nào được chuyển, đủ điều kiện mở chợ chưa | `SHARES`, `SHARE_LABEL`, `claimVerdict`, `askedOf`, `freeAt`, `pickOut`, `readyOrders`, `nextTry`, `guessOrder`, `sameMemo`, `readySteps` |
 | `vietqr.ts` | Tạo chuỗi mã VietQR | `crc16`, `vietQr` |
 | `voice.ts` | Hiểu câu nói theo luật, kiểm lại bản nháp | `digits`, `cropIn`, `ruleKind`, `parseVoice`, `sanitizeDraft`, `guessBatch` |
 | `vuon.ts` | Kịch bản sáu cảnh của mảnh vườn, số ngày của vụ, xếp rau vào luống theo số kg | `kieuCay`, `KICH_BAN`, `canhTai`, `ngayVu`, `xepLuong`, `vuonThat` |
@@ -531,23 +534,25 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `auto.ts` | Máy làm thay: mở phiếu, chốt phiếu, bắt đầu giao | `ticketState`, `reportHarvest`, `saveAuto`, `runAuto`, `recentAuto` |
 | `backup.ts` | Tạo và đọc tệp sao lưu | `dump`, `saveBackup`, `readBackup` |
 | `bulletin.ts` | Bản tin nhà nông: lấy tin, ghi giá, gom số liệu | `refreshNews`, `addPrice`, `addPriceSheet`, `pricesOf`, `sowingFit`, `getBulletin` |
-| `complaints.ts` | Góp ý sau khi nhận rau | `COMPLAINT_LABEL`, `openComplaint`, `answerComplaint` |
+| `complaints.ts` | Góp ý sau khi nhận rau | `COMPLAINT_LABEL`, `openComplaint`, `coopAnswer`, `appeal`, `claimJob`, `answerComplaint` |
 | `connections.ts` | Khóa AI điền trên web, chuyển tin ra n8n, Zalo | `napKhoaAi`, `saveAi`, `dropAi`, `saveHook`, `hookOut`, `testHook` |
 | `coop-crops.ts` | Số riêng từng HTX cho từng loại rau, nhập sổ cũ, dùng máy học ngày hái | `shelves`, `saveShelf`, `importOldBook`, `calibrations`, `setDays`, `loadOldWeather`, `loadSampleBook`, `adoptModel` |
 | `core.ts` | Lỗi cho người dùng, kiểm quyền, nhật ký, tạo thông báo, tạo mã | `AppError`, `fail`, `SYSTEM`, `newId`, `newToken`, `requireRole`, `requireOwn`, `audit`, `notify`, `must`, `nameMaps` |
 | `dashboard.ts` | Số liệu cho ba trang tổng quan | `lastWeeks`, `farmerHome`, `coopHome`, `marketHome` |
-| `delivery.ts` | Lập chuyến, người giao, theo dõi, nhận tin Ahamove, trả hàng | `makeShipments`, `closeShipment`, `shareAll`, `saveCourier`, `assignShipment`, `returnShipment`, `cancelAhamove`, `courierView`, `gateForCourier`, `courierAct`, `courierAt`, `trackOrder`, `pinHome`, `ahamoveNews`, `callAhamove`, `shipJob`, `saveAha`, `dropAha`, `testAha` |
+| `delivery.ts` | Lập chuyến, người giao, theo dõi, nhận tin Ahamove, trả hàng | `makeShipments`, `closeShipment`, `shareAll`, `saveCourier`, `joinCourier`, `assignShipment`, `returnShipment`, `cancelAhamove`, `courierView`, `gateForCourier`, `courierAct`, `courierAt`, `trackOrder`, `pinHome`, `ahamoveNews`, `callAhamove`, `shipJob`, `saveAha`, `dropAha`, `testAha` |
 | `email.ts` | Cài máy chủ thư, xác nhận địa chỉ, xếp hàng, gửi, ngừng nhận | `getSmtp`, `smtpSender`, `mailError`, `saveMail`, `mailGaps`, `senderOf`, `saveEmail`, `verifyTicket`, `confirmEmail`, `stopMarketing`, `optOutTicket`, `optOut`, `optOutFor`, `enqueueNotices`, `sendQueued`, `mailJob`, `testMail`, `openNotice`, `openByTicket` |
 | `farm.ts` | Sổ tay nông hộ, dự báo, hàng đã hứa | `LOG_LABEL`, `daysOf`, `tempsOf`, `reforecast`, `insertBatch`, `createBatch`, `addLog`, `endBatch`, `editForecast`, `addFinance`, `addContact`, `insertCommitment`, `addCommitment`, `cancelCommitment`, `forecastAll`, `farmBook` |
 | `issues.ts` | Đơn thiếu rau hoặc bị dời: đổi, dời, hoàn tiền | `addRefund`, `closeIfEmpty`, `openIssue`, `flagAffectedOrders`, `ensureTicket`, `resolveIssue`, `refundUnanswered`, `todayOf` |
 | `jobs.ts` | Nội dung từng việc tự động | `JOBS`, `runDaily`, `isJob` |
+| `launch.ts` | Danh sách thiết lập và nút Mở chợ | `readiness`, `openMarket` |
 | `links.ts` | Đường dẫn có chữ ký trong email | `signer`, `readTicket` |
-| `market.ts` | Chợ, đặt, hủy, gói tuần, đánh giá, trang nguồn gốc | `getMarket`, `insertOrder`, `placeOrder`, `placeOrders`, `cancelOrder`, `releaseOrder`, `orderFromPlan`, `savePlan`, `stopPlan`, `saveHousehold`, `addReview`, `orderDue`, `orderTotal`, `orderSummary`, `getReceipt` |
+| `market.ts` | Chợ, đặt, hủy, gói tuần, đánh giá, trang nguồn gốc | `getMarket`, `insertOrder`, `creditOf`, `placeOrder`, `placeOrders`, `cancelOrder`, `releaseOrder`, `orderFromPlan`, `savePlan`, `stopPlan`, `saveHousehold`, `addReview`, `orderDue`, `orderTotal`, `orderSummary`, `getReceipt` |
 | `marketing.ts` | Mời mua, sáu loại tin tự động, bản nháp, kết quả | `FLOWS`, `KIND_LABEL`, `buyerBook`, `capOf`, `planInvite`, `writeInvite`, `sendInvite`, `inviteAuto`, `careFlows`, `draftGroups`, `releaseDrafts`, `sendGroup`, `dropGroup`, `clearStaleDrafts`, `flowStats` |
 | `menu.ts` | Gom món và rau đang bán cho thực đơn, lưu thực đơn, hỏi AI món hợp | `menuBase`, `saveMenu`, `aiLikes` |
 | `metrics.ts` | Gom dữ liệu để tính số liệu và bảng so sánh | `getMetrics`, `demandTest`, `getComparisons` |
 | `notices.ts` | Hộp thông báo, đẩy ra điện thoại | `ownNotices`, `markRead`, `pushKeys`, `subscribe`, `unsubscribe`, `pushPending` |
-| `payments.ts` | Tiền ngân hàng báo vào, tiền trả HTX, tài khoản hoàn tiền | `readSepay`, `receiveBank`, `assignPayment`, `ignorePayment`, `payoutTable`, `recordPayout`, `saveRefundAccount` |
+| `payments.ts` | Tiền ngân hàng báo vào, tiền trả HTX, tài khoản hoàn tiền | `readSepay`, `receiveBank`, `claimPayment`, `assignPayment`, `ignorePayment`, `payoutTable`, `recordPayout` |
+| `payos.ts` | Gọi payOS chi hộ: ký gói tin, chuyển, hỏi lại, xem số dư | `PayosError`, `getPayos`, `signPayos`, `readPayout`, `sendPayout`, `seePayout`, `payosBalance` |
 | `people.ts` | Danh sách quận, kiểm số điện thoại | `cleanPhone` |
 | `photos.ts` | Lưu và mở ảnh, kiểm ai được xem | `PUBLIC`, `openDataUrl`, `savePhoto`, `openPhoto`, `itemPhoto` |
 | `planning.ts` | Tính, duyệt, từ chối kế hoạch gieo | `proposeSowing`, `runSowing`, `approveSowing`, `approveMany`, `judgeSowing`, `rejectSowing` |
@@ -555,10 +560,10 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `privacy.ts` | Khách tải và xóa dữ liệu của mình | `exportMine`, `eraseMine` |
 | `reading.ts` | Đọc ảnh giấy tờ thành bản nháp, đếm lượt | `readPhoto` |
 | `rescue.ts` | Danh sách rau sắp dư, soạn và gửi tin, quyết định cuối | `rescueList`, `boostedCrops`, `prepareRescue`, `draftNow`, `sendDrafts`, `DECISIONS`, `decideLeftover` |
-| `rounds.ts` | Vòng đời đợt: mở, nhận tiền, khóa, hái, giao, nhận | `move`, `createRound`, `insertRound`, `confirmPaid`, `receiveMoney`, `confirmRefund`, `lockAndMatch`, `lockRound`, `finishRound`, `startHarvest`, `startTicket`, `finishHarvest`, `finishTicket`, `startDelivery`, `deliverRound`, `receiveOrder` |
+| `rounds.ts` | Vòng đời đợt: mở, nhận tiền, khóa, hái, giao, nhận | `move`, `createRound`, `insertRound`, `confirmPaid`, `receiveMoney`, `confirmRefund`, `lockAndMatch`, `lockRound`, `finishRound`, `startHarvest`, `startTicket`, `finishHarvest`, `finishTicket`, `startDelivery`, `deliverRound`, `deliverReady`, `receiveOrder` |
 | `scheduler.ts` | Đồng hồ: việc nào chạy lúc nào | `PLANS`, `tick`, `startScheduler` |
 | `session.ts` | Cookie, ai đang đăng nhập, chuyển về đúng trang của vai | `DEMO_COOKIE`, `HOME`, `sessionToken`, `currentSession`, `currentUser`, `requireAny`, `requireUser`, `setSession`, `caller`, `sameOrigin` |
-| `settings.ts` | Cài đặt đổi trên web, các khóa bí mật | `getSettings`, `getSecrets`, `saveSecrets`, `patchSettings`, `saveBank`, `saveShop`, `saveShip`, `saveAutoRound`, `saveMarketing`, `saveAutoDeliver`, `saveNews`, `money` |
+| `settings.ts` | Cài đặt đổi trên web, các khóa bí mật | `getSettings`, `getSecrets`, `saveSecrets`, `patchSettings`, `saveBank`, `saveShop`, `saveShip`, `saveAutoRound`, `saveMarketing`, `saveAutoDeliver`, `saveNews`, `money`, `harvestDays`, `savePayRule` |
 | `shelf.ts` | Rau đang nhận đặt, cho giỏ hàng | `hangCua`, `loadHang`, `loadShelf` |
 | `shop.ts` | Chi tiết rau, yêu thích, sổ địa chỉ, ảnh cổng, hỏi đáp, giờ từng bước của đơn | `productStory`, `ratings`, `toggleFavorite`, `addAddress`, `dropAddress`, `chosenAddress`, `saveGate`, `askQuestion`, `answerQuestion`, `orderTimes`, `usual` |
 | `site.ts` | Dữ liệu cho website công khai | `getSite` |
@@ -566,6 +571,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `summary.ts` | Tóm tắt tuần cho HTX | `weeklySummary` |
 | `supply.ts` | Gom lứa, đợt, đơn để tính số kg còn bán; khớp thử | `HOLDING`, `asSupply`, `loadSupply`, `matchBatchesOf`, `basketsOf`, `previewRound`, `spareForLocked`, `leftByCrop`, `leftoversByBatch` |
 | `teach.ts` | Gom câu nông hộ đồng ý cho dạy máy, che số điện thoại | `isKind`, `hideNumbers`, `teachVoice`, `voiceSamples`, `clearSamples` |
+| `transfers.ts` | Tiền về HTX và hoàn khách: lập lệnh, chuyển, ghi sổ | `readBank`, `saveCoopBank`, `saveRefundBank`, `coopMoney`, `makeTransfers`, `finishTransfer`, `moneyJob`, `markSent`, `retryTransfer`, `savePayos`, `dropPayos`, `testPayos` |
 | `weather.ts` | Lấy nhiệt độ, mưa từ Open-Meteo, giữ 7 ngày tới, lấy nhiệt độ các năm cũ | `fetchWeather`, `OLD_SOURCE`, `fetchOldWeather`, `weatherAhead`, `freshWeather` |
 
 ### 6.3 `src/data/` — dữ liệu
@@ -578,6 +584,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `embedded.ts` | PostgreSQL chạy ngay trong ứng dụng (PGlite) | `EmbeddedDatabase` |
 | `index.ts` | Chọn nơi lưu theo DATA_MODE | `getDb`, `demoDb` |
 | `migrate.ts` | Tự tạo và nâng cấp bảng | `migrate` |
+| `mot-lan.ts` | Chặn mở phiên dữ liệu lồng nhau, để không treo web | `motLan` |
 | `open.ts` | Mở dữ liệu thật cho web và các lệnh | `dataDir`, `openReal` |
 | `policy.ts` | Luật ai xem được dòng nào, cho bản xem thử | `canSee` |
 | `postgres.ts` | Đọc ghi PostgreSQL, bật phân quyền theo người đăng nhập | `PARSERS`, `SqlDatabase`, `PostgresDatabase` |
@@ -661,9 +668,11 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `mua-vu.tsx` | Bảng tháng nào gieo rau gì | `MuaVu` |
 | `muc.ts` | Mục lục của bốn vai, ảnh đầu trang từng mục, mục cha | `NAV`, `NHOM`, `theCua`, `MORE`, `moiTrang`, `anhTrang`, `THUOC`, `mucCha` |
 | `nav.tsx` | Thanh điều hướng, tìm mục, đường quay lại | `DuongVe`, `TheTrang`, `AnhDau`, `BottomNav`, `SideNav`, `TopNav` |
+| `nguoi-giao-form.tsx` | Biểu mẫu người giao | `ChonKhu`, `CourierForm` |
 | `nguoi-giao.tsx` | Màn hình người giao | `NguoiGiao` |
 | `notices.tsx` | Danh sách thông báo | `Notices`, `NoticeCard` |
 | `o-hinh.tsx` | Ô nhập có biểu tượng | `OHinh` |
+| `o-ngan-hang.tsx` | Ba ô khai tài khoản ngân hàng | `ONganHang` |
 | `o-so.tsx` | Ô số có nhãn: lưới, dòng, bảng | `LuoiSo`, `BangSo`, `DongSo` |
 | `order-steps.tsx` | Các bước của đơn | `StatusChip`, `OrderSteps` |
 | `outbox.tsx` | Việc chờ gửi khi mất mạng | `logAction`, `Outbox` |
@@ -689,8 +698,9 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `theo-doi.tsx` | Khối theo dõi giao hàng trong đơn | `TheoDoi` |
 | `thuc-don-tab.tsx` | Ba thẻ của mục Thực đơn | `TabThucDon` |
 | `thuc-don.tsx` | Hỏi khẩu vị ba bước, thực đơn 7 ngày, giỏ rau cả tuần | `ThucDon` |
+| `tien-htx.tsx` | Khoản tiền rau đang ở bước nào | `buocTien`, `truTien` |
 | `tin-bao.tsx` | Danh sách tin báo, lọc theo mục | `CHU_DE`, `TinBao` |
-| `tong-quan.tsx` | Ô số, danh sách việc, lịch lứa rau | `OSo`, `HangSo`, `ViecCanLam`, `DuongDot`, `trangThai`, `LichLua`, `MayDaLam` |
+| `tong-quan.tsx` | Ô số, danh sách việc, lịch lứa rau | `OSo`, `HangSo`, `ViecCanLam`, `DuongRau`, `CacBuocMo`, `DuongDot`, `trangThai`, `LichLua`, `MayDaLam` |
 | `tra-loi.tsx` | Trả lời khách hỏi | `TraLoi` |
 | `tuong-tac.tsx` | Đếm giờ khóa đơn, chọn món ở trang chủ | `DemGio`, `HomNayNauGi` |
 | `voice.tsx` | Ghi bằng giọng nói | `VoiceNote` |
@@ -773,6 +783,8 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `/htx/da-hua` | Hàng đã hứa | quản lý HTX |
 | `/htx/cuu-rau` | Rau sắp dư | quản lý HTX |
 | `/htx/nong-ho` | Nông hộ, luống, cấp mật khẩu | quản lý HTX |
+| `/htx/gop-y` | Góp ý của khách: đồng ý hoàn hoặc ghi lý do | quản lý HTX |
+| `/htx/giao` | Người giao của HTX, giỏ đang đi, người xin giao | quản lý HTX |
 | `/htx/tien` | Tiền chợ trả | quản lý HTX |
 | `/htx/so-lieu` | Số liệu của HTX | quản lý HTX |
 | `/htx/thay-doi` | Nhật ký thay đổi của HTX | quản lý HTX |
@@ -818,6 +830,7 @@ Mỗi chức năng ghi: **làm gì → quy tắc → tệp code → trang, hành
 | `/htx/gioi-thieu` | Logo, giấy chứng nhận, ảnh vườn, thông tin HTX | quản lý HTX |
 | `/dieu-phoi/giao` | Bảng giao hàng, người giao | điều phối |
 | `/dieu-phoi/quan-ly/ket-noi` | Điền khóa SePay, Ahamove, email, AI, n8n | điều phối |
+| `/giao/dang-ky` | Đăng ký làm người giao | ai cũng xem |
 | `/giao/[token]` | Màn hình người giao | người có đường dẫn riêng |
 
 ### 7.2 Hành động (nút bấm)
@@ -833,7 +846,7 @@ Tất cả ở `src/app/hanh-dong.ts`. Mỗi hành động: lấy người đang
 | Máy đọc ảnh, bản tin, việc máy làm thay | `readPhoto`, `addPrice`, `addPriceSheet`, `refreshNews`, `saveNews`, `saveAutoDeliver`, `reportHarvest`, `saveAuto`, `approveMany`, `saveCoopPhoto`, `cancelOrder`, `chooseIssue`, `savePlan`, `stopPlan`, `saveHousehold`, `saveEmail`, `addReview`, `receiveOrder` |
 | Điều phối | `createRound`, `confirmPaid`, `confirmRefund`, `lockRound`, `startDelivery`, `draftRescue`, `sendRescue`, `writeInvite`, `sendInvite`, `sendGroup`, `dropGroup`, `runCare`, `saveMarketing`, `optOutFor`, `saveMail`, `testMail`, `testAi` |
 | HTX đăng ký | `sendApplication`, `decideCoopApplication`, `confirmEmail`, `stopMail` |
-| Tiền, góp ý | `assignPayment`, `ignorePayment`, `recordPayout`, `saveRefundAccount`, `openComplaint`, `answerComplaint` |
+| Tiền, góp ý | `assignPayment`, `ignorePayment`, `recordPayout`, `saveRefundAccount`, `openComplaint`, `coopAnswer`, `appealComplaint`, `claimPayment`, `saveCoopBank`, `markSent`, `retryTransfer`, `savePayos`, `testPayos`, `openMarket`, `savePayRule`, `joinCourier`, `answerComplaint` |
 | Quản lý danh mục, người dùng, cài đặt | `saveCoop`, `setCoopActive`, `saveFarmer`, `savePlot`, `saveBrand`, `saveMenu`, `menuLikes`, `saveCrop`, `saveDish`, `createStaff`, `issuePassword`, `setUserActive`, `saveBank`, `saveShop`, `saveAutoRound` |
 | Giao hàng | `giaoHang`, `shareAll`, `saveCourier`, `assignShipment`, `cancelAhamove`, `returnShipment`, `pinHome`, `saveShip` |
 | Kết nối | `saveAha`, `dropAha`, `testAha`, `saveAi`, `dropAi`, `saveHook`, `testHook` |
@@ -860,7 +873,7 @@ Tất cả ở `src/app/hanh-dong.ts`. Mỗi hành động: lấy người đang
 
 ## 8. Cơ sở dữ liệu
 
-PostgreSQL, **50 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy tự động lúc mở web, mỗi tệp một lần (ghi ở bảng `he_thong.da_chay`, xem `src/data/migrate.ts`). Kiểu của từng cột: `src/data/types.ts`. Giờ lưu theo UTC.
+PostgreSQL, **52 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy tự động lúc mở web, mỗi tệp một lần (ghi ở bảng `he_thong.da_chay`, xem `src/data/migrate.ts`). Kiểu của từng cột: `src/data/types.ts`. Giờ lưu theo UTC.
 
 | Bảng | Chứa gì | Cột chính |
 |---|---|---|
@@ -874,7 +887,7 @@ PostgreSQL, **50 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy
 | `contacts` | Danh bạ | cooperative_id, name, kind, phone, note |
 | `forecasts` | Mọi lần dự báo, để tính sai số | batch_id, cooperative_id, made_on, method, harvest_from, harvest_to, quarantine_until, is_chosen, reason, created_by |
 | `commitments` | Hàng đã hứa ngoài sàn | cooperative_id, crop_id, batch_id, buyer, kg, deliver_on, status |
-| `households` | Gia đình | name, size, tastes, avoid, meals_per_week, district, accepts_messages, phone, address, delivery_note, refund_account, consent_at, email, email_verified_at, email_marketing, email_consent_at, favorites, addresses, gate_photo, menu, lat, lng |
+| `households` | Gia đình | name, size, tastes, avoid, meals_per_week, district, accepts_messages, phone, address, delivery_note, refund_account, consent_at, email, email_verified_at, email_marketing, email_consent_at, favorites, addresses, gate_photo, menu, lat, lng, refund_bank |
 | `users` | Người dùng và vai | name, role, cooperative_id, farmer_id, household_id, auth_user_id, active |
 | `dishes` | Kho món | name, intro, tags, allergens, self_prep, approved, photo_id |
 | `dish_ingredients` | Rau trong món, rau thay | dish_id, crop_id, grams_per_person, substitute_for |
@@ -895,7 +908,7 @@ PostgreSQL, **50 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy
 | `settings` 🔒 | Cài đặt và khóa | value |
 | `payments` | Tiền vào | preorder_id, amount, method, bank_ref, memo, status, note, created_by |
 | `payouts` | Tiền đã trả HTX | round_id, cooperative_id, amount, fee, note, created_by |
-| `complaints` | Góp ý | preorder_id, household_id, kind, message, photo_id, status, answer, refund, closed_at |
+| `complaints` | Góp ý | preorder_id, household_id, kind, message, photo_id, status, answer, refund, closed_at, item_id, asked, stage, cooperative_id, reply_by, charged_to, decided_by, appealed |
 | `photos` 🔒 | Ảnh tải lên | kind, ref, mime, data, created_by |
 | `push_subscriptions` 🔒 | Máy đã bật thông báo | user_id, endpoint, p256dh, auth |
 | `job_runs` 🔒 | Việc tự động đã chạy | job, ran_on, ok, detail |
@@ -911,9 +924,11 @@ PostgreSQL, **50 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy
 | `questions` | Khách hỏi về rau, câu trả lời | crop_id, household_id, body, answer, answered_by, cooperative_id, status, answered_at |
 | `harvest_reports` | Số kg nông hộ báo đã hái | round_id, cooperative_id, farmer_id, batch_id, kg, created_by |
 | `voice_samples` 🔒 | Câu nói nông hộ đồng ý cho dạy máy, không ghi ai nói | text, guess, kind |
-| `couriers` | Người giao: tên, số điện thoại, khu hay chạy, mã đường dẫn, vị trí cuối | name, phone, token, active, districts, lat, lng, seen_at |
-| `shipments` | Mỗi đơn một chuyến giao: ai giao, bước nào, mã Ahamove, ảnh lúc giao | preorder_id, round_id, household_id, carrier, courier_id, status, stop, tries, carrier_ref, carrier_name, carrier_phone, carrier_fee, carrier_error, tracking_url, proof_photo, fail_reason, updated_at, delivered_at |
+| `couriers` | Người giao: tên, số điện thoại, khu hay chạy, mã đường dẫn, vị trí cuối | name, phone, token, active, districts, lat, lng, seen_at, cooperative_id, pending |
+| `shipments` | Mỗi đơn một chuyến giao: ai giao, bước nào, mã Ahamove, ảnh lúc giao | preorder_id, round_id, household_id, carrier, courier_id, status, stop, tries, carrier_ref, carrier_name, carrier_phone, carrier_fee, carrier_error, tracking_url, proof_photo, fail_reason, updated_at, delivered_at, assigned_at, next_at, passed |
 | `shipment_events` | Từng chặng của chuyến giao, khách xem được | shipment_id, household_id, status, note, by_name |
+| `coop_banks` | Tài khoản nhận tiền của HTX | changed_at |
+| `transfers` | Lệnh chuyển tiền: trả HTX, hoàn khách | kind, ref, cooperative_id, household_id, round_id, preorder_id, amount, fee, deducted, to_bin, to_account, to_name, status, attempts, provider_id, error, sent_at, done_at |
 
 🔒 = chỉ máy chủ đọc được, không vai nào xem được qua lớp phân quyền.
 
@@ -961,7 +976,7 @@ PostgreSQL, **50 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy
 | Đơn tự bị hủy | Tới giờ khóa mà chưa đủ tiền — `rounds.ts::lockAndMatch` |
 | "giữ tối đa … kg" | Giới hạn khi chưa trả tiền — Cài đặt, `market.ts::insertOrder` |
 | Chia đơn lạ | Đọc câu lý do ở trang đợt; luật ở `src/domain/matching.ts` |
-| Nút Bắt đầu giao không hiện | Còn HTX chưa bấm Đã gom xong — `src/app/dieu-phoi/dot/[id]/page.tsx` |
+| Đơn chưa tự đi giao | Phiếu hái chưa chốt, hoặc chưa tới ngày giao — `src/app/dieu-phoi/dot/[id]/page.tsx` |
 | Đợt không tự khóa | Web tắt lúc đó, hoặc `TU_CHAY=tat` — `scheduler.ts::tick`, trang Việc tự động |
 
 ### Tiền
@@ -1034,7 +1049,7 @@ PostgreSQL, **50 bảng**. Bảng tạo từ `supabase/migrations/*.sql`, chạy
 
 ## 11. Kiểm thử
 
-Chạy: `npm test` (417 kiểm thử). Phần nghiệp vụ chạy **hai lượt**: trên bản xem thử và trên PostgreSQL trong ứng dụng, để hai bản luôn cho cùng kết quả. Dữ liệu kiểm thử tách riêng, không đụng `.data/`. Không gọi AI thật, không gửi thông báo thật, không chuyển tiền.
+Chạy: `npm test` (440 kiểm thử). Phần nghiệp vụ chạy **hai lượt**: trên bản xem thử và trên PostgreSQL trong ứng dụng, để hai bản luôn cho cùng kết quả. Dữ liệu kiểm thử tách riêng, không đụng `.data/`. Không gọi AI thật, không gửi thông báo thật, không chuyển tiền.
 
 | Tệp | Kiểm tra |
 |---|---|

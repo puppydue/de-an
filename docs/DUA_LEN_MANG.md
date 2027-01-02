@@ -154,7 +154,17 @@ Tệp `docs/n8n/rau-ni.json` là mẫu n8n cho cách này, không bắt buộc. 
    - Tài liệu của SePay: [tích hợp webhook](https://developer.sepay.vn/en/sepay-webhooks/tich-hop-webhook), [xác thực](https://developer.sepay.vn/en/sepay-webhooks/xac-thuc).
 4. Không nối SePay thì điều phối bấm **Đã nhận tiền** ở từng đơn. Mọi thứ khác vẫn chạy.
 
-Phần mềm **không bao giờ tự chuyển tiền đi**. Hoàn tiền và trả HTX: bạn chuyển bằng ngân hàng rồi bấm ghi lại.
+**Tiền đi (trả HTX, hoàn khách) bằng payOS:**
+
+1. Mở tài khoản ở [my.payos.vn](https://my.payos.vn), xác minh, tạo **kênh chuyển tiền** (chi hộ).
+2. Nạp vào tài khoản chi hộ số tiền đủ trả một đợt. Máy chỉ chuyển được trong số này.
+3. Nếu payOS hỏi địa chỉ IP thì đưa IP của máy chủ web.
+4. **Kết nối và máy → payOS chi hộ**: dán Client ID, API Key, Checksum Key → **Hỏi số dư**.
+5. Đặt mức nhỏ trước ở **Luật của chợ → Tiền về HTX** (ví dụ 50.000đ một lệnh). Thử một khoản thật. Đúng rồi mới nâng mức.
+
+Chưa nối thì máy vẫn lập lệnh. Bạn tải bảng ở mục **Tiền**, chuyển theo lô rồi đánh dấu.
+
+Ba khóa payOS là chìa khóa két. Đừng gửi cho ai, đừng đưa lên GitHub. Tài liệu: [API chi hộ của payOS](https://payos.vn/docs/api/).
 
 ## Giao hàng bằng Ahamove (không bắt buộc)
 

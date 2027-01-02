@@ -9,6 +9,7 @@ export const MAN_HINH = {
   "noi": "Màn hình nói một câu để ghi sổ",
   "khoa-hai": "Lứa rau còn cách ly thuốc, chưa được hái",
   "phieu": "Phiếu hái của hợp tác xã, ghi từng loại rau, từng hộ, số kg",
+  "tien-htx": "Sổ tiền của hợp tác xã: khoản đang giữ, khoản đã về tài khoản",
   "gieo": "Đề xuất gieo cho vụ sau, hợp tác xã duyệt từng luống",
   "dieu-phoi": "Màn hình của điều phối: đơn, tiền và việc cần làm trong ngày",
   "viec-tu-dong": "Danh sách việc máy tự làm, đang bật hay đang tắt",

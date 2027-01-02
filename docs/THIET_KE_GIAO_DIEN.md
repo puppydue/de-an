@@ -1,6 +1,6 @@
 # Thiết kế giao diện
 
-Website học từ đâu, giữ nét riêng gì, và vì sao làm vậy. Cập nhật 26/12/2026.
+Website học từ đâu, giữ nét riêng gì, và vì sao làm vậy. Cập nhật 02/01/2027.
 
 ## Ý tưởng chính
 
@@ -18,6 +18,30 @@ Website học từ đâu, giữ nét riêng gì, và vì sao làm vậy. Cập n
 Luống nằm giữa là loại còn nhiều nhất. Luống thưa là loại còn ít. Số này lấy từ đợt đang mở.
 
 Vụ mẫu 28 ngày (phun ngày 12, cách ly 7 ngày) là **giả định**.
+
+## Năm dòng định hướng
+
+| | |
+| --- | --- |
+| Sản phẩm | Chợ đặt trước rau của các HTX quanh Đà Nẵng, cho gia đình |
+| Tính cách | Thật thà, tươi, gọn tay |
+| Thế giới | Luống rau và sạp chợ: lá ướt, dây lạt, bìa giá |
+| Chỗ đẹp nhất | Vườn 3D, và đường rau sáu chặng của điều phối |
+| Nét riêng | **Sợi lạt tím xoắn.** Chỉ dùng cho mục đang chọn và đường tiến trình |
+
+Cách làm: soát theo hai bộ hướng dẫn cài trong `.claude/skills/`. [unslop](https://heydamir.design/unslop) của Damir Sokolovsky (giấy phép CC BY 4.0) để bỏ dấu hiệu "trang do máy làm". UI UX Pro Max để soát độ tương phản, cỡ nút, các cỡ màn hình.
+
+**Đã đổi những gì (02/01/2027)?**
+
+| Trước | Nay |
+| --- | --- |
+| Cột trái và đầu trang là mảng màu lớn | Nền trắng, màu để dành cho ảnh rau và sợi lạt |
+| Chữ tiêu đề rất đậm | Đậm vừa, phân cấp bằng cỡ chữ |
+| Nút, ô, nhãn đều bo tròn như viên thuốc | Bo góc vừa. Chỉ nút một biểu tượng mới tròn |
+| Rê chuột thì thẻ bay lên, có bóng màu | Chỉ đổi nền hoặc viền |
+| Bánh răng, lá cây tự quay, lắc mãi | Đứng yên |
+| Khoảng cách mỗi nơi một kiểu | Theo lưới 4 điểm ảnh |
+| Lời chào ở đầu trang | Tên trang |
 
 ## Học từ đâu
 
@@ -58,7 +82,7 @@ Vẽ riêng cho dự án, không lấy từ kho hình nào. Tệp `src/ui/logo.t
 | Tím `#3b2560` | Cà tím | Vai điều phối |
 | Đỏ `#c22a16` | Ớt | Chỉ khi cần chú ý |
 
-Mỗi vai một màu, nên nhìn là biết đang ở vai nào.
+Mỗi vai một màu, dùng ở vòng tròn tên người.
 
 ### Chữ
 
@@ -93,11 +117,12 @@ Tham khảo thêm: [nhãn thùng nông sản xưa](https://creativepro.com/scann
 
 | Chỗ | Làm thế nào | Vì sao |
 | --- | --- | --- |
-| Cột mục lục | Màu riêng của từng vai, tên mục luôn một dòng. Các trang gần nhau gom vào một mục, chuyển bằng thẻ ở đầu trang | Dễ tìm, không xuống dòng lộn xộn |
-| Đầu trang | Ảnh thật của mục đó, chữ lớn, mép dưới như mặt luống | Biết ngay đang ở đâu |
+| Cột mục lục | Nền trắng, sợi lạt chỉ mục đang mở, tên mục luôn một dòng. Các trang gần nhau gom vào một mục, chuyển bằng thẻ ở đầu trang | Dễ tìm, không xuống dòng lộn xộn |
+| Đầu trang | Ảnh nhỏ của mục đó, tên trang, một nút chính | Biết ngay đang ở đâu |
 | Trang chính nông hộ, HTX | Vườn 3D dựng từ số liệu **thật của họ**: mỗi lứa một luống, cây cao đúng tuổi, còn cách ly thì có dây đỏ | Nhìn vườn là biết việc |
 | Bốn con số | Chung một tấm, chữ to | Đọc một lượt là đủ |
-| Việc cần làm | Việc gấp nhất đứng riêng, nền đậm, một nút | Không phải đọc hết danh sách |
+| Tổng quan điều phối | Đường rau: sợi lạt nối sáu chặng của đơn, từ nhận đơn tới tiền về HTX. Chặng làm tay thì sợi lạt đứt | Nhìn một lần biết chợ đang ở đâu |
+| Việc cần làm | Việc gấp nhất đứng riêng, có sợi lạt bên trái, một nút | Không phải đọc hết danh sách |
 | Sổ tay | Dòng thời gian có hình từng việc, dải đời lứa rau, thanh dự báo | Trước đây toàn chữ, khó đọc |
 | Phiếu hái | Như tờ phiếu giấy có răng cưa | Quen mắt |
 | Đợt đặt | Đường đi: mở đơn, khóa, hái, giao | Biết đợt đang ở đoạn nào |
@@ -106,7 +131,7 @@ Tham khảo thêm: [nhãn thùng nông sản xưa](https://creativepro.com/scann
 
 | Chỗ | Làm thế nào |
 | --- | --- |
-| Thanh dưới | Nổi trên trang, ô vàng trượt theo mục đang mở. Nút tròn ở giữa là việc hay làm nhất: gia đình mở **Giỏ**, nông hộ **Nói để ghi** |
+| Thanh dưới | Nổi trên trang, ô xám nhạt có sợi lạt trượt theo mục đang mở. Nút tròn ở giữa là việc hay làm nhất: gia đình mở **Giỏ**, nông hộ **Nói để ghi** |
 | Website | Cũng có thanh dưới. Đọc xuống thì tự ẩn, kéo lên thì hiện lại |
 | Giỏ hàng, mục Thêm | Trượt từ dưới lên, nắm tay nắm kéo xuống là đóng |
 | Sạp rau ở trang chủ | Vuốt ngang, ảnh trôi nhẹ theo tay |

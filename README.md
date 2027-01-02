@@ -66,13 +66,13 @@ npm run xem-thu
 ## Đi hết một vòng
 
 1. **Nông hộ**: Gieo lứa mới → chọn rau → Lưu.
-2. **Điều phối**: mở đợt đặt, chọn giờ khóa, ngày hái, ngày giao.
+2. **Điều phối**: Tổng quan → **Mở chợ**. Máy mở đợt theo lịch.
 3. **Gia đình**: chọn rau hoặc chọn món → Đặt trước → quét mã chuyển khoản.
-4. **Điều phối**: Đã nhận tiền (nối SePay thì máy tự làm) → tới giờ thì đợt tự khóa và chia đơn.
-5. **HTX**: Phiếu hái → Bắt đầu hái → Đã gom xong, ghi số kg thật.
-6. **Điều phối**: In tem QR → Bắt đầu giao. Người giao mở đường dẫn riêng, bấm lấy và giao.
-7. **Gia đình**: xem xe trên bản đồ → quét mã trên giỏ → Tôi đã nhận rau → Đánh giá, hoặc Báo vấn đề.
-8. **Điều phối**: Tiền → ghi đã trả tiền HTX, trả lại tiền khách.
+4. Tới giờ, máy khóa đợt và chia đơn cho HTX.
+5. **Nông hộ, HTX**: hái, báo số kg. Máy chốt phiếu và cho đơn đi giao.
+6. **Người giao**: mở đường dẫn riêng, bấm lấy và giao.
+7. **Gia đình**: xem xe trên bản đồ → quét mã trên giỏ → Tôi đã nhận rau → Đánh giá, hoặc báo rau có vấn đề.
+8. Ba ngày sau, tiền tự về tài khoản **HTX**.
 9. **HTX**: Gieo → xem đề xuất → sửa hoặc duyệt.
 
 Ở bản xem thử, bấm **Tua 1 ngày** để qua các mốc nhanh.

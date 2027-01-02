@@ -90,7 +90,8 @@ Không có dịch vụ nào là bắt buộc. Thiếu thì web dùng cách khác
 | Open-Meteo | Nhiệt độ, mưa, độ ẩm, gió, đất ở Đà Nẵng | Dự báo bằng cách đếm ngày hoặc số đã có | **Rồi**, 25/12/2026 |
 | NOAA GSOD, trạm 48855 | Nhiệt độ thật ở sân bay Đà Nẵng 2021–2025, để thử mô hình ngày hái | Tệp có sẵn trong dự án | **Rồi**, 25/12/2026 |
 | VietQR | Mã chuyển khoản có sẵn số tiền và mã đơn | Web tự tạo mã, không gọi ra ngoài | Chưa chuyển tiền thật |
-| SePay | Báo có tiền vào | Điều phối bấm "Đã nhận tiền" | Chưa |
+| SePay | Báo có tiền vào | Khách tự tìm khoản tiền, hoặc điều phối bấm "Đã nhận tiền" | Chưa |
+| payOS chi hộ | Chuyển tiền cho HTX, hoàn khách | Tải bảng, chuyển theo lô | Chưa. Mới thử với máy chủ giả viết theo tài liệu |
 | Gmail hoặc máy chủ thư khác | Gửi email | Vẫn có thông báo trong web | Chưa. Mới gửi qua máy chủ thư chạy trên máy |
 | Ahamove | Gọi tài xế giao trong ngày | Người giao của chợ chạy | Chưa. Mới thử với máy chủ giả viết theo tài liệu của họ |
 | OpenStreetMap | Ảnh nền bản đồ theo dõi | Vẫn thấy từng chặng bằng chữ | **Rồi**, 26/12/2026 |
@@ -267,7 +268,10 @@ Kết quả thử khi mỗi sổ có 40 lứa (`npm run thu-ngay-hai`). Mỗi ô
 
 - **Giá thấp nhất nên bán** = tiền đã chi cho lứa ÷ số kg thu được. Lứa chưa hái thì lấy số kg dự kiến trừ hao hụt. Chưa tính công và khấu hao, trừ khi nông hộ tự ghi vào.
 - **Trả HTX** = số kg thật khách nhận × giá lúc đặt − phí sàn. Phí mặc định 0%.
-- Máy chỉ tính và ghi sổ. **Người tự chuyển tiền.**
+- **Trả thật** = tiền trên − tiền đã hoàn khách do rau của HTX đó hỏng, thiếu, nhầm. Chuyển sau khi khách nhận rau 3 ngày.
+- **Khoản nào được chuyển:** đã có số tài khoản, số đó không vừa đổi trong 24 giờ, không quá mức một lệnh, chưa vượt mức một ngày. Hàm `pickOut` trong `src/domain/tu-chay.ts`.
+- **Chống chuyển hai lần:** mỗi khoản có một mã riêng trong bảng `transfers`, gửi lại thì payOS nhận ra mã cũ.
+- **Góp ý:** hàm `claimVerdict` chọn một trong ba hướng: máy hoàn ngay, hỏi HTX, hoặc chuyển chợ.
 
 ### 5.9 Số liệu đánh giá
 

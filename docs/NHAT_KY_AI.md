@@ -59,3 +59,7 @@ Cột cuối để trống cho sinh viên tự điền sau khi tự kiểm tra.
 | 27/12/2026 | Soạn phiếu hỏi hợp tác xã và phiếu dùng thử | |
 | 27/12/2026 | Thử 40 người dùng cùng lúc trong 60 phút, chạy thử Docker, sửa khóa dữ liệu | |
 | 27/12/2026 | Bổ sung dữ liệu dạy AI: danh mục thuốc của Bộ, thêm câu nói, thêm ảnh mẫu, chấm lại | |
+| 02/01/2027 | Cài kỹ năng thiết kế unslop và UI UX Pro Max vào dự án | |
+| 02/01/2027 | Làm lại quy trình để chợ tự chạy: góp ý, giao hàng, tiền về HTX không cần điều phối bấm từng việc | |
+| 02/01/2027 | Viết phần nối payOS chi hộ theo tài liệu, thử với máy chủ giả | |
+| 02/01/2027 | Chỉnh giao diện toàn bộ các trang theo hai kỹ năng trên, soát lại mọi trang bằng máy | |

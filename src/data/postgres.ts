@@ -1,3 +1,4 @@
+import { motLan } from "./mot-lan";
 import { Pool, types } from "pg";
 import type { Database, Reader, Writer } from "./db";
 import { migrate } from "./migrate";
@@ -29,7 +30,7 @@ export class SqlDatabase implements Database {
   private async tx<R>(before: (c: Conn) => Promise<unknown>, fn: (c: Conn) => Promise<R>): Promise<R> {
     this.ready ??= migrate(this.driver);
     try { await this.ready; } catch (e) { this.ready = null; throw e; }
-    return this.driver.tx(async (c) => { await before(c); return fn(c); });
+    return motLan(() => this.driver.tx(async (c) => { await before(c); return fn(c); }));
   }
   read<R>(user: User, fn: (r: Reader) => Promise<R>) {
     if (!user.auth_user_id) throw new Error("Tài khoản chưa được nối");

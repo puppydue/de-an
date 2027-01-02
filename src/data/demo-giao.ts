@@ -18,5 +18,21 @@ export function themChuyenGiao(s: State, now: Date): State {
     chang.forEach(([st, note, phut], k) => s.shipment_events.push({ id: `CH-${i}${k}`, shipment_id: gh, household_id: hh, status: st, note, by_name: ten || "Hệ thống", created_at: t(phut) }));
   });
   for (const c of coop) s.harvest_tickets.push({ id: `PH-GH-${c}`, round_id: rid, cooperative_id: c, status: "gathered", created_at: vnTime(addDays(today, -1), 18), gathered_at: t(75) });
+  return choTuChay(s, now);
+}
+/** Chợ đã mở và đang tự chạy: HTX có tài khoản mẫu, các đợt cũ đã trả tiền, một góp ý đang chờ HTX. Số tài khoản là số giả, không có tiền thật. */
+function choTuChay(s: State, now: Date): State {
+  const chung = s.settings.find((x) => x.id === "chung")!, v = chung.value as Record<string, unknown>, han = new Date(now.getTime() - GIA_DINH.pay.holdDays * 86400000).toISOString();
+  chung.value = { ...v, autoRound: { on: true, harvestWeekday: 2, harvestWeekdays: [2], deliverAfterDays: 0, openDaysBefore: 6, lockHour: 18 } };
+  s.cooperatives.forEach((c, i) => { s.coop_banks.push({ id: c.id, bin: "970436", account: `000000000${i + 1}`, name: "HTX MAU GIA DINH", changed_at: vnTime(addDays(vnDate(now), -40), 8) }); });
+  for (const r of s.sale_rounds.filter((x) => x.status === "done")) for (const c of s.cooperatives) {
+    const xong = s.preorders.filter((o) => o.round_id === r.id && o.status === "delivered"), cuoi = xong.map((o) => o.delivered_at!).sort().at(-1), ids = new Set(xong.map((o) => o.id)), gia = new Map(s.preorder_items.map((i) => [i.id, i.price_per_kg]));
+    const tien = Math.round(s.allocations.filter((a) => a.cooperative_id === c.id && ids.has(a.preorder_id) && a.status === "active").reduce((t, a) => t + (a.actual_kg ?? 0) * gia.get(a.preorder_item_id)!, 0)); if (!tien || !cuoi || cuoi > han) continue;
+    const at = new Date(Date.parse(cuoi) + GIA_DINH.pay.holdDays * 86400000).toISOString(), phi = Math.round((tien * GIA_DINH.platformFeePercent) / 100), b = s.coop_banks.find((x) => x.id === c.id)!;
+    s.payouts.push({ id: `TR-${r.id}-${c.id}`, round_id: r.id, cooperative_id: c.id, amount: tien - phi, fee: phi, note: "Chuyển tự động (giả lập, không có tiền thật)", created_by: "he-thong", created_at: at });
+    s.transfers.push({ id: `CK-${r.id}-${c.id}`, kind: "coop", ref: `${r.id}:${c.id}`, cooperative_id: c.id, household_id: null, round_id: r.id, preorder_id: null, amount: tien - phi, fee: phi, deducted: 0, to_bin: b.bin, to_account: b.account, to_name: b.name, status: "done", attempts: 1, provider_id: null, error: null, created_at: at, sent_at: at, done_at: at });
+  }
+  const i = s.preorder_items.find((x) => x.preorder_id === "DON-GH4")!, a = s.allocations.find((x) => x.preorder_item_id === i.id)!;
+  s.complaints.push({ id: "GY-MAU", preorder_id: "DON-GH4", household_id: "GD-12", kind: "damaged", message: "Mồng tơi bị dập gần một nửa, lá héo", photo_id: null, status: "open", answer: null, refund: 0, created_at: new Date(now.getTime() - 5 * 60000).toISOString(), closed_at: null, item_id: i.id, asked: Math.round((i.kg * i.price_per_kg) / 2), stage: "coop", cooperative_id: a.cooperative_id, reply_by: new Date(now.getTime() + GIA_DINH.claim.replyHours * 3600000).toISOString(), charged_to: null, decided_by: null, appealed: false });
   return s;
 }

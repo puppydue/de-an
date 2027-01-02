@@ -124,10 +124,10 @@ Làm thêm sau bảy giai đoạn, để web dùng được chứ không chỉ t
 
 - **Tài khoản**: đăng nhập bằng số điện thoại. Mật khẩu được băm (biến thành chuỗi không đọc ngược lại được), nên chính người quản trị cũng không biết.
 - **Tiền vào**: ngân hàng có tiền vào thì SePay báo cho web. Web tìm mã đơn trong nội dung chuyển khoản rồi tự xác nhận. Thiếu tiền thì chờ, dư thì ghi nợ khách, không rõ đơn thì để điều phối xem.
-- **Tiền ra**: máy chỉ tính và ghi sổ. Người thật tự chuyển bằng ngân hàng.
+- **Tiền ra**: khách nhận rau 3 ngày thì máy lập lệnh và chuyển cho HTX qua payOS, trong mức đã đặt. Chưa nối payOS thì người tải bảng chuyển theo lô.
 - **Trả HTX**: số kg thật đã giao × giá lúc khách đặt, trừ phí sàn. Phí mặc định là 0%.
 - **Mất mạng ngoài đồng**: việc nông hộ ghi được giữ trong điện thoại, có mạng thì tự gửi. Mỗi lần ghi có mã riêng nên gửi hai lần vẫn chỉ thành một dòng.
-- **Góp ý**: khách có 3 ngày để báo rau dập, thiếu, sai. Điều phối trả lời, hoàn tiền nếu cần.
+- **Góp ý**: khách có 3 ngày để báo rau dập, thiếu, sai. Khoản nhỏ có ảnh thì máy hoàn ngay. Khoản lớn hơn thì HTX trả lời trong 24 giờ. Chưa thống nhất mới tới điều phối.
 - **Sao lưu**: mỗi đêm một bản, giữ 14 bản. Đã thử nạp lại, dữ liệu giống hệt.
 - **Quyền riêng tư**: khách tải được dữ liệu của mình và tự xóa tài khoản.
 
@@ -199,7 +199,7 @@ Ba bước. Tesseract đổi ảnh thành từng dòng chữ. Mô hình tôi t�
 
 ## Giao hàng chạy thế nào?
 
-Rau gom xong, điều phối bấm **Bắt đầu giao**. Máy lập cho mỗi đơn một chuyến, chia theo khu cho người giao. Người giao mở đường dẫn riêng, bấm từng bước. Khách mở đơn thấy xe trên bản đồ.
+Phiếu hái chốt xong là đơn tự đi giao. Máy lập cho mỗi đơn một chuyến, chia theo khu cho người giao. Người giao mở đường dẫn riêng, bấm từng bước. Khách mở đơn thấy xe trên bản đồ.
 
 *Ví dụ:* Nhà ở Sơn Trà mua 74.000đ tiền rau. Phí khu này 18.000đ. Khách chuyển 92.000đ. Nếu tiền rau từ 200.000đ thì không mất phí.
 
@@ -209,9 +209,25 @@ Rau gom xong, điều phối bấm **Bắt đầu giao**. Máy lập cho mỗi �
 
 *Hỏi khó:* "Nối Ahamove chưa?" Đã viết xong theo tài liệu của họ và thử với một máy chủ giả. Chưa thử tài khoản thật vì phải xin khóa.
 
+## Chợ tự chạy thế nào, điều phối còn làm gì?
+
+Điều phối giống người mở sạp: đặt giá, đặt luật, nhận HTX vào chợ, rồi bấm **Mở chợ**. Từ đó máy tự mở đợt, nhận tiền, khóa, chia đơn, cho đi giao, xử lý góp ý, trả tiền HTX.
+
+*Ví dụ tiền:* Đợt giao thứ ba 05/01. HTX có 210.000đ tiền rau. Khách nhận rau xong, chợ giữ tiền 3 ngày để khách kịp góp ý. Có một khách được hoàn 20.000đ vì rau dập. Ngày 08/01 máy chuyển cho HTX 190.000đ.
+
+*Ví dụ góp ý:* Khách báo nửa bó mồng tơi bị dập, 20.000đ, có ảnh. Dưới 50.000đ và chưa quá 2 lần trong 90 ngày nên máy hoàn ngay. Nếu không có ảnh thì HTX trả lời. HTX im lặng quá 24 giờ thì khách được hoàn.
+
+*Hỏi khó:* "Máy tự chuyển tiền có nguy hiểm không?" Có bốn chốt. Mỗi khoản có một mã riêng nên không chuyển hai lần. Có mức tối đa một lệnh và một ngày. HTX vừa đổi số tài khoản thì chờ 24 giờ. Máy chỉ chuyển được số tiền đã nạp sẵn vào tài khoản chi hộ.
+
+*Hỏi khó:* "Đã chuyển tiền thật chưa?" Chưa. Phần payOS viết theo tài liệu và thử với máy chủ giả. Bản xem thử chỉ giả lập.
+
+*Hỏi khó:* "Sao không để khách trả thẳng cho HTX?" Một đơn có thể có rau của hai HTX, và tới giờ khóa mới biết HTX nào giao. Nên tiền phải qua một chỗ chung trước. Việc giữ tiền hộ có cần giấy phép gì không thì phải hỏi người am hiểu luật.
+
+*Hỏi khó:* "Vậy phần nào vẫn phải có người?" Giá bán, kế hoạch gieo, nhận HTX mới, và tranh cãi chưa xong. Đây là chỗ cần trách nhiệm của người, không phải chỗ đếm được.
+
 ## Máy làm thay có phá luật "người quyết định" không?
 
-Không. Máy chỉ làm việc đếm được: tới ngày thì mở phiếu, mọi hộ báo đủ kg thì chốt. Có hộ hụt, hoặc rau còn cách ly, thì máy dừng và gọi người. Kế hoạch gieo vẫn phải có người duyệt. Mỗi lần máy làm đều ghi vào nhật ký.
+Không. Máy chỉ làm việc đếm được: tới ngày thì mở phiếu, mọi hộ báo đủ kg thì chốt. Rau còn cách ly thì máy dừng hẳn. Có hộ báo hụt thì máy chờ HTX xem 60 phút, rồi mới chốt theo số đã báo và hoàn tiền phần hụt. Kế hoạch gieo vẫn phải có người duyệt. Mỗi lần máy làm đều ghi vào nhật ký.
 
 ## Thực đơn cả tuần xếp thế nào?
 

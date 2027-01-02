@@ -1,3 +1,4 @@
+import { motLan } from "./mot-lan";
 import fs from "node:fs";
 import path from "node:path";
 import { buildSeed } from "./seed";
@@ -40,9 +41,9 @@ export class DemoDatabase implements Database {
     const owner = new Map(t.preorders.map((p) => [p.id, p.household_id]));
     const r = reader(t, (table, row) => canSee(user, table, row, (id) => owner.get(id)), true), shut = (table: TableName) => { if (SERVER_ONLY.has(table)) throw new Error(`Không có quyền đọc bảng ${table}`); };
     // Bản thật từ chối hẳn các bảng này, nên bản xem thử cũng báo lỗi, để trang đọc nhầm lộ ra ngay.
-    return fn({ get: async (table, id) => { shut(table); return r.get(table, id); }, list: async (table, ...rest) => { shut(table); return r.list(table, ...rest); } });
+    return motLan(() => fn({ get: async (table, id) => { shut(table); return r.get(table, id); }, list: async (table, ...rest) => { shut(table); return r.list(table, ...rest); } }));
   }
-  async system<R>(fn: (r: Reader) => Promise<R>) { return fn(reader(this.saved.tables, () => true)); }
+  async system<R>(fn: (r: Reader) => Promise<R>) { return motLan(() => fn(reader(this.saved.tables, () => true))); }
   write<R>(fn: (w: Writer) => Promise<R>): Promise<R> {
     const run = async () => {
       const draft = structuredClone(this.saved.tables);
@@ -51,9 +52,7 @@ export class DemoDatabase implements Database {
       this.persist();
       return result;
     };
-    const p = this.queue.then(run, run);
-    this.queue = p.catch(() => undefined);
-    return p;
+    return motLan(() => { const p = this.queue.then(run, run); this.queue = p.catch(() => undefined); return p; });
   }
   /** Chỉ dùng khi xem thử: tua ngày, đặt lại dữ liệu mẫu. */
   async shiftClock(days: number) { this.saved.clockOffsetDays += days; this.persist(); }

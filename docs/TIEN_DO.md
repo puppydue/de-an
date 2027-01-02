@@ -1,6 +1,6 @@
 # Tiến độ
 
-Cập nhật: 26/12/2026. Phiên sau đọc file này trước.
+Cập nhật: 02/01/2027. Phiên sau đọc file này trước.
 
 | Giai đoạn | "Xong khi" | Trạng thái |
 | --- | --- | --- |
@@ -20,6 +20,18 @@ Cập nhật: 26/12/2026. Phiên sau đọc file này trước.
 | 14. Website mới: vườn 3D theo tay cuộn, cập nhật toàn bộ tài liệu | Có nét riêng, chạy được cả khi máy không vẽ 3D | Xong trên máy. **Chưa thử trên điện thoại thật** |
 | 15. Làm lại trang làm việc của bốn vai, sổ tay bằng hình, trang Hợp tác xã | Theo góp ý ngày 26/12/2026 | Xong trên máy |
 | 16. Tên Rau Ni, logo, giao hàng, máy đọc ảnh, trang Kết nối, gọn mục lục | Theo yêu cầu ngày 26/12/2026 | Xong trên máy. **Chưa có khóa Ahamove, SePay, AI thật để thử** |
+| 17. Chợ tự chạy, điều phối chỉ thiết lập; giao diện mới cho mọi trang | Theo yêu cầu ngày 02/01/2027 | Xong trên máy. **Chưa chuyển tiền thật qua payOS** |
+
+## Giai đoạn 17 có gì
+
+- [x] Danh sách thiết lập và nút **Mở chợ** ở Tổng quan
+- [x] Đơn nào đủ rau thì tự đi giao; tự đổi người giao, tự hẹn giao lại
+- [x] HTX có người giao riêng, người ngoài tự đăng ký giao
+- [x] Góp ý: máy hoàn khoản nhỏ, HTX trả lời phần còn lại, khách được nhờ xem lại một lần
+- [x] Tiền tự về HTX sau 3 ngày, có mức tối đa; chưa nối payOS thì có bảng chuyển theo lô
+- [x] Chốt chặn mở dữ liệu lồng nhau, sau khi phát hiện lỗi làm treo bản thật
+- [ ] Thử payOS, SePay bằng tài khoản thật
+- [ ] Hỏi luật về việc giữ tiền hộ (xem `CAN_HOI.md`)
 
 ## Giai đoạn 8 có gì
 

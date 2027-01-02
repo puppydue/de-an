@@ -212,6 +212,15 @@ Vào **Máy làm thay**, bật việc bạn muốn:
 
 Máy **không** hái rau còn cách ly, **không** tự duyệt kế hoạch gieo. Việc máy làm đều ghi ở **Thay đổi**.
 
+### Tiền, góp ý, người giao
+
+| Muốn | Vào |
+| --- | --- |
+| Khai số tài khoản để tiền tự về | **Tiền rau → Khai tài khoản**. Đổi số thì tiền chờ 24 giờ mới đi, để phòng người lạ sửa |
+| Xem khoản nào đang giữ, khoản nào đã về | **Tiền rau** |
+| Trả lời khách báo rau hỏng | **Góp ý**: đồng ý hoàn, hoặc ghi lý do. Quá 24 giờ thì máy hoàn cho khách, trừ vào tiền rau |
+| Thêm người giao của HTX | **Giao hàng**. Người của HTX được ưu tiên chở rau của HTX |
+
 ### Việc thường làm
 
 | Việc | Cách làm |
@@ -254,22 +263,52 @@ Mở **/hop-tac-xa/dang-ky**. Cần ba ảnh: **giấy đăng ký HTX**, **giấ
 
 ![Tổng quan điều phối](anh-huong-dan/dieu-phoi-tong-quan.jpg)
 
-**Tổng quan** xếp việc gấp lên đầu, có nút đi thẳng tới chỗ làm.
+Việc của bạn là **thiết lập một lần**. Sau đó chợ tự chạy, bạn chỉ xem.
+
+**Tổng quan** có một sợi lạt tím nối sáu chặng: Nhận đơn → Khách trả tiền → HTX hái → Giao tới nhà → Chờ khách góp ý → Tiền về HTX. Chặng nào sợi lạt đứt khúc là chặng đó còn làm tay.
 
 <img src="anh-huong-dan/dieu-phoi-dot.jpg" width="240" alt="Đợt đặt"> <img src="anh-huong-dan/dieu-phoi-moi-mua.jpg" width="240" alt="Mời mua">
 
-### Một đợt, từ đầu tới cuối
+### Thiết lập để chợ tự chạy
 
-1. **Đợt đặt → Mở đợt mới**: chọn ngày hái, ngày giao, giờ khóa → **Mở đợt**.
-2. Theo dõi tiền. Có SePay thì tự xác nhận. Không có thì xem ngân hàng rồi bấm **Đã nhận tiền** ở từng đơn.
-3. Tới giờ, đợt tự khóa và chia đơn. Muốn sớm hơn thì bấm **Khóa đợt và khớp đơn**.
-4. Xem mục **Thiếu và dời**. Gọi nhà nào chưa chọn cách xử lý.
-5. In tem mã QR, dán lên từng giỏ.
-6. Mọi HTX gom xong thì bấm **Bắt đầu giao**. Máy lập chuyến và chia giỏ cho người giao.
-7. Theo dõi ở **Giao hàng**. Người giao bấm xong, hoặc khách quét mã, là đơn xong.
-8. **Tiền**: trả HTX và hoàn khách bằng ngân hàng, rồi bấm **Đã trả** hoặc **Đã chuyển trả**.
+Khung **Thiết lập** ở Tổng quan ghi sẵn còn thiếu gì. Bấm vào từng dòng là tới đúng chỗ điền.
 
-Web **không tự chuyển tiền**. Bấm nút chỉ là ghi sổ.
+| Việc | Bắt buộc? | Ở đâu |
+| --- | --- | --- |
+| Rau và giá | Có | **Rau, giá và món** |
+| HTX, nông hộ, luống | Có | **Hợp tác xã** |
+| Điểm gom, phí giao | Có | **Luật của chợ** |
+| Tài khoản nhận tiền | Có | **Kết nối và máy** |
+| Người giao | Có | HTX tự thêm, hoặc bạn thêm ở **Giao hàng** |
+| SePay | Nên có | Tiền vào là đơn tự xác nhận |
+| payOS | Nên có | Tiền tự về HTX, tiền hoàn tự về khách |
+| HTX khai số tài khoản | Nên có | HTX tự khai ở mục **Tiền rau** |
+
+Đủ dòng bắt buộc thì bấm **Mở chợ**. Muốn nghỉ thì bấm **Tạm dừng nhận đợt mới**. Đợt đang chạy vẫn đi tới lúc giao xong.
+
+### Một đợt tự đi thế nào
+
+| Bước | Ai làm |
+| --- | --- |
+| Mở đợt theo lịch | Máy |
+| Xác nhận tiền vào | Máy, nếu đã nối SePay. Khách ghi sai nội dung thì tự tìm lại ở trang đơn |
+| Khóa đơn, chia cho HTX | Máy, đúng giờ |
+| Hái, báo số kg | Nông hộ và HTX |
+| Chốt phiếu | Máy. Có hộ báo hụt thì chờ HTX xem 60 phút rồi mới chốt |
+| Cho đi giao, chia người giao | Máy. Đơn nào đủ rau thì đi trước |
+| Giao không được | Máy hẹn lại. Hai lần không được thì trả về và hoàn tiền rau |
+| Góp ý của khách | Khoản nhỏ có ảnh: máy hoàn ngay. Còn lại: HTX trả lời trong 24 giờ |
+| Trả tiền cho HTX | Máy, sau khi khách nhận rau 3 ngày |
+
+**Bạn chỉ vào tay khi:** ngân hàng trả lại lệnh, HTX và khách chưa thống nhất, hoặc có HTX mới xin vào chợ.
+
+Mọi mốc ngày, giờ, số tiền ở trên đổi được trong **Luật của chợ**. Tất cả đang là **giả định**.
+
+### Tiền
+
+**Đã nối payOS:** tới hạn là máy chuyển, trong mức bạn đặt (mỗi lệnh, mỗi ngày).
+
+**Chưa nối payOS:** máy vẫn lập sẵn lệnh. Vào **Tiền** → **Tải bảng chuyển** → nạp vào mục chuyển theo lô của ngân hàng → bấm **Đã chuyển các khoản chọn**.
 
 ### Giao hàng
 
@@ -277,13 +316,15 @@ Web **không tự chuyển tiền**. Bấm nút chỉ là ghi sổ.
 
 **Chuẩn bị một lần:**
 
-1. **Cài đặt → Giao hàng**: phí từng quận, mức miễn phí, khung giờ, điểm gom.
+1. **Luật của chợ → Giao hàng**: phí từng quận, mức miễn phí, khung giờ, điểm gom.
 2. **Giao hàng → Thêm người giao**: tên, số điện thoại, khu hay chạy.
 3. Bấm **Chép đường dẫn**, gửi riêng cho người đó qua Zalo. Họ mở ra là thấy giỏ của mình, không cần tài khoản.
 
 **Lúc giao, người giao bấm:** Đã lấy hết → Đi tới nhà này → Chụp ảnh, giao xong. Không giao được thì chọn lý do.
 
-**Giỏ không giao được** hiện ở đầu trang **Giao hàng**. Bạn chọn: giao lại, đổi người, hoặc trả về và hủy đơn (hoàn tiền hay không là bạn quyết).
+**Giỏ không giao được** thì máy tự hẹn giao lại. Hai lần không được thì giỏ về chợ, khách được hoàn tiền rau. Cần gấp thì bạn vẫn đổi người được ở trang **Giao hàng**.
+
+**Người muốn giao rau** tự đăng ký ở `/giao/dang-ky`, chọn HTX quen. HTX gọi hỏi rồi bấm nhận ở mục **Giao hàng**.
 
 Người giao nghỉ thì sửa, tích **Cho nghỉ**. Đường dẫn cũ hết dùng được ngay.
 
@@ -297,7 +338,8 @@ Vào **Kết nối và máy → Kết nối**. Mỗi mục có hướng dẫn t�
 | --- | --- | --- |
 | Tài khoản nhận tiền | Khách thấy mã thử | Số tài khoản của bạn |
 | SePay | Bạn bấm **Đã nhận tiền** từng đơn | my.sepay.vn |
-| Ahamove | Người giao của chợ chạy | Điền phiếu ở developers.ahamove.com |
+| payOS | Bạn tải bảng, chuyển theo lô | my.payos.vn |
+| Ahamove | Người giao của HTX và của chợ chạy | Điền phiếu ở developers.ahamove.com |
 | Email | Chỉ có thông báo trong web | Mật khẩu ứng dụng của Gmail |
 | Trợ lý AI | Mô hình tự huấn luyện lo | platform.claude.com, có tính tiền |
 | Chuyển tin sang Zalo, n8n | Không gửi ra ngoài | Địa chỉ Webhook trong n8n, dùng mẫu `docs/n8n/gui-tin.json` |
@@ -327,7 +369,7 @@ Dưới trang là **Tin tự động**. Mỗi loại chọn: tự gửi, soạn 
 | Ghi nhiều giá một lúc | **Rau, giá và món → Giá ngoài chợ** → dán cả bảng giá, mỗi dòng một loại, ví dụ `Cải ngọt 22.000` |
 | Xem máy đang tự làm gì | **Kết nối và máy → Việc tự động**: bật, tắt, giờ chạy, lần cuối |
 | Đổi nguồn tin | **Cài đặt**, phần nguồn tin |
-| Trả lời góp ý | **Góp ý của khách** |
+| Góp ý mà HTX và khách chưa thống nhất | **Góp ý, câu hỏi** |
 | Tự mở đợt mỗi tuần | **Cài đặt → Tự mở đợt mỗi tuần** |
 | Cài email, SePay, Ahamove, AI | **Kết nối** |
 | Xem AI có chạy không | **Kết nối và máy → Trợ lý AI** |
@@ -370,7 +412,7 @@ Lệnh này đọc chữ có sẵn trong `scripts/anh-mau/du-lieu`, dạy lại 
 
 | Khi nào | Việc |
 | --- | --- |
-| Mỗi ngày | Xem chuông thông báo, mục Tiền, mục Góp ý |
+| Mỗi ngày | Liếc khung **Việc cần bạn** ở Tổng quan |
 | Mỗi tuần | Tải bản sao lưu về nơi khác: **Việc tự động, sao lưu** |
 | Mỗi tháng | Nạp lại thử một bản sao lưu trên máy khác |
 
@@ -426,7 +468,7 @@ Thư mục `.data` chứa dữ liệu thật. **Đừng xóa, đừng gửi cho 
 | Không ghi thu hoạch được | Còn cách ly thuốc. Đợi tới ngày web báo |
 | Đơn tự hủy | Tới giờ khóa mà chưa đủ tiền |
 | Đơn ghi "Mã thử, không chuyển tiền được" | Khai tài khoản nhận tiền trong Cài đặt |
-| Không nút **Bắt đầu giao** | Còn HTX chưa bấm **Đã gom xong** |
+| Đơn chưa tự đi giao | Phiếu hái chưa chốt, hoặc chưa tới ngày giao |
 | Micro, thông báo không chạy trên điện thoại | Web cần `https`. Xem [Đưa lên mạng](DUA_LEN_MANG.md) |
 | iPhone không có nút bật thông báo | Thêm web vào màn hình chính, rồi mở từ đó |
 | Khách không nhận email | Email chưa xác nhận, hoặc thư vào mục Thư rác |

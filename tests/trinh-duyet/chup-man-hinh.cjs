@@ -12,7 +12,7 @@ const B = process.env.WEB || "http://localhost:3000", OUT = path.join(__dirname,
     (async () => { const p = await vao(null); await chup(p, "soi-lua", "/rau/cai-ngot"); })(),
     (async () => { const p = await vao("Nguyễn Thị Mận"); await chup(p, "nong-ho", "/nong-ho"); await chup(p, "ghi-so", "/nong-ho/mua-vu"); await chup(p, "noi", "/nong-ho/noi"); })(),
     (async () => { const p = await vao("Phạm Văn Ổi"); await chup(p, "khoa-hai", "/nong-ho/lua/L07"); })(),
-    (async () => { const p = await vao("Quản lý HTX La Hường"); await chup(p, "phieu", "/htx/phieu"); await chup(p, "gieo", "/htx/gieo", async (p) => { await p.getByRole("button", { name: "Tính đề xuất" }).click(); await p.waitForTimeout(1500); }); })(),
+    (async () => { const p = await vao("Quản lý HTX La Hường"); await chup(p, "phieu", "/htx/phieu"); await chup(p, "tien-htx", "/htx/tien"); await chup(p, "gieo", "/htx/gieo", async (p) => { await p.getByRole("button", { name: "Tính đề xuất" }).click(); await p.waitForTimeout(1500); }); })(),
     (async () => { const p = await vao("Điều phối"); await chup(p, "dieu-phoi", "/dieu-phoi"); await chup(p, "viec-tu-dong", "/dieu-phoi/quan-ly/may-chu", null, 190); })(),
   ]);
   await b.close(); console.log(fs.readdirSync(OUT).length, "ảnh");

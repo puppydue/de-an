@@ -30,6 +30,9 @@ Cập nhật: 02/01/2027. Phiên sau đọc file này trước.
 - [x] Góp ý: máy hoàn khoản nhỏ, HTX trả lời phần còn lại, khách được nhờ xem lại một lần
 - [x] Tiền tự về HTX sau 3 ngày, có mức tối đa; chưa nối payOS thì có bảng chuyển theo lô
 - [x] Chốt chặn mở dữ liệu lồng nhau, sau khi phát hiện lỗi làm treo bản thật
+- [x] Máy tự hỏi SePay, Ahamove nên không cần webhook; `MO_RA_MANG.bat` để thử webhook
+- [x] 11 mẫu email mới, ảnh nằm trong thư; thêm thư rau yêu thích và nhắc trước giờ khóa
+- [x] Ba hiệu ứng React Bits: số đếm, tia khi thêm giỏ, chồng ảnh món
 - [ ] Thử payOS, SePay bằng tài khoản thật
 - [ ] Hỏi luật về việc giữ tiền hộ (xem `CAN_HOI.md`)
 

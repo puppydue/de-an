@@ -8,17 +8,17 @@ import { getSmtp } from "@/services/email";
 import { FLOWS } from "@/services/marketing";
 import { getPayos } from "@/services/payos";
 import { requireUser } from "@/services/session";
-import { getSettings, type FlowId } from "@/services/settings";
+import { getSecrets, getSettings, type FlowId } from "@/services/settings";
 import type { CoopAuto } from "@/data/types";
 import { LuoiSo } from "@/ui/o-so";
 import { Empty, Field, Title } from "@/ui/shell";
 export const metadata = { title: "Việc tự động" };
-const NAME: Record<string, string> = { "sao-luu": "Sao lưu dữ liệu", "don-dep": "Dọn dữ liệu cũ", "du-bao": "Dự báo lại ngày hái", "mo-dot": "Mở đợt mới", "nhac-khach": "Nhắc khách trả tiền, nhận rau", "ke-hoach-gieo": "Tính kế hoạch gieo", "khoa-don": "Khóa đơn, chia đơn", "gui-thong-bao": "Đẩy thông báo", "cham-soc": "Chăm sóc khách", "tong-ket-tuan": "Tóm tắt tuần cho HTX", "gui-email": "Gửi email", "tin-tuc": "Lấy tin và giá trên báo", "lam-thay": "Làm thay HTX", "giao-hang": "Lập chuyến giao", "chuyen-tien": "Chuyển tiền", "khieu-nai": "Xử lý góp ý" };
+const NAME: Record<string, string> = { "sao-luu": "Sao lưu dữ liệu", "don-dep": "Dọn dữ liệu cũ", "du-bao": "Dự báo lại ngày hái", "mo-dot": "Mở đợt mới", "nhac-khach": "Nhắc khách trả tiền, nhận rau", "ke-hoach-gieo": "Tính kế hoạch gieo", "khoa-don": "Khóa đơn, chia đơn", "gui-thong-bao": "Đẩy thông báo", "cham-soc": "Chăm sóc khách", "tong-ket-tuan": "Tóm tắt tuần cho HTX", "gui-email": "Gửi email", "tin-tuc": "Lấy tin và giá trên báo", "lam-thay": "Làm thay HTX", "giao-hang": "Lập chuyến giao", "chuyen-tien": "Chuyển tiền", "khieu-nai": "Xử lý góp ý", "doc-tien": "Đọc tiền vào" };
 type Viec = { job?: string; ten: string; lam: string; luc: string; on: boolean | "mot-phan"; note?: string; href?: string };
 const TT = { on: ["Đang bật", ""], off: ["Đang tắt", "chip-xam"], part: ["Bật một phần", "chip-nghe"] } as const;
 export default async function Page() {
   await requireUser("coordinator");
-  const db = getDb(), real = db.mode === "that", payos = !!(await getPayos(db)), [x, s, smtp] = await Promise.all([db.system(async (r) => ({ runs: (await r.list("job_runs", undefined, 60)).reverse(), coops: await r.list("cooperatives", { active: true }) })), db.system(getSettings), getSmtp(db)]);
+  const db = getDb(), real = db.mode === "that", payos = !!(await getPayos(db)), sepay = !!(await getSecrets(db)).sepay, [x, s, smtp] = await Promise.all([db.system(async (r) => ({ runs: (await r.list("job_runs", undefined, 60)).reverse(), coops: await r.list("cooperatives", { active: true }) })), db.system(getSettings), getSmtp(db)]);
   const coop = (k: keyof CoopAuto): Viec["on"] => { const n = x.coops.filter((c) => c.auto[k]).length; return n === 0 ? false : n === x.coops.length ? true : "mot-phan"; }, flow = (k: FlowId) => s.marketing.flows[k];
   const NHOM: [string, string, Viec[]][] = [
     ["Vườn và mùa vụ", "Chạy ngầm, không cần bật.", [
@@ -27,6 +27,7 @@ export default async function Page() {
       { job: "tin-tuc", ten: "Lấy tin và giá trên báo", lam: "Gom tin nông nghiệp. Bài nào ghi giá theo kg thì tách giá, kèm đường dẫn.", luc: "Mỗi ngày, từ 5 giờ", on: s.news.length > 0, href: "/dieu-phoi/quan-ly/cai-dat#tin" }]],
     ["Bán và giao", "Ba việc cuối do từng HTX tự bật trong mục Máy làm thay.", [
       { job: "mo-dot", ten: "Mở đợt đặt mới", lam: "Mở đợt và giữ sẵn rau cho các nhà có gói mỗi tuần.", luc: "Mỗi ngày, từ 7 giờ", on: s.autoRound.on, href: "/dieu-phoi/quan-ly/cai-dat#tu-dong" },
+      { job: "doc-tien", ten: "Đọc tiền vào từ SePay", lam: "Hỏi SePay có khoản mới không, đúng đơn thì chuyển sang “Đã trả tiền”.", luc: "Xem mỗi phút", on: sepay, note: sepay ? undefined : "Chưa nối SePay", href: "/dieu-phoi/quan-ly/ket-noi#sepay" },
       { job: "khoa-don", ten: "Khóa đơn, chia đơn", lam: "Đúng giờ khóa thì hủy đơn chưa trả tiền, chia đơn cho HTX theo quy tắc, tạo phiếu hái.", luc: "Xem mỗi phút", on: true },
       { ten: "Cho đơn đi giao", lam: "Đơn nào đủ rau thì đi ngay và báo khách, không đợi đơn khác.", luc: "Xem mỗi phút", on: s.autoDeliver, href: "/dieu-phoi/quan-ly/cai-dat#tu-dong" },
       { job: "khieu-nai", ten: "Xử lý góp ý", lam: "Khoản nhỏ có ảnh thì hoàn ngay. Khoản khác HTX trả lời, quá giờ thì hoàn cho khách.", luc: "Xem mỗi phút", on: true, href: "/dieu-phoi/quan-ly/cai-dat#tien" },

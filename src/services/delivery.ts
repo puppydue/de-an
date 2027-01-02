@@ -5,8 +5,8 @@ import type { Database, Reader, Writer } from "@/data/db";
 import type { Courier, Preorder, Shipment, User } from "@/data/types";
 import { gioNgay, soKg, tien } from "@/domain/dates";
 import { nextTry } from "@/domain/tu-chay";
-import { assignStops, canShip, FAIL_REASONS, kmChimBay, laDiem, phutToi, SHIP_LABEL, type AhaNews, type Diem, type ShipStatus } from "@/domain/giao-hang";
-import { ahaCancel, ahaCreate, AhaError, ahaEstimate, getAha, type AhaPoint } from "./ahamove";
+import { assignStops, canShip, FAIL_REASONS, kmChimBay, laDiem, phutToi, readAhamove, SHIP_LABEL, type AhaNews, type Diem, type ShipStatus } from "@/domain/giao-hang";
+import { ahaCancel, ahaCreate, ahaDetail, AhaError, ahaEstimate, getAha, type AhaPoint } from "./ahamove";
 import { AppError, audit, fail, must, nameMaps, newId, newToken, notify, requireRole, SYSTEM, type Actor } from "./core";
 import { addRefund } from "./issues";
 import { orderDue } from "./market";
@@ -245,7 +245,14 @@ async function tendShipments(w: Writer, now: Date, aha: boolean) {
   for (const s of (await w.list("shipments", { carrier: "ahamove", status: "waiting" })).filter((x) => x.carrier_error && !x.carrier_ref && !/Không chắc|chưa biết kết quả/.test(x.carrier_error))) if (couriers.length) await w.update("shipments", s.id, { carrier: "own", updated_at: t });
   return out;
 }
-export async function shipJob(db: Database) { const now = await db.now(), aha = !!(await getAha(db)), made = await db.write((w) => makeShipments(w, now, SYSTEM)), tend = await db.write((w) => tendShipments(w, now, aha)); return { made, ...tend, ...(await callAhamove(db)) }; }
+/** Mỗi phút hỏi Ahamove các chuyến chưa xong. Có khai webhook thì tin tới nhanh hơn, không khai vẫn đủ. */
+export async function askAhamove(db: Database): Promise<number> {
+  const k = await getAha(db); if (!k) return 0; let n = 0;
+  const live = (await db.system((r) => r.list("shipments", { carrier: "ahamove" }))).filter((s) => s.carrier_ref && !["delivered", "returned"].includes(s.status));
+  for (const s of live.slice(0, 30)) try { const x = readAhamove(await ahaDetail(db, k, s.carrier_ref!)); if (x && x.ref === s.carrier_ref && await ahamoveNews(db, x)) n++; } catch { /* phút sau hỏi lại */ }
+  return n;
+}
+export async function shipJob(db: Database) { const now = await db.now(), aha = !!(await getAha(db)), made = await db.write((w) => makeShipments(w, now, SYSTEM)), tend = await db.write((w) => tendShipments(w, now, aha)); const asked = await askAhamove(db); return { made, ...tend, asked, ...(await callAhamove(db)) }; }
 export async function saveAha(db: Database, user: User, i: { apiKey: string; mobile: string; env: string }) {
   requireRole(user, "coordinator"); const now = await db.now(), key = i.apiKey.trim(), old = (await getSecrets(db)).aha;
   if (!key && !old?.apiKey) fail("Hãy dán khóa API của Ahamove.");

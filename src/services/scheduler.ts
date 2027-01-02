@@ -8,6 +8,7 @@ import { saveBackup } from "./backup";
 import { napKhoaAi } from "./connections";
 import { newId, notify } from "./core";
 import { JOBS } from "./jobs";
+import { getSecrets } from "./settings";
 
 interface Plan { job: string; from: number; to: number; weekday?: number; run: (db: Database, dir: string) => Promise<unknown> }
 export const PLANS: Plan[] = [
@@ -45,6 +46,8 @@ export async function tick(db: Database, dir: string): Promise<string[]> {
     did.push(job);
   };
   await napKhoaAi(db).catch(() => undefined);
+  // Đọc tiền vào trước khi khóa, để đơn vừa chuyển tiền không bị hủy oan.
+  if ((await getSecrets(db)).sepay) await step("doc-tien", () => JOBS["doc-tien"](db), null);
   // Khóa đơn phải đúng giờ nên phút nào cũng xem.
   if ((await db.system((r) => r.list("sale_rounds", { status: "open" }))).some((r) => r.lock_at <= now.toISOString())) await step("khoa-don", () => JOBS["khoa-don"](db), null);
   const done = new Map((await db.system((r) => r.list("job_runs", { ran_on: vnDate(now) }))).map((x) => [x.id, x]));

@@ -15,6 +15,7 @@ import { prepareRescue } from "./rescue";
 import { insertRound, lockAndMatch } from "./rounds";
 import { getSettings, harvestDays } from "./settings";
 import { claimJob } from "./complaints";
+import { sepayJob } from "./sepay";
 import { moneyJob } from "./transfers";
 import { ruleSuggestions } from "./suggest";
 import { loadSupply } from "./supply";
@@ -97,6 +98,8 @@ export const JOBS = {
   "tin-tuc": async (db: Database) => refreshNews(db, true),
   /** Đầu tuần: gửi mỗi HTX và điều phối bản tóm tắt tuần vừa qua. */
   "tong-ket-tuan": async (db: Database) => weeklySummary(db),
+  /** Hỏi SePay có tiền vào không. */
+  "doc-tien": async (db: Database) => sepayJob(db),
   /** Lập chuyến cho đơn đang giao, chia người giao, gọi tài xế Ahamove nếu đã nối. */
   "giao-hang": async (db: Database) => shipJob(db),
   /** Lập lệnh trả HTX và hoàn khách, gửi qua payOS, hỏi lại kết quả. */

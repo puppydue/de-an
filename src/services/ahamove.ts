@@ -14,7 +14,7 @@ export async function getAha(db: Database): Promise<AhaKey | null> {
 }
 async function call(k: Pick<AhaKey, "env">, method: string, path: string, body: unknown, token?: string): Promise<unknown> {
   const base = process.env.AHAMOVE_DIA_CHI ?? HOST[k.env]; let res: Response;
-  try { res = await fetch(`${base}/v3${path}`, { method, headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) }); } catch { throw new AhaError("Không nối được tới Ahamove.", true); }
+  try { res = await fetch(`${base}/v3${path}`, { method, headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.timeout(15000) }); } catch { throw new AhaError("Không nối được tới Ahamove.", true); }
   const text = await res.text(); let x: Record<string, unknown> = {}; try { x = JSON.parse(text); } catch { /* không phải JSON */ }
   if (!res.ok) throw new AhaError(`Ahamove trả lời ${res.status}: ${String(x.description ?? x.message ?? x.title ?? x.code ?? "không rõ lý do").slice(0, 160)}`, res.status >= 500);
   return x;
@@ -41,4 +41,6 @@ export async function ahaCreate(db: Database, k: AhaKey, path: AhaPoint[], items
   if (!x.order_id) throw new AhaError("Ahamove không trả mã chuyến.", true);
   return { ref: x.order_id, link: x.shared_link ?? null, fee: x.order?.total_price ?? null };
 }
+/** Hỏi chuyến đang ở bước nào. Nhờ vậy không cần khai webhook. */
+export const ahaDetail = (db: Database, k: AhaKey, ref: string) => authed(db, k, "GET", `/orders/${encodeURIComponent(ref)}`, undefined);
 export const ahaCancel = (db: Database, k: AhaKey, ref: string, why: string) => authed(db, k, "DELETE", `/orders/${encodeURIComponent(ref)}`, { comment: why.slice(0, 200) });

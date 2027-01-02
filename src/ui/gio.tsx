@@ -1,5 +1,6 @@
 "use client";
 /** Giỏ hàng: giữ trong máy của khách, chưa đăng nhập cũng chọn được, đăng nhập xong vẫn còn. Giá và số kg còn lại luôn lấy mới từ chợ. */
+import ClickSpark from "./react-bits/ClickSpark";
 import { Heart, Minus, Plus, ShoppingBasket, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -63,8 +64,8 @@ export function Stepper({ value, max, onChange, label, step = 0.5 }: { value: nu
 export function ThemGio({ h, step = 0.5, first = 1 }: { h: Hang; step?: number; first?: number }) {
   const { gio, set } = useGio(), max = maxOf(h.left), kg = Math.min(gio.kg[khoa(h)] ?? 0, max), box = useRef<HTMLDivElement>(null);
   if (max <= 0) return <p className="grid min-h-12 place-items-center rounded-full bg-[#eceeec] text-[15px] font-medium text-[#46504a]">Hết chỗ đặt</p>;
-  return <div ref={box}>{kg > 0 ? <Stepper label={h.name.toLowerCase()} value={kg} max={max} step={step} onChange={(n) => { if (n > kg) bayVaoGio(box.current); set(khoa(h), n); }} />
-    : <button type="button" className="nut w-full rounded-xl px-3 text-[15px]" style={{ minHeight: 48 }} aria-label={`Thêm ${h.name.toLowerCase()} vào giỏ`} onClick={() => { bayVaoGio(box.current); set(khoa(h), Math.min(first, max)); }}><Plus className="size-5" aria-hidden="true" /><span>Thêm<span className="max-xl:hidden"> vào giỏ</span></span></button>}</div>;
+  return <div ref={box}><ClickSpark className="!h-auto" sparkColor={["#157a3c", "#a3174f"]} sparkCount={9} sparkRadius={34} sparkSize={11} duration={420} easing="ease-out">{kg > 0 ? <Stepper label={h.name.toLowerCase()} value={kg} max={max} step={step} onChange={(n) => { if (n > kg) bayVaoGio(box.current); set(khoa(h), n); }} />
+    : <button type="button" className="nut w-full rounded-xl px-3 text-[15px]" style={{ minHeight: 48 }} aria-label={`Thêm ${h.name.toLowerCase()} vào giỏ`} onClick={() => { bayVaoGio(box.current); set(khoa(h), Math.min(first, max)); }}><Plus className="size-5" aria-hidden="true" /><span>Thêm<span className="max-xl:hidden"> vào giỏ</span></span></button>}</ClickSpark></div>;
 }
 export function TimRau({ cropId, name, on: init, guest, className = "" }: { cropId: string; name: string; on: boolean; guest?: boolean; className?: string }) {
   const [on, setOn] = useState(init), [busy, start] = useTransition();

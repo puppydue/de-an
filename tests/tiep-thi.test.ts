@@ -143,7 +143,7 @@ describe.each(BENCHES)("trên %s", (_, open) => {
   });
   it("hỏi thăm khách: đúng nhà, chạy lại không gửi trùng, tắt thì thôi", async () => {
     const now = await b.db.now(), first = await b.db.write((w) => careFlows(w, now)), again = await b.db.write((w) => careFlows(w, now));
-    expect(Object.values(again)).toEqual([0, 0, 0, 0]); expect(first).toBeTruthy();
+    expect(Object.values(again).every((n) => n === 0)).toBe(true); expect(first).toBeTruthy();
     const ads = await b.db.system((r) => r.list("notices", { kind: ["welcome", "winback", "plan"] })), ok = new Set((await b.db.system((r) => r.list("households", { accepts_messages: true }))).map((h) => h.id));
     expect(ads.every((n) => ok.has(n.household_id!) && n.marketing && !!n.why)).toBe(true);
     const s = await b.db.system(getSettings); await expect(saveMarketing(b.db, COORD(b), { ...s.marketing, perDay: 9 })).rejects.toThrow(); await saveMarketing(b.db, COORD(b), { ...s.marketing, flows: { ...s.marketing.flows, winback: "off" } });

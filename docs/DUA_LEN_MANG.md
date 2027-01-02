@@ -147,7 +147,7 @@ Tệp `docs/n8n/rau-ni.json` là mẫu n8n cho cách này, không bắt buộc. 
 
 1. **Kết nối và máy → Kết nối**: chọn ngân hàng, gõ số tài khoản, tên chủ. Từ lúc đó đơn hiện mã QR thật.
 2. **Tự chuyển 1.000đ cho chính mình** bằng mã đó trước khi cho khách dùng.
-3. Muốn tiền vào tự xác nhận: tạo tài khoản ở sepay.vn, nối ngân hàng, tạo webhook:
+3. Muốn tiền vào tự xác nhận: tạo tài khoản ở sepay.vn, nối ngân hàng, tạo khóa ở **Cấu hình Công ty → API Access**, dán vào trang Kết nối. Máy tự hỏi SePay mỗi phút. Muốn nhanh hơn nữa thì thêm webhook; có cả hai cũng không bị tính tiền hai lần:
    - Địa chỉ: `https://dia-chi-web/api/ngan-hang/sepay`
    - Sự kiện: có tiền vào
    - Kiểu xác thực: API Key. Dán khóa hiện ở trang Kết nối.

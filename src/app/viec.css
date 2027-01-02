@@ -91,3 +91,5 @@
 .day-lat.day-lat { min-width: 4px; background: var(--lat-x); } @media (min-width: 768px) { .day-lat.day-lat { height: 4px; } }
 /* nút lưu trong biểu mẫu: trên màn rộng không kéo dài hết tấm */
 @media (min-width: 640px) { .lam form .nut.w-full:not([name]) { width: fit-content; min-width: 10rem; max-width: 100%; } }
+/* xem mẫu thư */
+.mau-thu { display: flex; align-items: center; min-height: 2.75rem; padding-inline: .75rem; border-radius: .5rem; font-weight: 500; transition: background-color .2s; } .mau-thu:hover { background: var(--color-nen); } .mau-thu[aria-current="page"] { background: #f1f2ec; font-weight: 600; box-shadow: inset 4px 0 0 var(--color-den); } .thu-khung { overflow: clip; border-radius: .875rem; background: #fff; box-shadow: 0 0 0 1px var(--ke); } .thu-dau { padding: 1rem 1.25rem; border-bottom: 1px solid var(--ke); }

@@ -5,7 +5,8 @@ import { nameMaps } from "@/services/core";
 import { orderSummary } from "@/services/market";
 import { requireUser } from "@/services/session";
 import { PrintButton } from "@/ui/print";
-import { Qr, siteUrl } from "@/ui/qr";
+import { siteUrl } from "@/services/dia-chi";
+import { Qr } from "@/ui/qr";
 import { Empty, Title } from "@/ui/shell";
 export const metadata = { title: "Tem QR" };
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {

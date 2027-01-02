@@ -8,7 +8,7 @@ import { orderSummary } from "@/services/market";
 import { requireUser } from "@/services/session";
 import { ActionForm, Submit } from "@/ui/form";
 import { CourierForm } from "@/ui/nguoi-giao-form";
-import { siteUrl } from "@/ui/qr";
+import { siteUrl } from "@/services/dia-chi";
 import { AutoRefresh, CopyButton } from "@/ui/refresh";
 import { Empty, Title } from "@/ui/shell";
 export const metadata = { title: "Giao hàng" };

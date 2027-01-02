@@ -9,24 +9,30 @@ import { audit, fail, must, newId, notify, requireRole, SYSTEM } from "./core";
 import { receiveMoney } from "./rounds";
 import { getSettings } from "./settings";
 
-export interface BankEvent { ref: string; amount: number; memo: string }
+export interface BankEvent { ref: string; amount: number; memo: string; /** Mã tham chiếu của ngân hàng, để nhận ra cùng một khoản tới hai đường. */ code?: string | null }
 /** Đọc gói tin SePay gửi. Tiền ra hoặc gói lạ thì trả null. */
 export function readSepay(body: unknown): BankEvent | null {
   const b = body as Record<string, unknown> | null;
   if (!b || typeof b !== "object" || (typeof b.id !== "number" && typeof b.id !== "string") || b.id === "") return fail("Gói tin thiếu mã giao dịch.");
   if (b.transferType !== "in") return null;
+  // SePay bấm "Gửi thử" thì mã là 0: chỉ để xem nối được chưa.
+  if (Number(b.id) === 0) return null;
   const amount = Number(b.transferAmount);
   if (!Number.isInteger(amount) || amount <= 0 || amount > 1e9) return fail("Số tiền trong gói tin không đúng.");
-  return { ref: `sepay:${String(b.id).slice(0, 80)}`, amount, memo: String(b.content ?? b.description ?? "").slice(0, 300) };
+  return { ref: `sepay:${String(b.id).slice(0, 80)}`, amount, memo: String(b.content ?? b.description ?? "").slice(0, 300), code: typeof b.referenceCode === "string" && b.referenceCode ? b.referenceCode.slice(0, 80) : null };
 }
 /** Ngân hàng báo tiền vào. Cùng một mã giao dịch gửi nhiều lần chỉ tính một lần. */
-export async function receiveBank(db: Database, e: BankEvent): Promise<"duplicate" | "matched" | "unmatched"> {
+export async function receiveBank(db: Database, e: BankEvent): Promise<"duplicate" | "matched" | "unmatched" | "ignored"> {
   const now = await db.now(), t = now.toISOString();
   return db.write(async (w) => {
     if ((await w.list("payments", { bank_ref: e.ref })).length) return "duplicate" as const;
-    const all = await w.list("preorders"), id = newId("TT"); let order = findOrder(e.memo, all), guessed = false;
-    if (!order) { const wait = all.filter((o) => o.status === "placed"), homes = new Map((await w.list("households", { id: wait.map((o) => o.household_id) })).map((h) => [h.id, h.phone])), due = []; for (const o of wait) due.push({ id: o.id, phone: homes.get(o.household_id) ?? null, due: orderDue(o, await w.list("preorder_items", { preorder_id: o.id })) - o.paid_amount }); const g = guessOrder(e.memo, e.amount, due); if (g) { order = all.find((o) => o.id === g)!; guessed = true; } }
-    await w.insert("payments", { id, preorder_id: order?.id ?? null, amount: e.amount, method: "bank", bank_ref: e.ref, memo: e.memo, status: order ? "matched" : "unmatched", note: guessed ? "Nhận ra qua số điện thoại và số tiền" : null, created_by: SYSTEM.id, created_at: t });
+    // Webhook và máy tự hỏi dùng hai loại mã khác nhau; cùng mã tham chiếu, cùng số tiền, khác đường tới thì là một khoản.
+    const duong = (x: string | null) => (x ?? "").split(":")[0]; if (e.code && (await w.list("payments", { bank_code: e.code })).some((p) => p.amount === e.amount && duong(p.bank_ref) !== duong(e.ref))) return "duplicate" as const;
+    const all = await w.list("preorders"), id = newId("TT"); let order = findOrder(e.memo, all), guessed = false, gan = false;
+    if (!order) { const wait = all.filter((o) => o.status === "placed"), homes = new Map((await w.list("households", { id: wait.map((o) => o.household_id) })).map((h) => [h.id, h.phone])), due = []; for (const o of wait) due.push({ id: o.id, phone: homes.get(o.household_id) ?? null, due: orderDue(o, await w.list("preorder_items", { preorder_id: o.id })) - o.paid_amount }); gan = due.some((x) => x.due === e.amount); const g = guessOrder(e.memo, e.amount, due); if (g) { order = all.find((o) => o.id === g)!; guessed = true; } }
+    // Tài khoản cá nhân: tiền không dính tới đơn nào thì không ghi, để chuyện riêng không lọt vào sổ chợ.
+    if (!order && !gan && (await getSettings(w)).bankPrivate) return "ignored" as const;
+    await w.insert("payments", { id, preorder_id: order?.id ?? null, amount: e.amount, method: "bank", bank_ref: e.ref, bank_code: e.code ?? null, memo: e.memo, status: order ? "matched" : "unmatched", note: guessed ? "Nhận ra qua số điện thoại và số tiền" : null, created_by: SYSTEM.id, created_at: t });
     if (!order) {
       await notify(w, now, { for_role: "coordinator", kind: "unmatched", ref: id, title: `${tien(e.amount)} chưa rõ của đơn nào`, body: `Nội dung: ${e.memo || "(trống)"}. Khách tự nhận được trong đơn; không ai nhận thì gắn tay.`, link: "/dieu-phoi/tien" });
       return "unmatched" as const;

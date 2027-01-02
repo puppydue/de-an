@@ -20,6 +20,7 @@
     "bo-cham": "tsx scripts/bo-cham.ts",
     "xem-thu": "node scripts/chay-that.mjs --xem-thu",
     "chay-that": "node scripts/chay-that.mjs",
+    "mo-ra-mang": "node scripts/mo-ra-mang.mjs",
     "cap-mat-khau": "tsx scripts/cap-mat-khau.ts",
     "sao-luu": "tsx scripts/sao-luu.ts",
     "khoi-phuc": "tsx scripts/khoi-phuc.ts"
@@ -31,6 +32,7 @@
     "@fontsource/be-vietnam-pro": "^5.3.1",
     "@tesseract.js-data/vie": "^1.0.0",
     "lucide-react": "^1.96.0",
+    "motion": "^12.43.0",
     "next": "^16.5.3",
     "nodemailer": "^11.1.0",
     "ogl": "^1.0.11",

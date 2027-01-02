@@ -32,4 +32,8 @@ export function underCap(sentAt: string[], now: Date, perDay: number, perWeek: n
   return since(86400000) < perDay && since(7 * 86400000) < perWeek;
 }
 /** Giờ Việt Nam có nằm trong khung được gửi tin mời mua không. */
+/** Giờ hay gặp nhất, cần từ ba lần. Hai giờ bằng nhau thì lấy giờ sớm. */
+export function gioNhieu(list: number[]): number | null { if (list.length < 3) return null; const d = new Map<number, number>(); for (const h of list) d.set(h, (d.get(h) ?? 0) + 1); return [...d].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0]; }
+/** Nhận nhiều tin mà không mở tin nào thì gửi thưa lại, khỏi làm phiền. Danh sách xếp từ mới tới cũ. */
+export const nenThua = (tin: { at: string; opened: boolean }[], now: Date, sau: number, cachNgay: number) => tin.length >= sau && tin.slice(0, sau).every((t) => !t.opened) && now.getTime() - Date.parse(tin[0].at) < cachNgay * 86400000;
 export const inHours = (now: Date, [from, to]: readonly [number, number] | readonly number[]) => { const h = new Date(now.getTime() + 7 * 3600000).getUTCHours(); return h >= from && h < to; };

@@ -337,7 +337,7 @@ Vào **Kết nối và máy → Kết nối**. Mỗi mục có hướng dẫn t�
 | Mục | Không điền thì sao | Lấy khóa ở đâu |
 | --- | --- | --- |
 | Tài khoản nhận tiền | Khách thấy mã thử | Số tài khoản của bạn |
-| SePay | Bạn bấm **Đã nhận tiền** từng đơn | my.sepay.vn |
+| SePay | Bạn bấm **Đã nhận tiền** từng đơn | my.sepay.vn → Cấu hình Công ty → API Access → Thêm API |
 | payOS | Bạn tải bảng, chuyển theo lô | my.payos.vn |
 | Ahamove | Người giao của HTX và của chợ chạy | Điền phiếu ở developers.ahamove.com |
 | Email | Chỉ có thông báo trong web | Mật khẩu ứng dụng của Gmail |
@@ -347,6 +347,40 @@ Vào **Kết nối và máy → Kết nối**. Mỗi mục có hướng dẫn t�
 **Đừng gửi khóa cho ai, đừng dán khóa vào khung chat, đừng đưa lên GitHub.** Khóa điền trên web được cất trong cơ sở dữ liệu, chỉ máy chủ đọc.
 
 SePay và Ahamove cần gọi ngược vào web, nên phải [đưa web lên mạng](DUA_LEN_MANG.md) trước.
+
+### Nối SePay khi web còn chạy trên máy mình
+
+SePay báo lỗi "Tên miền của URL phải phân giải được DNS" vì địa chỉ `localhost` chỉ máy bạn mới thấy. Không cần sửa lỗi đó. Dùng cách này:
+
+1. Trong my.sepay.vn: **Cấu hình Công ty → API Access → + Thêm API**. IP chọn **Mọi IP**.
+2. Chép khóa. Dán vào **Kết nối → SePay → Cách 1** → **Lưu và thử**.
+3. Khai đúng tài khoản ngân hàng đó ở mục **Tài khoản nhận tiền**.
+4. Tự đặt một đơn nhỏ, chuyển thật. Khoảng một phút sau đơn thành "Đã trả tiền".
+
+Chợ chỉ đọc giao dịch **từ lúc nối**. Để dấu tích "còn dùng việc riêng" thì khoản không giống đơn nào bị bỏ qua.
+
+### Webhook và lệnh mở ra mạng
+
+Ahamove **không cần** webhook: mỗi phút máy tự hỏi chuyến đang ở đâu.
+
+Muốn thử webhook, hoặc muốn bấm được nút trong email bằng điện thoại khác: mở web bằng `CHAY_THAT.bat`, rồi bấm đúp `MO_RA_MANG.bat`. Cửa sổ hiện một địa chỉ dạng `https://….trycloudflare.com`. Ai có địa chỉ này cũng vào được web, và mỗi lần chạy là địa chỉ mới, nên chỉ dùng để thử.
+
+### Email
+
+**Mời mua → Xem mẫu thư và thư đã gửi**: chọn một trong 11 mẫu để xem, rồi gửi thử cho mình.
+
+| Thư tự gửi | Khi nào |
+| --- | --- |
+| Đã giữ rau, đã nhận tiền, đang giao, hỏi thăm | Theo từng bước của đơn |
+| Món cho tuần này | Mở đợt mới, nhà chưa đặt |
+| Rau yêu thích đang có | Loại đã thả tim vừa mở đặt |
+| Nhắc trước giờ khóa | Còn dưới 30 giờ, nhà hay đặt mà chưa đặt |
+| Cứu rau | Rau sắp hái còn dư, gửi nhà hay mua loại đó |
+| Chào nhà mới, lâu chưa gặp, mời gói tuần | Theo lịch sử mua |
+
+Thư mời mua chỉ gửi cho nhà đã đồng ý, từ 8 tới 21 giờ. Nhà hay mở tin giờ nào thì thư hẹn giờ đó. Sáu tin liền không mở thì 14 ngày mới nhận một tin. Các số này là **giả định**.
+
+Email mời mua còn cần: địa chỉ người gửi, email trả lời, số điện thoại chợ, và **web có địa chỉ công khai**. Lý do: nút "Ngừng nhận tin" phải bấm được.
 
 ### Mời mua
 

@@ -1,7 +1,7 @@
 /** Sàn đặt trước (mục 4.2, 5, 6): xem rau, đặt, hủy, gói tuần, đánh giá. */
 import type { Database, Reader, Writer } from "@/data/db";
 import type { CropBatch, Household, SaleRound, User, WeeklyPlan } from "@/data/types";
-import { grams, kgOf, roundKg, soKg, tien } from "@/domain/dates";
+import { gioNgay, grams, kgOf, roundKg, soKg, tien } from "@/domain/dates";
 import { canCustomerCancel, canMove, ORDER_LABEL } from "@/domain/order-status";
 import { shipFee, type ShipWay } from "@/domain/giao-hang";
 import { addRefund } from "./issues";
@@ -89,13 +89,18 @@ async function spendCredit(w: Writer, now: Date, householdId: string, orderId: s
   }
   if (left < need) await receiveMoney(w, now, SYSTEM, o, need - left, "Trừ từ tiền chợ đang phải hoàn");
 }
+/** Báo đã giữ rau, kèm cách chuyển tiền trong email. Đơn đã đủ tiền (trừ từ tiền hoàn) thì tin "Đã nhận được tiền" lo rồi. */
+async function baoDat(w: Writer, now: Date, id: string) {
+  const o = (await w.get("preorders", id))!, r = (await w.get("sale_rounds", o.round_id))!; if (o.status !== "placed") return;
+  await notify(w, now, { household_id: o.household_id, kind: "placed", ref: id, title: "Đã giữ rau cho nhà mình", body: `Chuyển tiền trước ${gioNgay(r.lock_at)} là chắc phần. Chưa chuyển thì đơn tự hủy, không mất gì.`, link: `/cho/don/${id}` });
+}
 export async function placeOrder(db: Database, user: User, i: OrderInput): Promise<string> {
   requireRole(user, "household");
   const now = await db.now();
   return db.write(async (w) => {
     const home = await must(w.get("households", user.household_id!), "nhà bạn");
     if (!home.address || !home.phone) fail("Hãy vào mục Nhà mình ghi địa chỉ và số điện thoại nhận rau trước khi đặt.");
-    return insertOrder(w, now, user, user.household_id!, i, null);
+    const id = await insertOrder(w, now, user, user.household_id!, i, null); await baoDat(w, now, id); return id;
   });
 }
 
@@ -107,7 +112,7 @@ export async function placeOrders(db: Database, user: User, list: OrderInput[]):
   return db.write(async (w) => {
     const home = await must(w.get("households", user.household_id!), "nhà bạn"), ids: string[] = [];
     if (list.some((i) => !i.ship) && (!home.address || !home.phone)) fail("Hãy vào mục Nhà mình ghi địa chỉ và số điện thoại nhận rau trước khi đặt.");
-    for (const i of list) ids.push(await insertOrder(w, now, user, user.household_id!, i, null));
+    for (const i of list) { const id = await insertOrder(w, now, user, user.household_id!, i, null); await baoDat(w, now, id); ids.push(id); }
     return ids;
   });
 }

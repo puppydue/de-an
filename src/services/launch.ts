@@ -6,13 +6,13 @@ import { fail, requireRole } from "./core";
 import { getAha } from "./ahamove";
 import { JOBS } from "./jobs";
 import { getPayos } from "./payos";
-import { getSettings, harvestDays, patchSettings } from "./settings";
+import { getSecrets, getSettings, harvestDays, patchSettings } from "./settings";
 
 export async function readiness(db: Database): Promise<ReadyStep[]> {
-  const aha = !!(await getAha(db)), payOut = db.mode === "demo" || !!(await getPayos(db)), now = (await db.now()).getTime();
+  const aha = !!(await getAha(db)), sk = (await getSecrets(db)).sepay, sepay = !!sk && !sk.error, payOut = db.mode === "demo" || !!(await getPayos(db)), now = (await db.now()).getTime();
   return db.system(async (r: Reader) => {
     const s = await getSettings(r), coops = await r.list("cooperatives", { active: true }), on = new Set(coops.map((c) => c.id));
-    return readySteps({ crops: (await r.list("crops", { active: true })).filter((c) => c.price_per_kg > 0).length, coops: coops.length, plots: (await r.list("plots")).filter((p) => on.has(p.cooperative_id)).length, hub: !!s.ship.hub.address, bank: !!s.bank, bankAuto: (await r.list("payments", { method: "bank" })).some((p) => now - Date.parse(p.created_at) < 30 * 86400000), payOut: payOut && s.pay.auto, coopBanks: (await r.list("coop_banks")).filter((b) => on.has(b.id)).length, couriers: (await r.list("couriers", { active: true })).length, ahamove: aha });
+    return readySteps({ crops: (await r.list("crops", { active: true })).filter((c) => c.price_per_kg > 0).length, coops: coops.length, plots: (await r.list("plots")).filter((p) => on.has(p.cooperative_id)).length, hub: !!s.ship.hub.address, bank: !!s.bank, bankAuto: sepay || (await r.list("payments", { method: "bank" })).some((p) => now - Date.parse(p.created_at) < 30 * 86400000), payOut: payOut && s.pay.auto, coopBanks: (await r.list("coop_banks")).filter((b) => on.has(b.id)).length, couriers: (await r.list("couriers", { active: true })).length, ahamove: aha });
   });
 }
 export async function openMarket(db: Database, user: User, on: boolean): Promise<string> {

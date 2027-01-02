@@ -88,7 +88,7 @@ export interface Account { id: string; phone: string; password_hash: string; mus
 /** Phiên đăng nhập. id = mã băm của vé trong cookie, nên lộ bảng này cũng không đăng nhập được. */
 export interface Session { id: string; user_id: string; device: string; created_at: TimeStr; expires_at: TimeStr; seen_at: TimeStr }
 export interface Setting { id: string; value: unknown }
-export interface Payment { id: string; preorder_id: string | null; amount: number; method: "bank" | "manual" | "credit"; bank_ref: string | null; memo: string; status: "matched" | "unmatched" | "ignored"; note: string | null; created_by: string; created_at: TimeStr }
+export interface Payment { id: string; preorder_id: string | null; amount: number; method: "bank" | "manual" | "credit"; bank_ref: string | null; bank_code?: string | null; memo: string; status: "matched" | "unmatched" | "ignored"; note: string | null; created_by: string; created_at: TimeStr }
 export interface Payout { id: string; round_id: string; cooperative_id: string; amount: number; fee: number; note: string | null; created_by: string; created_at: TimeStr }
 export interface Complaint { id: string; preorder_id: string; household_id: string; kind: "damaged" | "missing" | "wrong" | "late" | "other"; message: string; photo_id: string | null; status: "open" | "closed"; answer: string | null; refund: number; created_at: TimeStr; closed_at: TimeStr | null; item_id: string | null; /** Số tiền khách xin hoàn. */ asked: number; /** Ai đang phải trả lời. */ stage: "coop" | "market"; cooperative_id: string | null; reply_by: TimeStr | null; /** HTX chịu khoản hoàn này; trống là chợ chịu. */ charged_to: string | null; decided_by: string | null; appealed: boolean }
 export interface Photo { id: string; kind: "crop" | "dish" | "log" | "complaint" | "apply" | "coop" | "gate" | "review" | "logo" | "cert" | "proof"; ref: string; mime: string; data: string; created_by: string; created_at: TimeStr }
@@ -98,7 +98,10 @@ export interface AiUsage { id: string; user_id: string; day: DateStr; used: numb
 
 // ----- Tin mời mua, email, sổ cũ, HTX đăng ký, nhật ký gọi AI -----
 export interface Campaign { id: string; round_id: string; crop_id: string; title: string; body: string; written_by: "ai" | "luat" | "nguoi"; sent: number; created_by: string; created_at: TimeStr }
-export interface EmailContent { heading: string; lines: string[]; button?: { label: string; url: string }; photo?: string; why?: string; optOut?: string }
+/** Nội dung một lá thư. Ảnh ghi bằng mã trong public/anh-thu; lúc gửi máy đính ảnh vào thư. */
+export interface EmailContent { heading: string; lines: string[]; button?: { label: string; url: string }; photo?: string; why?: string; optOut?: string;
+  /** Câu hiện cạnh tiêu đề trong hộp thư. */ preview?: string; facts?: [string, string][]; /** Đường đi của đơn, đang ở bước thứ mấy. */ steps?: { names: string[]; at: number };
+  items?: { name: string; note: string; price: string; photo?: string }[]; totals?: [string, string][]; cardsTitle?: string; cards?: { name: string; price: string; note: string; photo?: string; url: string }[]; foot?: string }
 export interface Email { id: string; household_id: string | null; notice_id: string | null; kind: "notice" | "verify" | "optout" | "test"; marketing: boolean; to_addr: string; subject: string; content: EmailContent; status: "queued" | "sent" | "failed" | "cancelled" | "preview"; tries: number; error: string | null; next_at: TimeStr; sent_at: TimeStr | null; created_at: TimeStr }
 /** Điều HTX tự khai cho từng loại rau của mình. id = mã HTX:mã rau. */
 /** learned = mô hình ngày hái HTX đã bấm dùng. */

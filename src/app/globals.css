@@ -189,3 +189,5 @@
 /* chứng nhận: rê hoặc bấm vào là mở rộng */
 .giay { transition: background-color .3s, color .3s, transform .35s var(--em); }
 @media (hover: hover) { .giay:hover { background: var(--color-rung); color: #fff; } .giay:hover .phu-giay { color: #ffffffd9; } } .giay svg { transition: rotate .4s var(--em), scale .4s; }
+/* chồng ảnh món (React Bits Stack): viền trắng, bóng nhẹ */
+.chong-anh > div > div { box-shadow: 0 0 0 1px #1f1b1d14, 0 4px 14px -6px #1f1b1d2e !important; }

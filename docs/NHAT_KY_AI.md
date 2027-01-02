@@ -62,4 +62,6 @@ Cột cuối để trống cho sinh viên tự điền sau khi tự kiểm tra.
 | 02/01/2027 | Cài kỹ năng thiết kế unslop và UI UX Pro Max vào dự án | |
 | 02/01/2027 | Làm lại quy trình để chợ tự chạy: góp ý, giao hàng, tiền về HTX không cần điều phối bấm từng việc | |
 | 02/01/2027 | Viết phần nối payOS chi hộ theo tài liệu, thử với máy chủ giả | |
+| 02/01/2027 | Viết phần tự hỏi SePay, tự hỏi Ahamove để không cần webhook; lệnh mở web ra mạng để thử | |
+| 02/01/2027 | Làm lại mẫu email, thêm hai loại thư tự động, hẹn giờ gửi theo thói quen khách | |
 | 02/01/2027 | Chỉnh giao diện toàn bộ các trang theo hai kỹ năng trên, soát lại mọi trang bằng máy | |

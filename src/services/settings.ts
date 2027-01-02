@@ -1,4 +1,5 @@
 /** Cài đặt điều phối sửa được ngay trên web. Chưa sửa thì lấy số giả định. */
+import { diaChiTam, laMayMinh } from "./dia-chi";
 import { randomBytes } from "node:crypto";
 import { GIA_DINH, NGUON_TIN } from "@/config/gia-dinh";
 import type { Database, Reader, Writer } from "@/data/db";
@@ -12,7 +13,7 @@ import { audit, fail, requireRole } from "./core";
 export interface AutoRound { on: boolean; /** 0 = chủ nhật */ harvestWeekday: number; /** Nhiều ngày hái trong tuần. Trống thì dùng harvestWeekday. */ harvestWeekdays?: number[]; deliverAfterDays: number; openDaysBefore: number; lockHour: number }
 /** off = không làm; draft = máy soạn, người bấm gửi; auto = máy tự gửi. */
 export type FlowMode = "off" | "draft" | "auto";
-export type FlowId = "welcome" | "dishes" | "rescue" | "winback" | "plan" | "after";
+export type FlowId = "welcome" | "dishes" | "favorite" | "last" | "rescue" | "winback" | "plan" | "after";
 export interface Marketing { flows: Record<FlowId, FlowMode>; perDay: number; perWeek: number; emailsPerDay: number }
 /** Thông tin người gửi, bắt buộc phải có trong email quảng cáo. */
 export interface MailInfo { senderName: string; address: string; replyTo: string; site: string }
@@ -20,14 +21,16 @@ export interface Smtp { host: string; port: number; user: string; pass: string; 
 export interface Hub { name: string; address: string; lat: number | null; lng: number | null }
 /** carrier: ai giao. own là người của chợ, ahamove là gọi tài xế Ahamove. */
 export interface ShipRule extends FeeRule { slots: string[]; pickup: boolean; hub: Hub; carrier: "own" | "ahamove"; autoAssign: boolean }
-export interface Settings { ship: ShipRule; bank: { bin: string; account: string; name: string } | null; hotline: string; deliveryHours: string; maxUnpaidKg: number; feePercent: number; autoRound: AutoRound; /** Tới ngày giao, mọi HTX gom xong thì tự chuyển đơn sang "Đang giao". */ autoDeliver: boolean; /** Nguồn tin báo (RSS) cho bản tin nhà nông. */ news: { name: string; url: string }[]; marketing: Marketing; mail: MailInfo; pay: PayRule & { /** Máy được tự chuyển tiền đi. */ auto: boolean }; claim: ClaimRule & { /** Ai chịu tiền hoàn do rau hỏng, thiếu, nhầm. */ bearer: "coop" | "market" } }
+export interface Settings { ship: ShipRule; bank: { bin: string; account: string; name: string } | null; /** Tài khoản dùng chung việc riêng: khoản không giống đơn nào thì bỏ qua, không ghi vào chợ. */ bankPrivate: boolean; hotline: string; deliveryHours: string; maxUnpaidKg: number; feePercent: number; autoRound: AutoRound; /** Tới ngày giao, mọi HTX gom xong thì tự chuyển đơn sang "Đang giao". */ autoDeliver: boolean; /** Nguồn tin báo (RSS) cho bản tin nhà nông. */ news: { name: string; url: string }[]; marketing: Marketing; mail: MailInfo; pay: PayRule & { /** Máy được tự chuyển tiền đi. */ auto: boolean }; claim: ClaimRule & { /** Ai chịu tiền hoàn do rau hỏng, thiếu, nhầm. */ bearer: "coop" | "market" } }
 export interface AhaKey { apiKey: string; mobile: string; /** thu là máy chủ thử của Ahamove, that là chạy thật. */ env: "thu" | "that"; hookKey: string; token?: string; tokenAt?: string }
 /** Nơi nhận tin của chợ: n8n, Zapier hay máy chủ riêng. */
 export interface Hook { url: string; secret: string; phone: boolean }
-export interface Secrets { payos?: { clientId: string; apiKey: string; checksum: string } | null; ai?: { key: string; model: string } | null; hook?: Hook | null; aha?: AhaKey | null; smtp?: Smtp | null; /** Khóa ký các đường dẫn trong email. */ linkKey?: string; bankKey: string; vapid: { publicKey: string; privateKey: string } | null; setupCode: string }
+/** Khóa đọc giao dịch của SePay. since: chỉ đọc từ lúc nối. */
+export interface SepayKey { token: string; env: "thu" | "that"; since: string; ok: string | null; error: string | null }
+export interface Secrets { sepay?: SepayKey | null; payos?: { clientId: string; apiKey: string; checksum: string } | null; ai?: { key: string; model: string } | null; hook?: Hook | null; aha?: AhaKey | null; smtp?: Smtp | null; /** Khóa ký các đường dẫn trong email. */ linkKey?: string; bankKey: string; vapid: { publicKey: string; privateKey: string } | null; setupCode: string }
 
-const DEFAULTS: Settings = { ship: { fees: Object.fromEntries(DISTRICTS.map((d) => [d, 0])), freeFrom: 0, slots: [], pickup: false, hub: { name: "Điểm gom của chợ", address: "", lat: null, lng: null }, carrier: "own", autoAssign: true }, bank: null, hotline: "", deliveryHours: "", maxUnpaidKg: GIA_DINH.maxUnpaidKg, feePercent: GIA_DINH.platformFeePercent, autoRound: { on: false, harvestWeekday: 6, deliverAfterDays: 0, openDaysBefore: 6, lockHour: 18 }, autoDeliver: true, pay: { ...GIA_DINH.pay, auto: true }, claim: { ...GIA_DINH.claim, bearer: "coop" }, news: NGUON_TIN,
-  marketing: { flows: { welcome: "auto", dishes: "auto", rescue: "auto", winback: "auto", plan: "auto", after: "auto" }, perDay: GIA_DINH.marketingPerDay, perWeek: GIA_DINH.marketingPerWeek, emailsPerDay: GIA_DINH.emailsPerDay }, mail: { senderName: "Rau Ni", address: "", replyTo: "", site: "" } };
+const DEFAULTS: Settings = { ship: { fees: Object.fromEntries(DISTRICTS.map((d) => [d, 0])), freeFrom: 0, slots: [], pickup: false, hub: { name: "Điểm gom của chợ", address: "", lat: null, lng: null }, carrier: "own", autoAssign: true }, bank: null, bankPrivate: false, hotline: "", deliveryHours: "", maxUnpaidKg: GIA_DINH.maxUnpaidKg, feePercent: GIA_DINH.platformFeePercent, autoRound: { on: false, harvestWeekday: 6, deliverAfterDays: 0, openDaysBefore: 6, lockHour: 18 }, autoDeliver: true, pay: { ...GIA_DINH.pay, auto: true }, claim: { ...GIA_DINH.claim, bearer: "coop" }, news: NGUON_TIN,
+  marketing: { flows: { welcome: "auto", dishes: "auto", favorite: "auto", last: "auto", rescue: "auto", winback: "auto", plan: "auto", after: "auto" }, perDay: GIA_DINH.marketingPerDay, perWeek: GIA_DINH.marketingPerWeek, emailsPerDay: GIA_DINH.emailsPerDay }, mail: { senderName: "Rau Ni", address: "", replyTo: "", site: "" } };
 export async function getSettings(r: Reader): Promise<Settings> {
   const v = (await r.get("settings", "chung"))?.value as Partial<Settings> | undefined, s = { ...DEFAULTS, ...v }, e = process.env;
   s.marketing = { ...DEFAULTS.marketing, ...v?.marketing, flows: { ...DEFAULTS.marketing.flows, ...v?.marketing?.flows } };
@@ -35,6 +38,7 @@ export async function getSettings(r: Reader): Promise<Settings> {
   if (s.ship.slots.length) s.deliveryHours = s.ship.slots.join(", ");
   s.mail = { ...DEFAULTS.mail, ...v?.mail };
   s.mail.site = (s.mail.site || e.DIA_CHI_WEB || "").replace(/\/+$/, "");
+  if (laMayMinh(s.mail.site)) s.mail.site = diaChiTam() || s.mail.site;
   if (!s.bank && e.NGAN_HANG_BIN && e.NGAN_HANG_SO_TK) s.bank = { bin: e.NGAN_HANG_BIN, account: e.NGAN_HANG_SO_TK, name: e.NGAN_HANG_TEN_TK ?? "" };
   return s;
 }

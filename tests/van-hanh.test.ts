@@ -13,7 +13,7 @@ import * as Pay from "@/services/payments";
 import { cleanPhone } from "@/services/people";
 import { openPhoto } from "@/services/photos";
 import * as Rounds from "@/services/rounds";
-import { getSettings, saveAutoRound, saveBank, saveShop } from "@/services/settings";
+import { getSettings, patchSettings, saveAutoRound, saveBank, saveShop } from "@/services/settings";
 import { BENCHES, START, type Bench } from "./chung";
 
 const today = vnDate(START), JPG = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0a";
@@ -51,7 +51,7 @@ describe.each(BENCHES)("tiền, góp ý, quản lý trên bản %s", (_n, make) 
     expect(await get(two)).toMatchObject({ status: "cancelled", refund_due: 27000 });
   });
   it("tiền không rõ đơn: báo điều phối, gắn tay hoặc gác", async () => {
-    const id = await order("u-GD-10", 1);
+    await patchSettings(b.db, boss(), { bankPrivate: false }, "thử"); const id = await order("u-GD-10", 1);
     expect(await bank("x1", 22000, "tien rau")).toBe("unmatched"); await bank("x2", 9000, "");
     const news = await b.db.read(boss(), (r) => ownNotices(r, boss()));
     expect(news.filter((n) => n.kind === "unmatched")).toHaveLength(2);
@@ -63,7 +63,7 @@ describe.each(BENCHES)("tiền, góp ý, quản lý trên bản %s", (_n, make) 
   });
   it("đọc gói tin SePay: bỏ tiền ra, từ chối số lạ", () => {
     const ok = { id: 92704, transferType: "in", transferAmount: 44000, content: "DONABC" };
-    expect(Pay.readSepay(ok)).toEqual({ ref: "sepay:92704", amount: 44000, memo: "DONABC" });
+    expect(Pay.readSepay(ok)).toEqual({ ref: "sepay:92704", amount: 44000, memo: "DONABC", code: null }); expect(Pay.readSepay({ ...ok, id: 0 })).toBeNull();
     expect(Pay.readSepay({ ...ok, transferType: "out" })).toBeNull();
     for (const bad of [null, {}, { ...ok, id: "" }, { ...ok, transferAmount: -5 }, { ...ok, transferAmount: "abc" }, { ...ok, transferAmount: 1.5 }]) expect(() => Pay.readSepay(bad)).toThrow();
   });
@@ -130,10 +130,10 @@ describe.each(BENCHES)("tiền, góp ý, quản lý trên bản %s", (_n, make) 
     await subscribe(b.db, u("u-GD-10"), { endpoint: "https://fcm.googleapis.com/fcm/send/abc", ...keys });
     const id = await order("u-GD-10", 1); await Rounds.confirmPaid(b.db, boss(), id);
     const send = vi.fn(async (_s: unknown, _p: string) => undefined);
-    expect(await pushPending(b.db, send)).toMatchObject({ sent: 1 }); expect(JSON.parse(send.mock.calls[0][1])).toMatchObject({ title: "Đã nhận được tiền", link: `/cho/don/${id}` });
+    expect(await pushPending(b.db, send)).toMatchObject({ sent: 2 }); expect(send.mock.calls.map((c) => JSON.parse(c[1]))).toEqual(expect.arrayContaining([expect.objectContaining({ title: "Đã giữ rau cho nhà mình" }), expect.objectContaining({ title: "Đã nhận được tiền", link: `/cho/don/${id}` })]));
     expect(await pushPending(b.db, send)).toEqual({ notices: 0, sent: 0 });
     const me = u("u-GD-10"), fresh = () => b.db.read(me, (r) => ownNotices(r, me, true));
-    expect(await fresh()).toHaveLength(1); await markRead(b.db, me); expect(await fresh()).toHaveLength(0);
+    expect(await fresh()).toHaveLength(2); await markRead(b.db, me); expect(await fresh()).toHaveLength(0);
     const two = await order("u-GD-10", 1); await Rounds.confirmPaid(b.db, boss(), two);
     await pushPending(b.db, async () => { throw Object.assign(new Error("gone"), { statusCode: 410 }); }); expect(await b.db.system((r) => r.list("push_subscriptions"))).toHaveLength(0);
   });

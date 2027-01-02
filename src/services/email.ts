@@ -2,26 +2,34 @@
  * Email: khách khai và xác nhận địa chỉ, chép thông báo sang email, gửi đi, ngừng nhận.
  * Tin về đơn hàng gửi tới email đã xác nhận. Tin mời mua cần thêm một lần đồng ý riêng.
  */
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { createTransport } from "nodemailer";
-import { ANH } from "@/config/anh";
 import { GIA_DINH } from "@/config/gia-dinh";
 import type { Database, Reader, Writer } from "@/data/db";
-import type { Email, EmailContent, Household, Notice, User } from "@/data/types";
+import type { Email, EmailContent, Household, User } from "@/data/types";
 import { gioNgay } from "@/domain/dates";
-import { cleanEmail, isExampleAddress, renderEmail, subjectOf, type Sender } from "@/domain/email";
-import { inHours } from "@/domain/fit";
+import { cleanEmail, isExampleAddress, photosOf, renderEmail, subjectOf, type Sender } from "@/domain/email";
+import { gioNhieu, inHours } from "@/domain/fit";
 import { audit, fail, must, newId, requireRole, SYSTEM, type Actor } from "./core";
+import { khoThu, MAU_THU, noiDungThu, thuMau } from "./email-noi-dung";
 import { readTicket, signer } from "./links";
+import { laMayMinh, siteUrl } from "./dia-chi";
 import { getSecrets, getSettings, patchSettings, saveSecrets, type MailInfo, type Settings, type Smtp } from "./settings";
 
 const HOUR = 3600_000, MAX_TRIES = 4, PER_TICK = 20, VERIFY_DAYS = 3;
-export interface OutMail { from: string; replyTo?: string; to: string; subject: string; text: string; html: string; headers: Record<string, string> }
+export interface OutMail { from: string; replyTo?: string; to: string; subject: string; text: string; html: string; headers: Record<string, string>; attachments?: { filename: string; path: string; cid: string }[] }
 export type SendMail = (m: OutMail) => Promise<unknown>;
 
 export async function getSmtp(db: Database): Promise<Smtp | null> {
   const e = process.env;
   if (e.SMTP_HOST && e.SMTP_USER) return { host: e.SMTP_HOST, port: Number(e.SMTP_PORT) || 465, user: e.SMTP_USER, pass: e.SMTP_PASS ?? "", from: e.SMTP_FROM || e.SMTP_USER };
   return (await getSecrets(db)).smtp ?? null;
+}
+/** Ảnh nằm ngay trong thư (cid). Không lấy từ web nên khách vẫn thấy ảnh khi web chưa lên mạng. */
+function dungThu(c: EmailContent, who: Sender, marketing: boolean) {
+  const dir = path.join(/* turbopackIgnore: true */ process.cwd(), "public", "anh-thu"), co = new Set(photosOf(c).filter((f) => /^[\w-]+\.(jpg|png)$/.test(f) && existsSync(path.join(dir, f))));
+  return { ...renderEmail(c, who, marketing, (f) => (co.has(f) ? `cid:${f}@rau-ni` : "")), attachments: [...co].map((f) => ({ filename: f, path: path.join(dir, f), cid: `${f}@rau-ni` })) };
 }
 const local = (host: string) => /^(localhost|127\.0\.0\.1)$/.test(host);
 /** Luôn dùng đường truyền mã hóa, trừ khi máy chủ thư nằm ngay trên máy này (lúc kiểm thử). */
@@ -57,16 +65,16 @@ export async function saveMail(db: Database, user: User, i: MailInfo & { host: s
 export function mailGaps(s: Settings, smtp: Smtp | null): string[] {
   return [!smtp && "máy chủ thư", (!s.mail.site || (/\/\/(localhost|127\.)/.test(s.mail.site) && !(smtp && local(smtp.host)))) && "địa chỉ web thật", !s.mail.address && "địa chỉ người gửi", !s.hotline && "số điện thoại chợ", !s.mail.replyTo && "email nhận trả lời"].filter(Boolean) as string[];
 }
-export const senderOf = (s: Settings, smtp: Smtp | null): Sender => ({ name: s.mail.senderName, address: s.mail.address, phone: s.hotline, email: s.mail.replyTo || smtp?.from || "", site: s.mail.site });
+export const senderOf = (s: Settings, smtp: Smtp | null): Sender => ({ name: s.mail.senderName, address: s.mail.address, phone: s.hotline, email: s.mail.replyTo || smtp?.from || "", site: laMayMinh(s.mail.site) ? "" : s.mail.site });
 
-async function queue(w: Writer, now: Date, m: Pick<Email, "household_id" | "kind" | "to_addr" | "subject" | "content"> & Partial<Pick<Email, "notice_id" | "marketing">>) {
+async function queue(w: Writer, now: Date, m: Pick<Email, "household_id" | "kind" | "to_addr" | "subject" | "content"> & Partial<Pick<Email, "notice_id" | "marketing" | "next_at">>) {
   const t = now.toISOString(), id = newId("THU");
-  await w.insert("emails", { notice_id: null, marketing: false, ...m, id, status: "queued", tries: 0, error: null, next_at: t, sent_at: null, created_at: t });
+  await w.insert("emails", { notice_id: null, marketing: false, next_at: t, ...m, id, status: "queued", tries: 0, error: null, sent_at: null, created_at: t });
   return id;
 }
 
 // ----- Khách khai email -----
-const site = (s: Settings) => s.mail.site || "http://localhost:3000";
+const site = (s: Settings) => s.mail.site || siteUrl();
 /** Khai hoặc đổi email. Địa chỉ mới phải xác nhận rồi chợ mới gửi thư vào đó. Để trống là bỏ email. */
 export async function saveEmail(db: Database, user: User, i: { email: string; marketing: boolean }): Promise<string> {
   requireRole(user, "household");
@@ -127,9 +135,15 @@ export async function optOutFor(db: Database, user: User, contact: string) {
 }
 
 // ----- Chép thông báo sang email rồi gửi -----
-const BUTTON: Record<string, string> = { remind_pay: "Xem đơn và chuyển tiền", plan_order: "Xem đơn và chuyển tiền", dishes: "Xem món và đặt rau", invite: "Xem và đặt rau", rescue: "Xem và đặt rau", welcome: "Xem rau tuần này", winback: "Xem rau tuần này", plan: "Xem gói tuần", after: "Chấm điểm rau" };
-function photoOf(s: Settings, n: Notice, crop?: string | null) { const a = n.marketing && crop ? ANH[crop] : undefined; return a && s.mail.site ? `${s.mail.site}${a.src}` : undefined; }
-async function dishPhotos(r: Reader) { const main = new Map((await r.list("dish_ingredients")).map((i) => [i.dish_id, i.crop_id])); return (await r.list("dishes")).map((d) => ({ name: d.name, photo: ANH[d.id] ? d.id : main.get(d.id) })); }
+/** Giờ nhà này hay bấm tin hoặc đặt rau. Cần ít nhất ba lần mới đoán; chưa đủ thì gửi ngay. */
+async function gioHay(r: Reader, now: Date) {
+  const from = new Date(now.getTime() - 90 * 24 * HOUR).toISOString(), gio = (t: string) => new Date(Date.parse(t) + 7 * HOUR).getUTCHours(), dem = new Map<string, number[]>(), them = (id: string | null, t: string | null) => { if (id && t && t > from) dem.set(id, [...(dem.get(id) ?? []), gio(t)]); };
+  for (const n of await r.list("notices", { marketing: true }, 5000)) them(n.household_id, n.clicked_at);
+  for (const o of await r.list("preorders")) if (!o.weekly_plan_id) them(o.household_id, o.created_at);
+  return (home: string) => gioNhieu(dem.get(home) ?? []);
+}
+/** Hẹn thư mời mua tới giờ đó trong hôm nay. Giờ đã qua, hoặc ngoài giờ được gửi, thì gửi ngay. */
+export function henGio(now: Date, h: number | null): string { const vn = new Date(now.getTime() + 7 * HOUR), [a, b] = GIA_DINH.marketingHours; return h === null || h <= vn.getUTCHours() || h < a || h >= b ? now.toISOString() : new Date(Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate(), h) - 7 * HOUR).toISOString(); }
 export async function enqueueNotices(db: Database): Promise<number> {
   const now = await db.now(), fresh = new Date(now.getTime() - 24 * HOUR).toISOString();
   if (!(await db.system((r) => r.list("notices", { mailed_at: null, status: "sent" }, 1))).length) return 0;
@@ -137,16 +151,14 @@ export async function enqueueNotices(db: Database): Promise<number> {
   return db.write(async (w) => {
     const s = await getSettings(w), list = await w.list("notices", { mailed_at: null, status: "sent" }, 300), homes = new Map((await w.list("households", { id: list.flatMap((n) => (n.household_id ? [n.household_id] : [])) })).map((h) => [h.id, h]));
     const ready = !!smtp || db.mode === "demo", adReady = db.mode === "demo" || !mailGaps(s, smtp).length;
-    // Thư gợi ý món lấy ảnh món đầu tiên; món chưa có ảnh riêng thì lấy ảnh loại rau chính.
-    const pictured = list.some((n) => n.kind === "dishes") ? await dishPhotos(w) : [];
+    const kho = list.some((n) => n.household_id) ? await khoThu(w, now, s) : null, gio = list.some((n) => n.marketing) ? await gioHay(w, now) : null;
     let made = 0;
     for (const n of list) {
       await w.update("notices", n.id, { mailed_at: now.toISOString() });
       const h = n.household_id ? homes.get(n.household_id) : undefined;
       if (!h?.email || !h.email_verified_at || !ready || n.created_at < fresh || (n.marketing && (!h.email_marketing || !adReady))) continue;
-      const crop = n.kind === "invite" ? (await w.get("campaigns", n.ref))?.crop_id : n.kind === "rescue" ? n.ref.split(":")[1] : n.kind === "dishes" ? pictured.find((d) => n.title.endsWith(`: ${d.name}`))?.photo : null, base = site(s);
-      const content: EmailContent = { heading: n.title, lines: [n.body], button: { label: BUTTON[n.kind] ?? "Xem trên chợ", url: `${base}/e/${sign("m", n.id)}` }, ...(photoOf(s, n, crop) ? { photo: photoOf(s, n, crop) } : {}), ...(n.why ? { why: n.why } : {}), ...(n.marketing ? { optOut: `${base}/bo-nhan/${sign("n", h.id)}` } : {}) };
-      await queue(w, now, { household_id: h.id, notice_id: n.id, kind: "notice", marketing: n.marketing, to_addr: h.email, subject: subjectOf(n.title, n.marketing), content }); made++;
+      const base = site(s), content = await noiDungThu(kho!, n, h, { mo: (den) => `${base}/e/${sign("m", n.id)}${den ? `?den=${encodeURIComponent(den)}` : ""}`, ...(n.marketing ? { ngung: `${base}/bo-nhan/${sign("n", h.id)}` } : {}) });
+      await queue(w, now, { household_id: h.id, notice_id: n.id, kind: "notice", marketing: n.marketing, to_addr: h.email, subject: subjectOf(n.title, n.marketing), content, ...(n.marketing ? { next_at: henGio(now, gio!(h.id)) } : {}) }); made++;
     }
     return made;
   });
@@ -179,10 +191,10 @@ export async function sendQueued(db: Database, send?: SendMail): Promise<{ sent:
   if (!post) return out;
   const who = senderOf(batch.s, smtp);
   for (const e of batch.take) {
-    const { html, text } = renderEmail(e.content, who, e.marketing), headers: Record<string, string> = { "X-Cho-Luong-Id": e.id };
+    const { html, text, attachments } = dungThu(e.content, who, e.marketing), headers: Record<string, string> = { "X-Cho-Luong-Id": e.id };
     if (e.marketing && e.content.optOut) Object.assign(headers, { "List-Unsubscribe": `<${e.content.optOut.replace("/bo-nhan/", "/api/bo-nhan/")}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" });
     let patch: Partial<Email>;
-    try { await post({ from: `"${who.name.replace(/["\\\r\n]/g, "")}" <${smtp?.from ?? "cho@example.com"}>`, replyTo: who.email || undefined, to: e.to_addr, subject: e.subject, text, html, headers }); patch = { status: "sent", sent_at: new Date().toISOString(), error: null }; out.sent++; }
+    try { await post({ from: `"${who.name.replace(/["\\\r\n]/g, "")}" <${smtp?.from ?? "cho@example.com"}>`, replyTo: who.email || undefined, to: e.to_addr, subject: e.subject, text, html, headers, attachments }); patch = { status: "sent", sent_at: new Date().toISOString(), error: null }; out.sent++; }
     catch (err) { const hard = ["EENVELOPE"].includes((err as { code?: string }).code ?? ""), last = hard || e.tries + 1 >= MAX_TRIES; patch = { error: mailError(err), ...(last ? { status: "failed" as const } : {}) }; if (last) out.failed++; }
     await db.write(async (w) => { if (await w.get("emails", e.id)) await w.update("emails", e.id, patch); });
   }
@@ -191,22 +203,22 @@ export async function sendQueued(db: Database, send?: SendMail): Promise<{ sent:
 export const mailJob = async (db: Database, send?: SendMail) => ({ queued: await enqueueNotices(db), ...(await sendQueued(db, send)) });
 
 /** Điều phối bấm "Gửi thử": gửi ngay và báo lỗi thật, không xếp hàng. */
-export async function testMail(db: Database, user: User, to: string, send?: SendMail) {
+export async function testMail(db: Database, user: User, to: string, send?: SendMail, mau = "") {
   requireRole(user, "coordinator");
   if (db.mode === "demo" && !send) fail("Bản xem thử không gửi thư thật.");
   const addr = cleanEmail(to) ?? fail("Email nhận thử chưa đúng."), smtp = await getSmtp(db), s = await db.system(getSettings), now = await db.now();
   if (!smtp && !send) fail("Chưa khai máy chủ thư.");
-  const content: EmailContent = { heading: "Thư gửi thử", lines: ["Bạn đọc được thư này nghĩa là Rau Ni đã gửi email được."] }, { html, text } = renderEmail(content, senderOf(s, smtp), false);
+  const m = mau ? await db.system(async (r) => thuMau(await khoThu(r, now, s), mau, site(s))) : null, content: EmailContent = m?.content ?? { heading: "Thư gửi thử", lines: ["Bạn đọc được thư này nghĩa là Rau Ni đã gửi email được."] }, subject = m ? subjectOf(`Thử: ${MAU_THU[mau].ten}`, m.marketing) : "Thư gửi thử từ Rau Ni", { html, text, attachments } = dungThu(content, senderOf(s, smtp), !!m?.marketing);
   let error: string | null = null;
-  try { await (send ?? smtpSender(smtp!))({ from: `"${s.mail.senderName.replace(/["\\\r\n]/g, "")}" <${smtp?.from ?? "cho@example.com"}>`, to: addr, subject: "Thư gửi thử từ Rau Ni", text, html, headers: {} }); } catch (e) { error = mailError(e); }
-  await db.write(async (w) => { const id = await queue(w, now, { household_id: null, kind: "test", to_addr: addr, subject: "Thư gửi thử từ Rau Ni", content }); await w.update("emails", id, error ? { status: "failed", error } : { status: "sent", sent_at: now.toISOString() }); });
+  try { await (send ?? smtpSender(smtp!))({ from: `"${s.mail.senderName.replace(/["\\\r\n]/g, "")}" <${smtp?.from ?? "cho@example.com"}>`, to: addr, subject, text, html, headers: {}, attachments }); } catch (e) { error = mailError(e); }
+  await db.write(async (w) => { const id = await queue(w, now, { household_id: null, kind: "test", to_addr: addr, subject, content }); await w.update("emails", id, error ? { status: "failed", error } : { status: "sent", sent_at: now.toISOString() }); });
   if (error) fail(error);
 }
 /** Khách bấm nút trong thư, hoặc bấm tin trong ứng dụng. Trả về trang cần mở. */
-export async function openNotice(db: Database, id: string, user?: User | null): Promise<string> {
+export async function openNotice(db: Database, id: string, user?: User | null, den?: string): Promise<string> {
   const n = await db.system((r) => r.get("notices", id));
   if (!n || (user && user.household_id !== n.household_id)) return "/";
   if (!n.clicked_at) { const now = await db.now(); await db.write(async (w) => { if (await w.get("notices", id)) await w.update("notices", id, { clicked_at: now.toISOString() }); }); }
-  return n.link ?? "/thong-bao";
+  return den && /^\/(rau|mon)\/[\w-]{1,60}$/.test(den) ? den : n.link ?? "/thong-bao";
 }
-export const openByTicket = async (db: Database, ticket: string) => { const t = await readTicket(db, "m", ticket); return t ? openNotice(db, t.id) : "/"; };
+export const openByTicket = async (db: Database, ticket: string, den?: string) => { const t = await readTicket(db, "m", ticket); return t ? openNotice(db, t.id, null, den) : "/"; };

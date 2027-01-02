@@ -7,7 +7,7 @@ import { GIA_DINH } from "@/config/gia-dinh";
 import type { Database, Reader, Writer } from "@/data/db";
 import type { Household, Notice, SaleRound, User } from "@/data/types";
 import { addDays, gioNgay, ngay, thuNgay, vnDate } from "@/domain/dates";
-import { fitHome, inHours, underCap, type Fit } from "@/domain/fit";
+import { fitHome, inHours, nenThua, underCap, type Fit } from "@/domain/fit";
 import { inviteByRule, messageProblem, type InviteFacts, type Message } from "@/domain/invite";
 import { trackedAi } from "./ai-log";
 import { audit, fail, nameMaps, newId, notify, requireRole, type Actor } from "./core";
@@ -17,6 +17,8 @@ import { loadSupply } from "./supply";
 const DAY = 86400000;
 export const FLOWS: Record<FlowId, { name: string; when: string }> = {
   dishes: { name: "Món cho tuần này", when: "Mở đợt mới, nhà chưa đặt: gợi ý món nấu từ rau đang bán, hợp khẩu vị nhà đó" },
+  favorite: { name: "Rau yêu thích đang có", when: "Loại rau nhà đó đã thả tim vừa mở đặt, mà đợt này chưa đặt" },
+  last: { name: "Nhắc trước giờ khóa", when: `Còn dưới ${GIA_DINH.lastCallHours} giờ là khóa đơn: nhắc nhà hay đặt mà đợt này chưa đặt` },
   rescue: { name: "Cứu rau", when: "Còn 3 ngày tới ngày hái mà rau chưa có người đặt: báo nhà hay mua loại đó" },
   welcome: { name: "Chào nhà mới", when: "Đăng ký xong mà chưa đặt lần nào" },
   winback: { name: "Lâu chưa gặp", when: `Từng mua, đã ${GIA_DINH.winbackDays} ngày chưa đặt` },
@@ -39,9 +41,12 @@ export async function buyerBook(r: Reader, today: string) {
 }
 /** Còn được mời nhà này không, xét số tin mời mua đã gửi gần đây. */
 export async function capOf(r: Reader, now: Date, s: Settings) {
-  const sent = Map.groupBy((await r.list("notices", { marketing: true, status: "sent" }, 5000)).filter((n) => Date.parse(n.created_at) > now.getTime() - 7 * DAY), (n) => n.household_id!), extra = new Map<string, string[]>();
+  const all = Map.groupBy(await r.list("notices", { marketing: true, status: "sent" }, 5000), (n) => n.household_id!), extra = new Map<string, string[]>();
   return {
-    free: (home: string) => underCap([...(sent.get(home) ?? []).map((n) => n.created_at), ...(extra.get(home) ?? [])], now, s.marketing.perDay, s.marketing.perWeek),
+    free: (home: string) => {
+      const mine = [...(all.get(home) ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at));
+      return !nenThua(mine.map((n) => ({ at: n.created_at, opened: !!n.clicked_at })), now, GIA_DINH.silentAfter, GIA_DINH.silentDays) && underCap([...mine.filter((n) => Date.parse(n.created_at) > now.getTime() - 7 * DAY).map((n) => n.created_at), ...(extra.get(home) ?? [])], now, s.marketing.perDay, s.marketing.perWeek);
+    },
     used: (home: string) => extra.set(home, [...(extra.get(home) ?? []), now.toISOString()]),
   };
 }
@@ -100,7 +105,7 @@ export async function inviteAuto(w: Writer, now: Date, s: Settings, cap: Awaited
 }
 /** Mỗi ngày một lần: chào nhà mới, hỏi thăm nhà lâu chưa đặt, mời gói tuần, hỏi thăm sau khi nhận rau. */
 export async function careFlows(w: Writer, now: Date) {
-  const s = await getSettings(w), today = vnDate(now), out: Record<"after" | "welcome" | "winback" | "plan", number> = { after: 0, welcome: 0, winback: 0, plan: 0 };
+  const s = await getSettings(w), today = vnDate(now), out: Record<"after" | "welcome" | "winback" | "plan" | "favorite" | "last", number> = { after: 0, welcome: 0, winback: 0, plan: 0, favorite: 0, last: 0 };
   const orders = (await w.list("preorders")).filter((o) => o.status !== "cancelled"), reviewed = new Set((await w.list("reviews")).map((r) => r.preorder_id)), homes = await w.list("households"), byHome = Map.groupBy(orders, (o) => o.household_id);
   // Hỏi thăm về đơn vừa nhận là tin về đơn hàng, không phải lời mời mua.
   if (s.marketing.flows.after !== "off") for (const o of orders.filter((x) => x.status === "delivered" && x.delivered_at && !reviewed.has(x.id) && vnDate(x.delivered_at) < today && vnDate(x.delivered_at) >= addDays(today, -3)))
@@ -119,6 +124,10 @@ export async function careFlows(w: Writer, now: Date) {
       const usual = items.get(last.id)?.map((i) => names.crop(i.crop_id).toLowerCase()).join(", ");
       if (!lately(h.id, "winback", 30) && await inviteAuto(w, now, s, cap, "winback", { ...n, ref: round.id, title: "Lâu rồi chưa thấy nhà mình ghé chợ", body: `Tuần này có ${list}, hái ${thuNgay(round.harvest_on)}.${usual ? ` Lần trước nhà mình đặt ${usual}.` : ""}`, link: "/cho", why: `Đơn gần nhất của nhà mình là ngày ${ngay(vnDate(last.created_at))}` })) out.winback++;
     } else {
+      const chua = !mine.some((o) => o.round_id === round.id), deu = mine.filter((o) => vnDate(o.created_at) >= addDays(today, -GIA_DINH.planWithinDays)).length >= 2, con = Date.parse(round.lock_at) - now.getTime();
+      if (chua && deu && con > 2 * 3600000 && con <= GIA_DINH.lastCallHours * 3600000 && await inviteAuto(w, now, s, cap, "last", { ...n, ref: round.id, title: "Sắp khóa đơn, nhà mình đặt chưa?", body: `Chợ khóa lúc ${gioNgay(round.lock_at)}, rồi HTX hái đúng số đã đặt. Còn ${list}.`, link: "/cho", why: "Nhà mình hay đặt mà đợt này chưa thấy" })) { out.last++; continue; }
+      const tim = chua ? p!.left.filter((x) => h.favorites.includes(x.cropId)).slice(0, 2).map((x) => x.name.toLowerCase()) : [];
+      if (tim.length && await inviteAuto(w, now, s, cap, "favorite", { ...n, ref: round.id, title: `${tim[0][0].toUpperCase()}${tim.join(" và ").slice(1)} nhà mình thích đang có`, body: `Hái ${thuNgay(round.harvest_on)}, đặt được tới ${gioNgay(round.lock_at)}.`, link: "/cho", why: `Nhà mình đã thả tim ${tim.join(", ")}` })) { out.favorite++; continue; }
       const near = mine.filter((o) => vnDate(o.created_at) >= addDays(today, -GIA_DINH.planWithinDays)).length;
       if (near >= GIA_DINH.planAfterOrders && !plans.has(h.id) && !lately(h.id, "plan", 60) && await inviteAuto(w, now, s, cap, "plan", { ...n, ref: today, title: "Nhà mình đặt rau đều, thử gói tuần nhé", body: "Chọn một lần, mỗi đợt mới chợ giữ sẵn phần rau của nhà mình. HTX biết trước để gieo cho đủ. Dừng lúc nào cũng được.", link: "/cho/goi-tuan", why: `Nhà mình đặt ${near} đơn trong ${GIA_DINH.planWithinDays} ngày qua` })) out.plan++;
     }

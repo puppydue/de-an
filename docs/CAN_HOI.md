@@ -69,6 +69,9 @@ Bạn yêu cầu web chạy như thật, nên tôi thêm các phần dưới đ�
 | 37 | HTX đổi số tài khoản | Tiền chờ 24 giờ mới chuyển vào số mới | `gia-dinh.ts` |
 | 38 | Hộ báo hụt mà HTX không xem | 60 phút sau máy chốt theo số đã báo | `gia-dinh.ts` |
 | 39 | Giao hai lần không được | Giỏ về chợ, hoàn tiền rau, không hoàn phí giao | `gia-dinh.ts` |
+| 41 | Giờ gửi thư, số tin không mở thì gửi thưa | Theo giờ khách hay bấm; 6 tin không mở thì 14 ngày một tin | `gia-dinh.ts` |
+| 42 | Nhắc trước giờ khóa | Còn dưới 30 giờ | `gia-dinh.ts` |
+| 43 | Tiền vào không giống đơn nào | Bỏ qua, không ghi, vì tài khoản có thể dùng việc riêng | Kết nối → SePay |
 | 40 | HTX mới xin vào chợ | Vẫn do người duyệt, vì liên quan an toàn rau | |
 
 **Hỏi người am hiểu luật trước khi nhận tiền thật:**

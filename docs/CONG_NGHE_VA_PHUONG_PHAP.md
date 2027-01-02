@@ -90,9 +90,11 @@ Không có dịch vụ nào là bắt buộc. Thiếu thì web dùng cách khác
 | Open-Meteo | Nhiệt độ, mưa, độ ẩm, gió, đất ở Đà Nẵng | Dự báo bằng cách đếm ngày hoặc số đã có | **Rồi**, 25/12/2026 |
 | NOAA GSOD, trạm 48855 | Nhiệt độ thật ở sân bay Đà Nẵng 2021–2025, để thử mô hình ngày hái | Tệp có sẵn trong dự án | **Rồi**, 25/12/2026 |
 | VietQR | Mã chuyển khoản có sẵn số tiền và mã đơn | Web tự tạo mã, không gọi ra ngoài | Chưa chuyển tiền thật |
-| SePay | Báo có tiền vào | Khách tự tìm khoản tiền, hoặc điều phối bấm "Đã nhận tiền" | Chưa |
+| SePay | Máy hỏi API mỗi phút, hoặc SePay báo qua webhook | Khách tự tìm khoản tiền, hoặc điều phối bấm "Đã nhận tiền" | Chưa |
 | payOS chi hộ | Chuyển tiền cho HTX, hoàn khách | Tải bảng, chuyển theo lô | Chưa. Mới thử với máy chủ giả viết theo tài liệu |
 | Gmail hoặc máy chủ thư khác | Gửi email | Vẫn có thông báo trong web | Chưa. Mới gửi qua máy chủ thư chạy trên máy |
+| [React Bits](https://reactbits.dev) | Ba hiệu ứng: số đếm, tia khi bấm Thêm vào giỏ, chồng ảnh món | Trang đứng yên, vẫn đủ nội dung | Chạy trong web, không gọi ra ngoài |
+| cloudflared | Mở tạm web trên máy ra mạng | Dùng localhost | Mới thử với chương trình giả |
 | Ahamove | Gọi tài xế giao trong ngày | Người giao của chợ chạy | Chưa. Mới thử với máy chủ giả viết theo tài liệu của họ |
 | OpenStreetMap | Ảnh nền bản đồ theo dõi | Vẫn thấy từng chặng bằng chữ | **Rồi**, 26/12/2026 |
 | n8n, Zapier | Chuyển tin của chợ sang Zalo, Telegram… | Chỉ có thông báo trong web và email | Chưa nhập mẫu vào n8n thật |

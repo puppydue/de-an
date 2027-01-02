@@ -34,6 +34,7 @@ import { answerComplaint as answerC, appeal as appealC, coopAnswer as coopC, ope
 import { openMarket as openM } from "@/services/launch";
 import * as Transfers from "@/services/transfers";
 import * as Shelf from "@/services/coop-crops";
+import * as Sepay from "@/services/sepay";
 import * as Mail from "@/services/email";
 import * as Mkt from "@/services/marketing";
 import * as Notices from "@/services/notices";
@@ -273,10 +274,12 @@ export const sendInvite = async (_: Result, d: FormData) => run(async (u) => `Đ
 export const sendGroup = async (_: Result, d: FormData) => run(async (u) => { const r = await Mkt.sendGroup(getDb(), u, str(d, "kind"), str(d, "ref")); return r.sent || r.waiting ? `Đã gửi ${r.sent} nhà.${r.waiting ? ` ${r.waiting} nhà để lại vì đã nhận đủ tin.` : ""}` : "Tin này không còn đúng nữa nên đã bỏ."; });
 export const dropGroup = async (_: Result, d: FormData) => run(async (u) => `Đã bỏ ${await Mkt.dropGroup(getDb(), u, str(d, "kind"), str(d, "ref"))} tin nháp.`);
 export const runCare = async () => run(async (u) => { requireRole(u, "coordinator"); const r = await JOBS["cham-soc"](getDb()); return `Hỏi thăm ${r.after}, chào nhà mới ${r.welcome}, lâu chưa gặp ${r.winback}, mời gói tuần ${r.plan}.`; });
-export const saveMarketing = async (_: Result, d: FormData) => run(async (u) => { const mode = (k: string) => str(d, `flow:${k}`) as Settings.FlowMode; await Settings.saveMarketing(getDb(), u, { flows: { welcome: mode("welcome"), dishes: mode("dishes"), rescue: mode("rescue"), winback: mode("winback"), plan: mode("plan"), after: mode("after") }, perDay: num(d, "day"), perWeek: num(d, "week"), emailsPerDay: num(d, "emails") }); return "Đã lưu cách gửi tin."; });
+export const saveMarketing = async (_: Result, d: FormData) => run(async (u) => { const mode = (k: string) => str(d, `flow:${k}`) as Settings.FlowMode; await Settings.saveMarketing(getDb(), u, { flows: { welcome: mode("welcome"), dishes: mode("dishes"), favorite: mode("favorite"), last: mode("last"), rescue: mode("rescue"), winback: mode("winback"), plan: mode("plan"), after: mode("after") }, perDay: num(d, "day"), perWeek: num(d, "week"), emailsPerDay: num(d, "emails") }); return "Đã lưu cách gửi tin."; });
 export const optOutFor = async (_: Result, d: FormData) => run(async (u) => `Đã ngừng gửi tin mời mua cho ${await Mail.optOutFor(getDb(), u, str(d, "contact"))}.`);
 export const saveMail = async (_: Result, d: FormData) => run(async (u) => { await Mail.saveMail(getDb(), u, { senderName: str(d, "sender"), address: str(d, "address"), replyTo: str(d, "reply"), site: str(d, "site"), host: str(d, "host"), port: num(d, "port"), user: str(d, "user"), pass: secret(d, "pass"), from: str(d, "from") }); return "Đã lưu cài đặt email."; });
-export const testMail = async (_: Result, d: FormData) => run(async (u) => { Accounts.throttle(`thu:${u.id}`, 10, 60); await Mail.testMail(getDb(), u, str(d, "to")); return "Đã gửi. Hãy mở hộp thư xem, cả mục Thư rác."; });
+export const saveSepay = async (_: Result, d: FormData) => run(async (u) => { if (d.get("bo") === "1") { await Sepay.dropSepay(getDb(), u); return "Đã bỏ kết nối SePay."; } return Sepay.saveSepay(getDb(), u, { token: str(d, "token"), env: str(d, "env"), rieng: d.get("rieng") === "on" }); });
+export const askSepay = async () => run(async (u) => Sepay.askSepay(getDb(), u));
+export const testMail = async (_: Result, d: FormData) => run(async (u) => { Accounts.throttle(`thu:${u.id}`, 10, 60); await Mail.testMail(getDb(), u, str(d, "to"), undefined, str(d, "mau")); return "Đã gửi. Hãy mở hộp thư xem, cả mục Thư rác."; });
 export const testAi = async () => run(async (u) => {
   requireRole(u, "coordinator"); Accounts.throttle(`ai:${u.id}`, 20, 60); wakeAi();
   const db = getDb(), ai = trackedAi(db, "Thử AI") ?? fail("Chưa có khóa AI. Web đang chạy theo luật, vẫn đủ chức năng."), r = await draftFromVoice(ai, "Hôm nay hái hai mươi ký rau muống luống 2", vnDate(await db.now()), await db.system((x) => x.list("crops")));

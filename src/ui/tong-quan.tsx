@@ -6,11 +6,12 @@ import { addDays, diffDays, gioNgay, ngay, soKg } from "@/domain/dates";
 import type { ReadyStep } from "@/domain/tu-chay";
 import type { FlowStep } from "@/services/dashboard";
 import { URGENCY, type Task } from "@/domain/tasks";
+import { SoChay } from "./so-chay";
 import { CropPhoto, Photo } from "./photo";
 
 /** Một con số trong dải số. Bấm được thì có vạch xanh chạy dưới khi rê vào. */
 export const OSo = ({ label, value, note, href, Icon, tone }: { label: string; value: ReactNode; note?: ReactNode; href?: string; Icon: LucideIcon; tone?: "ot" | "nghe" }) => {
-  const body = <><span className="o-dau"><Icon className="size-5 shrink-0" aria-hidden="true" />{label}</span><b className="o-to">{value}</b>{note && <span className="phu mt-1 block text-[14.5px] leading-snug">{note}</span>}</>;
+  const body = <><span className="o-dau"><Icon className="size-5 shrink-0" aria-hidden="true" />{label}</span><b className="o-to">{typeof value === "string" || typeof value === "number" ? <SoChay>{String(value)}</SoChay> : value}</b>{note && <span className="phu mt-1 block text-[14.5px] leading-snug">{note}</span>}</>;
   return href ? <Link href={href} data-mau={tone}>{body}</Link> : <div data-mau={tone}>{body}</div>;
 };
 /** Bốn con số nằm chung một tấm, gối lên mép dưới của đầu trang. */
@@ -26,7 +27,7 @@ export function ViecCanLam({ tasks, title = "Việc cần làm", max = 6, empty 
 }
 const CHANG: Record<string, string> = { nhan: "vuon", tien: "cho", hai: "hai", giao: "bo-rau", giu: "lau-rau", ve: "nongdan" };
 /** Đường rau: sợi lạt buộc sáu chặng của một đơn lại với nhau. Chặng nào máy tự chạy thì sợi lạt liền, chặng nào làm tay thì đứt. */
-export const DuongRau = ({ steps }: { steps: FlowStep[] }) => <ol className="duong-rau" aria-label="Đơn đang ở chặng nào">{steps.map((s) => <li key={s.key} data-tay={!s.auto || undefined}><Link href={s.href}><Photo id={CHANG[s.key]} decorative className="duong-anh" sizes="200px" /><span className="duong-ten">{s.name}</span><b>{s.big}</b><small>{s.small}</small>{!s.auto && <small data-tay="">Đang làm tay</small>}</Link></li>)}</ol>;
+export const DuongRau = ({ steps }: { steps: FlowStep[] }) => <ol className="duong-rau" aria-label="Đơn đang ở chặng nào">{steps.map((s) => <li key={s.key} data-tay={!s.auto || undefined}><Link href={s.href}><Photo id={CHANG[s.key]} decorative className="duong-anh" sizes="200px" /><span className="duong-ten">{s.name}</span><b><SoChay>{s.big}</SoChay></b><small>{s.small}</small>{!s.auto && <small data-tay="">Đang làm tay</small>}</Link></li>)}</ol>;
 /** Danh sách chuẩn bị trước khi mở chợ. Đủ hết thì thu lại thành một dòng. */
 export function CacBuocMo({ steps, on }: { steps: ReadyStep[]; on: boolean }) {
   const miss = steps.filter((s) => !s.ok), must = miss.some((s) => s.must), row = (s: ReadyStep) => <li key={s.key}><Link href={s.href} className="buoc-mo" data-ok={s.ok || undefined}>{s.ok ? <CircleCheck className="size-5 text-la" aria-label="Xong" /> : <Circle className={`size-5 ${s.must ? "text-ot" : "text-mo"}`} aria-label={s.must ? "Bắt buộc, chưa xong" : "Nên có, chưa xong"} />}<span><b>{s.title}</b><small>{s.body}</small></span></Link></li>;

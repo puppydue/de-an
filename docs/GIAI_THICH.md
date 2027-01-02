@@ -209,6 +209,16 @@ Phiếu hái chốt xong là đơn tự đi giao. Máy lập cho mỗi đơn m�
 
 *Hỏi khó:* "Nối Ahamove chưa?" Đã viết xong theo tài liệu của họ và thử với một máy chủ giả. Chưa thử tài khoản thật vì phải xin khóa.
 
+## SePay, webhook và "máy tự hỏi" khác nhau sao?
+
+**Webhook** giống người đưa thư: có tiền thì SePay mang tin tới nhà. Nhà phải có địa chỉ thật ngoài đường. Web chạy trên máy mình chưa có địa chỉ, nên SePay từ chối.
+
+**Máy tự hỏi** giống mình gọi ra bưu điện mỗi phút: "Có thư cho tôi không?". Không cần ai biết địa chỉ nhà mình. Web dùng cách này.
+
+*Ví dụ:* Khách chuyển 74.000đ lúc 9:00:10. Đúng 9:01 máy hỏi, thấy khoản 74.000đ có mã đơn, đơn thành "Đã trả tiền".
+
+*Hỏi khó:* "Dùng cả hai cách thì có bị tính tiền hai lần không?" Không. Mỗi khoản có mã tham chiếu của ngân hàng. Cùng mã, cùng số tiền, tới bằng hai đường thì chỉ ghi một lần.
+
 ## Chợ tự chạy thế nào, điều phối còn làm gì?
 
 Điều phối giống người mở sạp: đặt giá, đặt luật, nhận HTX vào chợ, rồi bấm **Mở chợ**. Từ đó máy tự mở đợt, nhận tiền, khóa, chia đơn, cho đi giao, xử lý góp ý, trả tiền HTX.

@@ -58,6 +58,10 @@ export const GIA_DINH = {
 
   // ----- Mời người mua -----
   /** Một nhà nhận tối đa bấy nhiêu tin mời mua mỗi ngày và mỗi 7 ngày, tính chung mọi loại tin. */
+  /** Còn ngần ấy giờ là khóa đơn thì nhắc nhà hay đặt. */
+  lastCallHours: 30,
+  /** Bấy nhiêu tin mời mua liền mà khách không mở tin nào thì mỗi ngần ấy ngày mới gửi một tin. */
+  silentAfter: 6, silentDays: 14,
   marketingPerDay: 1, marketingPerWeek: 3,
   /** Chỉ gửi tin mời mua từ 8 tới 21 giờ. */
   marketingHours: [8, 21],

@@ -26,7 +26,7 @@ export async function Site({ children, noi }: { children: ReactNode; /** Đầu 
         <div className="khung flex h-16 items-center gap-6 max-sm:gap-3">
           <Link href="/" aria-label="Rau Ni, về trang chủ" className="flex min-h-11 shrink-0 items-center"><Logo /></Link>
           <TopNav items={menu} />
-          <span className="ml-auto" />{shop && <GioNut hang={hang} canOrder={!!u} />}<Link href={u ? go : "/dang-nhap"} className="nut -ml-1 rounded-xl px-4 text-[15px] whitespace-nowrap sm:-ml-1" style={{ minHeight: 44 }}>{label}</Link>
+          <span className="ml-auto" />{shop && <GioNut hang={hang} canOrder={!!u} />}<Link href={u ? go : "/dang-nhap"} className="nut -ml-1 rounded-full px-4 text-[15px] whitespace-nowrap sm:-ml-1" style={{ minHeight: 44 }}>{label}</Link>
         </div>
       </DauTrang>
       <main>{children}</main>

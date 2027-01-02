@@ -28,16 +28,16 @@ const khongDau = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").replac
 function TimMuc({ all }: { all: Muc[] }) {
   const [q, setQ] = useState(""), words = khongDau(q).split(/\s+/).filter(Boolean), hit = words.length ? all.filter(([h, l]) => { const t = khongDau(`${l} ${TIM[h] ?? ""}`); return words.every((w) => t.includes(w)); }).slice(0, 7) : [];
   return (
-    <div role="search" className="relative mb-3"><Search className="pointer-events-none absolute top-3.5 left-3.5 size-5 text-mo" aria-hidden="true" /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") setQ(""); }} aria-label="Tìm mục" placeholder="Tìm mục" className="o !min-h-11.5 !pl-10.5 text-[15px]" />
-      {words.length > 0 && <div className="hien-ra mt-2 rounded-2xl bg-nen p-2" role="status">{hit.length ? <ul>{hit.map(([href, label]) => { const I = ICON[href] ?? BookOpen; return <li key={href}><Link href={href} onClick={() => setQ("")} className="flex min-h-11 items-center gap-3 rounded-xl px-3 font-medium hover:bg-white"><I className="size-5 shrink-0 text-la" aria-hidden="true" />{label}</Link></li>; })}</ul> : <p className="phu px-3 py-2 text-[15px]">Không thấy mục nào. Thử chữ khác.</p>}</div>}</div>
+    <div role="search" className="relative mb-3"><Search className="pointer-events-none absolute top-3.5 left-3.5 size-4.5 text-mo" aria-hidden="true" /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") setQ(""); }} aria-label="Tìm mục" placeholder="Tìm mục, ví dụ: giá" className="o !min-h-11.5 !pl-10.5 text-[15px]" />
+      {words.length > 0 && <div className="hien-ra mt-2 rounded-2xl bg-nen p-1.5" role="status">{hit.length ? <ul>{hit.map(([href, label]) => { const I = ICON[href] ?? BookOpen; return <li key={href}><Link href={href} onClick={() => setQ("")} className="flex min-h-11 items-center gap-3 rounded-xl px-3 font-medium hover:bg-white"><I className="size-5 shrink-0 text-la" aria-hidden="true" />{label}</Link></li>; })}</ul> : <p className="phu px-3 py-2 text-[15px]">Không thấy mục nào. Thử chữ khác.</p>}</div>}</div>
   );
 }
 /** Trang con nào cũng có đường về mục cha, để không bị lạc. */
-export function DuongVe() { const cha = mucCha(usePathname()); return cha && <Link href={cha[0]} className="khong-in duong-ve"><ArrowLeft className="size-5" aria-hidden="true" />{cha[1]}</Link>; }
+export function DuongVe() { const cha = mucCha(usePathname()); return cha && <Link href={cha[0]} className="khong-in duong-ve"><ArrowLeft className="size-4.5" aria-hidden="true" />{cha[1]}</Link>; }
 /** Thẻ chuyển qua lại giữa các trang gần nhau. */
 export function TheTrang() { const path = usePathname(), g = theCua(path); return g && <nav aria-label="Trang cùng mục" className="khong-in the-trang"><ul>{g.map(([h, l]) => <li key={h}><Link href={h} aria-current={h === path ? "page" : undefined}>{l}</Link></li>)}</ul></nav>; }
-/** Ảnh nhỏ đầu trang, đổi theo mục đang mở. */
-export function AnhDau() { return <Photo id={anhTrang(usePathname())} decorative priority className="dau-anh" sizes="160px" />; }
+/** Ảnh nền đầu trang, đổi theo mục đang mở. */
+export function AnhDau() { return <Photo id={anhTrang(usePathname())} decorative priority className="dau-anh !absolute" sizes="(min-width: 1024px) 900px, 100vw" />; }
 const useActive = (items: Muc[]) => { const real = usePathname(), path = theCua(real)?.[0][0] ?? THUOC[real] ?? (real.startsWith("/nong-ho/lua/") ? "/nong-ho/mua-vu" : real); return [...items].sort((a, b) => b[0].length - a[0].length).find(([h]) => path === h || path.startsWith(h + "/"))?.[0]; };
 
 /** Điện thoại, máy tính bảng: thanh nổi ở dưới. Nút giữa là việc hay làm nhất: gia đình mở giỏ, nông hộ nói để ghi. `an`: tự ẩn khi đọc xuống, hiện lại khi kéo lên. */
@@ -64,7 +64,7 @@ export function SideNav({ role, items, more }: { role: Role; items: Muc[]; more:
   // Mục đang mở nằm khuất phía dưới thì kéo cột tới đó
   useEffect(() => { o.current?.querySelector("[aria-current=page]")?.scrollIntoView({ block: "nearest" }); }, [active]);
   const row = ([href, label]: Muc) => { const I = ICON[href] ?? BookOpen; return <li key={href}><Link href={href} title={label} aria-current={active === href ? "page" : undefined} className="muc-lam"><I className="size-5 shrink-0" aria-hidden="true" /><span>{label}</span></Link></li>; };
-  return <nav ref={o} aria-label="Mục chính"><TimMuc all={moiTrang(role)} /><ul>{items.map(row)}</ul>{more.map(([g, list]) => <section key={g} ><h2 className="nhom-lam">{g}</h2><ul>{list.map(row)}</ul></section>)}</nav>;
+  return <nav ref={o} aria-label="Mục chính"><TimMuc all={moiTrang(role)} /><ul>{items.map(row)}</ul>{more.map(([g, list]) => <section key={g} className="mt-5"><h2 className="nhom-lam">{g}</h2><ul>{list.map(row)}</ul></section>)}</nav>;
 }
 /** Máy tính, vai gia đình và website: hàng ngang. */
 export function TopNav({ items }: { items: Muc[] }) {

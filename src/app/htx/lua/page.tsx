@@ -20,6 +20,6 @@ export default async function Page() {
         return <article key={b.id} className="the-so"><BatchHead b={b} crop={x.k.cropName(b.crop_id)} photo={x.k.cropPhoto(b.crop_id)} place={`${x.k.farmerName(b.farmer_id)}, ${x.k.plotName(b.plot_id).toLowerCase()}`} today={today} more={[["Đã hứa sỉ", soKg(y.committedKg)], [y.round ? "Khách đặt (tạm tính)" : "Đơn đã khớp", soKg(y.round ? Math.round((y.leftKg - left) * 1000) / 1000 : y.allocatedKg)], ["Còn bán", soKg(y.round ? left : y.leftKg), "la"]]} />
           <p className="phu mt-1 text-sm">{y.round ? `Đang bán ở ${y.round.name}, hái ${thuNgay(y.round.harvest_on)}.` : "Chưa vào đợt đang mở nào."}</p>
           <Link href={`/htx/lua/${b.id}`} className="nut nut-vien mt-3 w-full">Sửa dự báo, xem sổ</Link></article>;
-      })}</div>{!live.length && <Empty>HTX chưa có lứa nào đang trồng</Empty>}</>
+      })}</div>{!live.length && <Empty>HTX chưa có lứa nào đang trồng.</Empty>}</>
   );
 }

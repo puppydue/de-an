@@ -20,6 +20,6 @@ export default async function Page() {
   });
   return (
     <><Title duoi={<TabThucDon at="toi" />} note={<>Đã bỏ món nhà mình không ăn được{h.avoid.length ? ` (${h.avoid.join(", ")})` : ""}. <Link className="lien-sang" href="/cho/nha-minh">Sửa khẩu vị</Link>. {g.by === "ai" ? "AI chọn trong kho món đã duyệt." : "Chọn theo luật từ kho món đã duyệt."}</>}>Tối nay ăn gì?</Title>
-      {g.market && cards.length ? <><p className="phu mb-4">Rau giao {thuNgay(g.market.round.deliver_on)}. Chợ chỉ bán rau; thịt, cá, gia vị bạn tự mua.</p><DishPicker dishes={cards} hang={hangCua([g.market])} size={h.size} /></> : <Empty>Chưa có rau trong đợt đang mở để gợi ý món</Empty>}</>
+      {g.market && cards.length ? <><p className="phu mb-4">Rau giao {thuNgay(g.market.round.deliver_on)}. Chợ chỉ bán rau; thịt, cá, gia vị bạn tự mua.</p><DishPicker dishes={cards} hang={hangCua([g.market])} size={h.size} /></> : <Empty>Chưa có rau trong đợt đang mở để gợi ý món.</Empty>}</>
   );
 }

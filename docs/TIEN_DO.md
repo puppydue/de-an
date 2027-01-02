@@ -20,7 +20,7 @@ Cập nhật: 02/01/2027. Phiên sau đọc file này trước.
 | 14. Website mới: vườn 3D theo tay cuộn, cập nhật toàn bộ tài liệu | Có nét riêng, chạy được cả khi máy không vẽ 3D | Xong trên máy. **Chưa thử trên điện thoại thật** |
 | 15. Làm lại trang làm việc của bốn vai, sổ tay bằng hình, trang Hợp tác xã | Theo góp ý ngày 26/12/2026 | Xong trên máy |
 | 16. Tên Rau Ni, logo, giao hàng, máy đọc ảnh, trang Kết nối, gọn mục lục | Theo yêu cầu ngày 26/12/2026 | Xong trên máy. **Chưa có khóa Ahamove, SePay, AI thật để thử** |
-| 17. Chợ tự chạy, điều phối chỉ thiết lập; giao diện mới cho mọi trang | Theo yêu cầu ngày 02/01/2027 | Xong trên máy. **Chưa chuyển tiền thật qua payOS** |
+| 17. Chợ tự chạy, điều phối chỉ thiết lập (giao diện giữ kiểu cũ) | Theo yêu cầu ngày 02/01/2027 | Xong trên máy. **Chưa chuyển tiền thật qua payOS** |
 
 ## Giai đoạn 17 có gì
 

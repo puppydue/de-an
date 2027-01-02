@@ -21,11 +21,11 @@ export function TheRauBan({ r, guest }: { r: Rau; guest?: boolean }) {
   return (
     <li data-hang className="the-ban hien-ra h-full">
       <div className="relative"><Link href={`/rau/${r.id}`} className="khung-anh" aria-label={`Xem ${r.name.toLowerCase()}`}><ViewTransition name={`rau-${r.id}`} share="anh-di"><Photo id={r.id} photo={r.photo} decorative loai className="aspect-square w-full" sizes="(min-width: 1024px) 290px, 50vw" /></ViewTransition>{tag && <span className={`chip ${tag[1]} absolute bottom-2 left-2 shadow-sm`}>{tag[0]}</span>}</Link><TimRau cropId={r.id} name={r.name} on={r.fav} guest={guest} className="absolute top-2 right-2" /></div>
-      <div className="flex flex-1 flex-col px-2 pt-3 pb-1">
+      <div className="flex flex-1 flex-col px-1.5 pt-3 pb-1">
         <div className="flex items-start justify-between gap-x-2 max-sm:min-h-13 max-sm:flex-col"><h3 className="text-lg"><Link href={`/rau/${r.id}`} className="lien-ten">{r.name}</Link></h3>{r.rating && <Sao {...r.rating} />}</div>
-        <p className="mt-0.5"><b className="text-lg font-semibold">{tien(r.price)}</b><span className="phu">/kg</span></p>
-        <p className="phu mt-1 text-sm leading-snug">{r.hang ? <span className="flex items-center gap-2"><Truck className="size-4 shrink-0" aria-hidden="true" />Giao {thuNgay(r.hang.deliverOn)}</span> : r.from ? `Dự kiến hái ${ngay(r.from)}` : "Chưa có lứa nào"}{r.coops.length > 0 && <span className="mt-0.5 line-clamp-1">{r.coops.join(", ")}</span>}</p>
-        <div className="mt-auto pt-3">{r.hang ? <ThemGio h={r.hang} /> : <Link href={`/rau/${r.id}`} className="nut nut-vien w-full rounded-xl text-[15px]" style={{ minHeight: 48 }}>Xem trước</Link>}</div>
+        <p className="mt-0.5"><b className="text-lg font-bold">{tien(r.price)}</b><span className="phu">/kg</span></p>
+        <p className="phu mt-1 text-sm leading-snug">{r.hang ? <span className="flex items-center gap-1.5"><Truck className="size-4 shrink-0" aria-hidden="true" />Giao {thuNgay(r.hang.deliverOn)}</span> : r.from ? `Dự kiến hái ${ngay(r.from)}` : "Chưa có lứa nào"}{r.coops.length > 0 && <span className="mt-0.5 line-clamp-1">{r.coops.join(", ")}</span>}</p>
+        <div className="mt-auto pt-3">{r.hang ? <ThemGio h={r.hang} /> : <Link href={`/rau/${r.id}`} className="nut nut-vien w-full rounded-full text-[15px]" style={{ minHeight: 48 }}>Xem trước</Link>}</div>
       </div>
     </li>
   );
@@ -37,8 +37,8 @@ export function Quay({ list, hang, guest, note }: { list: Rau[]; hang: Hang[]; g
   return (
     <section aria-label="Quầy rau">
       <div className="mb-5 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-        <label className="o-hinh"><span className="sr-only">Tìm rau</span><input className="o rounded-xl pr-12" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm rau, món hoặc hợp tác xã" /><Search aria-hidden="true" /></label>
-        <label className="o-hinh lg:w-60"><span className="sr-only">Sắp xếp</span><select className="o rounded-xl" value={xep} onChange={(e) => setXep(e.target.value)}>{XEP.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><SlidersHorizontal aria-hidden="true" /></label>
+        <label className="o-hinh"><span className="sr-only">Tìm rau</span><input className="o rounded-full pr-12" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm rau, món hoặc hợp tác xã" /><Search aria-hidden="true" /></label>
+        <label className="o-hinh lg:w-60"><span className="sr-only">Sắp xếp</span><select className="o rounded-full" value={xep} onChange={(e) => setXep(e.target.value)}>{XEP.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><SlidersHorizontal aria-hidden="true" /></label>
         <div role="group" aria-label="Lọc rau" className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 lg:col-span-2 lg:mx-0 lg:px-0">{tabs.map(([k, l, f]) => <button key={k} type="button" aria-pressed={loc === k} onClick={() => setLoc(k)} className="kieu flex shrink-0 items-center gap-2">{k === "thich" && <Heart className="size-4" aria-hidden="true" />}{l}<span className="text-sm font-normal">{list.filter(f).length}</span></button>)}</div>
       </div>
       {note && <p className="phu mb-4">{note}</p>}

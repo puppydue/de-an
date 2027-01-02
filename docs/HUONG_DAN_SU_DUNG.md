@@ -509,6 +509,7 @@ Thư mục `.data` chứa dữ liệu thật. **Đừng xóa, đừng gửi cho 
 | Không gửi được lời mời | Ngoài 8–21 giờ, hoặc nhà đó đã nhận đủ tin |
 | Trang chủ hiện ảnh đứng yên, không có vườn chuyển động | Máy đang tắt hiệu ứng, hoặc trình duyệt tắt tăng tốc đồ họa. Web vẫn dùng bình thường |
 | Vừa `git pull` xong thì báo thiếu thư viện | Chạy `npm install` rồi mở lại |
+| `git pull` báo "local changes… package-lock.json" | Chạy `git restore package-lock.json` rồi `git pull` lại. Tệp này máy tự sinh, bỏ đi không mất gì |
 | Trang báo có lỗi | Chụp trang và cửa sổ lệnh. **Che số điện thoại, khóa** rồi mới gửi |
 
 Tìm lỗi trong code: [Tổng quan mã nguồn](TONG_QUAN_MA_NGUON.md), mục 9.

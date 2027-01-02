@@ -9,7 +9,7 @@ if errorlevel 1 (
 )
 if not exist node_modules (
   echo Lan dau chay, dang tai thu vien, doi vai phut...
-  call npm install
+  call npm install --no-save
   if errorlevel 1 ( pause & exit /b 1 )
 )
 start "" cmd /c "timeout /t 8 >nul & start http://localhost:3000"
